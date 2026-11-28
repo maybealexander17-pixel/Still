@@ -26,7 +26,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install dependencies
-        run: npm install
+        run: npm install --onnxruntime-node-install-cuda=skip
       - name: Build application
         run: npm run build
       - name: Generate install icons
