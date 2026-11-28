@@ -113,7 +113,7 @@
         const previousVersion=current.preferences.builtinReferenceVersion||0,installed=new Set(current.preferences.installedBuiltinDeckIds||[]),selected=new Set(current.preferences.selectedDeckIds||[]),cardIds=new Set(current.cards.map(c=>c.id));
         for(const deck of bundle.decks){
           if(installed.has(deck.id)){
-            if(previousVersion<2)for(const referenceCard of deck.cards){const existing=current.cards.find(c=>c.id===referenceCard.id);if(existing)existing.collocations=referenceCard.collocations}
+            if(previousVersion<3)for(const referenceCard of deck.cards){const existing=current.cards.find(c=>c.id===referenceCard.id);if(existing)existing.collocations=referenceCard.collocations}
             continue;
           }
           if(!current.decks.some(d=>d.id===deck.id)){
@@ -182,11 +182,14 @@
         const controls=session.flipped?feedback+(isLearning?learningRatings:reviewRatings)+(isLearning&&!typing?`<p class="flip-hint">Swipe left to repeat · right when you know it</p>`:""):typing?typingFormHTML():`<p class="flip-hint"><kbd>Space</kbd> or tap the card to reveal</p>`;
         view.innerHTML=`<div class="study-shell"><div class="study-top"><button class="back-link" type="button" data-tab="learn">${icons.back}Leave</button><span class="study-deck-name">${studyTitle()}</span><span class="study-remaining">${plural(remaining,"card")} left</span></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${session.total}" aria-valuenow="${session.completed.length}"><div class="progress-value" style="width:${progress}%"></div></div>${flashcardHTML(card,session.flipped,direction)}${typingToggleHTML()}${controls}</div>`
       }
-      function gapExample(context,target){
-        const clean=target.trim().replace(/^to\s+/i,"");if(!clean)return context;
-        const words=clean.split(/\s+/).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")),suffix=words.length===1?"(?:s|es|ed|d|ing)?":"";
-        try{return context.replace(new RegExp(`(?<![\\p{L}\\p{N}_])${words.join("\\s+")}${suffix}(?![\\p{L}\\p{N}_])`,"giu"),"_____")}catch{return context}
+      function maskTarget(text,target,replacement="_____"){
+        const clean=target.trim().replace(/^to\s+/i,"");if(!clean)return text;
+        const words=clean.split(/\s+/).filter(w=>!["sth","something","sb","somebody"].includes(w.toLowerCase())).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));if(!words.length)return text;
+        const pattern=words.map((word,i)=>word+(i===0?"(?:s|es|ed|d|ing)?":"")).join("\\s+");
+        try{return text.replace(new RegExp(`(?<![\\p{L}\\p{N}_])${pattern}(?![\\p{L}\\p{N}_])`,"giu"),replacement)}catch{return text}
       }
+      function gapExample(context,target){return maskTarget(context,target)}
+      function concealedCollocations(collocations,target){return collocations.split("\n").map(line=>maskTarget(line,target,"~")).join("\n")}
       function normalizeAnswer(value){return value.toLocaleLowerCase().normalize("NFKD").replace(/[’‘]/g,"'").replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/^to\s+/,"")}
       function wordForms(word){const forms=new Set([word]);if(word.length>3){if(word.endsWith("e"))forms.add(word.slice(0,-1));if(word.endsWith("ies"))forms.add(word.slice(0,-3)+"y");if(word.endsWith("ied"))forms.add(word.slice(0,-3)+"y");if(/(ing|ed)$/.test(word)){const base=word.replace(/(ing|ed)$/,"");forms.add(base);forms.add(base+"e");if(/(.)\1$/.test(base))forms.add(base.slice(0,-1))}if(word.endsWith("es")){forms.add(word.slice(0,-2));forms.add(word.slice(0,-1))}else if(word.endsWith("s"))forms.add(word.slice(0,-1))}return forms}
       function editDistance(a,b){const dp=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));for(let i=0;i<=a.length;i++)dp[i][0]=i;for(let j=0;j<=b.length;j++)dp[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])dp[i][j]=Math.min(dp[i][j],dp[i-2][j-2]+1)}return dp[a.length][b.length]}
@@ -196,7 +199,7 @@
         if(motion&&state.preferences.flipAnimation&&!matchMedia("(prefers-reduced-motion: reduce)").matches)queueMicrotask(()=>{const inner=$("#flashcard .flashcard-inner");if(inner?.animate)inner.animate([{transform:`rotateY(${motion==="forward"?0:180}deg)`},{transform:`rotateY(${motion==="forward"?180:0}deg)`}],{duration:280,easing:"cubic-bezier(.2,.75,.25,1)"})});
         const targetFirst=direction!=="definition",typingLock=session?.typing===true;
         const target=`<span class="study-word">${esc(card.front)}</span>`;
-        const prompt=`<span class="study-definition">${esc(card.back)}</span>${card.collocations?`<span class="study-collocations">${esc(card.collocations)}</span>`:""}${card.context?`<span class="study-context">${esc(gapExample(card.context,card.front))}</span>`:""}`;
+        const prompt=`<span class="study-definition">${esc(card.back)}</span>${card.collocations?`<span class="study-collocations">${esc(concealedCollocations(card.collocations,card.front))}</span>`:""}${card.context?`<span class="study-context">${esc(gapExample(card.context,card.front))}</span>`:""}`;
         const front=targetFirst?target:prompt,back=targetFirst?prompt:target;
         const speaker=direction==="target"||flipped?`<button class="pronounce-button" type="button" data-action="pronounce" data-id="${card.id}" aria-label="Listen to ${esc(card.front)}" title="Listen to the word or phrase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h3l4 4V6L8 10H5Z"></path><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"></path></svg></button>`:"";
         return`<div class="flashcard-wrap"><button class="flashcard ${flipped?"is-flipped":""}" id="flashcard" type="button" data-action="flip" aria-pressed="${flipped}" aria-disabled="${typingLock}" aria-label="${typingLock?"Type your answer below":flipped?"Show the front":"Reveal the answer"}"><span class="flashcard-inner"><span class="flash-face flash-front" aria-hidden="${flipped}">${front}</span><span class="flash-face flash-back" aria-hidden="${!flipped}">${back}</span></span></button>${speaker}</div>`
