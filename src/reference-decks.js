@@ -1,5 +1,5 @@
 // Generated from the PDF vocabulary references. Stable IDs support non-destructive updates.
-export const BUILTIN_REFERENCE_VERSION = 2;
+export const BUILTIN_REFERENCE_VERSION = 3;
 export const REFERENCE_DECKS = [
   {
     "id": "builtin-thanksgiving",
