@@ -4,7 +4,7 @@ const uid = () => globalThis.crypto?.randomUUID?.() || `still-${Date.now()}-${Ma
 const FIELDS = [
   "still_version", "record_type", "id", "deck_id", "card_id", "name", "word",
   "definition", "example", "collocations", "created_at", "updated_at", "due_at",
-  "ease_factor", "repetitions", "interval_days", "lapses", "last_reviewed_at",
+  "ease_factor", "repetitions", "interval_days", "lapses", "state", "learning_attempts", "last_reviewed_at",
   "first_learned_at", "rating", "reviewed_at", "next_due_at", "activity",
   "learned", "mode", "value"
 ];
@@ -16,7 +16,7 @@ const LABELS = {
   created: "created_at", created_at: "created_at", updated: "updated_at", updated_at: "updated_at",
   due: "due_at", due_at: "due_at", ease: "ease_factor", ease_factor: "ease_factor",
   repetitions: "repetitions", interval: "interval_days", interval_days: "interval_days",
-  lapses: "lapses", last_reviewed: "last_reviewed_at", last_reviewed_at: "last_reviewed_at",
+  lapses: "lapses", state: "state", learning_attempts: "learning_attempts", last_reviewed: "last_reviewed_at", last_reviewed_at: "last_reviewed_at",
   first_learned: "first_learned_at", first_learned_at: "first_learned_at",
   rating: "rating", reviewed: "reviewed_at", reviewed_at: "reviewed_at",
   next_due: "next_due_at", next_due_at: "next_due_at", activity: "activity",
@@ -61,7 +61,8 @@ function recordLines(record) {
       textField("Created", record.createdAt), textField("Updated", record.updatedAt),
       textField("Due", record.dueAt), textField("Ease factor", srs.easeFactor),
       textField("Repetitions", srs.repetitions), textField("Interval days", srs.intervalDays),
-      textField("Lapses", srs.lapses), textField("Last reviewed at", srs.lastReviewedAt),
+      textField("Lapses", srs.lapses), textField("State", srs.status),
+      textField("Learning attempts", srs.learningAttempts), textField("Last reviewed at", srs.lastReviewedAt),
       textField("First learned at", srs.firstLearnedAt));
   } else if (record.type === "review") {
     lines.push(textField("ID", record.id), textField("Deck ID", record.deckId),
@@ -107,6 +108,7 @@ function rowFor(record) {
     created_at: record.createdAt, updated_at: record.updatedAt, due_at: record.dueAt,
     ease_factor: cardSRS.easeFactor, repetitions: cardSRS.repetitions,
     interval_days: cardSRS.intervalDays, lapses: cardSRS.lapses,
+    state: cardSRS.status, learning_attempts: cardSRS.learningAttempts,
     last_reviewed_at: cardSRS.lastReviewedAt, first_learned_at: cardSRS.firstLearnedAt,
     rating: record.rating, reviewed_at: record.reviewedAt, next_due_at: record.nextDueAt,
     activity: record.activity, learned: record.learned, mode: record.mode, value: record.value
@@ -243,6 +245,8 @@ function recordsToState(records, singleDeck) {
         repetitions: Number(card.repetitions) || 0,
         intervalDays: Number(card.interval_days) || 0,
         lapses: Number(card.lapses) || 0,
+        status: card.state || undefined,
+        learningAttempts: Number(card.learning_attempts) || 0,
         lastReviewedAt: card.last_reviewed_at || null,
         firstLearnedAt: card.first_learned_at || null
       }
