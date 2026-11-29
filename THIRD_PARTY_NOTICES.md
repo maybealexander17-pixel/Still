@@ -7,3 +7,7 @@ Still uses [kokoro-js](https://github.com/hexgrad/kokoro) and the [ONNX Kokoro-8
 The model is downloaded from Hugging Face on first use and cached by the browser. It is not included in this repository or the application build.
 
 The ONNX Runtime and Transformers.js dependencies are bundled by the application's build process; their license notices remain in the installed npm packages.
+
+## Icons
+
+The mode and navigation icons are from Lucide v0.468.0, distributed under the ISC License. The full copyright and license notice is included in `public/LUCIDE-LICENSE.txt`.
