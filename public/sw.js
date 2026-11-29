@@ -1,8 +1,8 @@
-const CACHE_NAME = "still-shell-v1.17.0";
+const CACHE_NAME = "still-shell-__STILL_BUILD_ID__";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./assets/still-app.js",
+/*__STILL_APP_ASSETS__*/
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -33,9 +33,9 @@ self.addEventListener("fetch", event => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: "no-cache" })
         .then(response => {
-          if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put("./index.html", response.clone()));
+          if (response.ok) event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put("./index.html", response.clone())));
           return response;
         })
         .catch(() => caches.match("./index.html"))
