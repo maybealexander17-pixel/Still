@@ -1,11 +1,32 @@
 import { defineConfig } from "vite";
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
+
+function generateServiceWorker() {
+  return {
+    name: "still-service-worker",
+    apply: "build",
+    writeBundle(options, bundle) {
+      const appAssets = Object.values(bundle)
+        .filter(file => file.type === "chunk" && file.isEntry || file.type === "asset" && file.fileName.endsWith(".css"))
+        .map(file => `./${file.fileName}`);
+      const buildId = createHash("sha256").update(Object.keys(bundle).sort().join("|")).digest("hex").slice(0, 16);
+      const template = readFileSync(new URL("./public/sw.js", import.meta.url), "utf8");
+      const worker = template.replace("__STILL_BUILD_ID__", buildId).replace("/*__STILL_APP_ASSETS__*/", appAssets.map(asset => `  "${asset}",`).join("\n"));
+      writeFileSync(new URL("./dist/sw.js", import.meta.url), worker);
+    }
+  };
+}
 
 export default defineConfig({
   base: "./",
+  plugins: [generateServiceWorker()],
   build: {
     rollupOptions: {
       output: {
-        entryFileNames: "assets/still-app.js"
+        entryFileNames: "assets/still-app-[hash].js",
+        chunkFileNames: "assets/[name]-[hash].js",
+        assetFileNames: "assets/[name]-[hash][extname]"
       }
     }
   },

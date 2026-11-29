@@ -414,7 +414,14 @@
       checkReminders();notificationTimer=setInterval(checkReminders,30000);document.addEventListener("visibilitychange",checkReminders);
       window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event});
       window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;toast("Still is installed and ready to open.")});
-      if("serviceWorker" in navigator&&["http:","https:"].includes(location.protocol))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Offline support could not be started.",error)));
+      if("serviceWorker" in navigator&&["http:","https:"].includes(location.protocol)){
+        const hadController=Boolean(navigator.serviceWorker.controller);let reloadingForUpdate=false,lastUpdateCheck=0;
+        navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!hadController||reloadingForUpdate)return;reloadingForUpdate=true;window.location.reload()});
+        navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(registration=>{
+          const checkForUpdate=()=>{const now=Date.now();if(now-lastUpdateCheck<60000)return;lastUpdateCheck=now;registration.update().catch(error=>console.warn("Could not check for an app update.",error))};
+          window.addEventListener("load",checkForUpdate);window.addEventListener("pageshow",checkForUpdate);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkForUpdate()})
+        }).catch(error=>console.warn("Offline support could not be started.",error))
+      }
     })();
   </script>
 </body>
