@@ -1,8 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#f5f2eb"/>
-  <rect x="102" y="116" width="326" height="300" rx="38" fill="#dedbd2"/>
-  <rect x="84" y="96" width="326" height="300" rx="38" fill="#fbfaf6" stroke="#d8d1c5" stroke-width="3"/>
-  <text x="247" y="286" text-anchor="middle" font-family="Georgia,serif" font-size="190" fill="#272521">S</text>
-  <path d="M124 332h246M124 354h184" stroke="#d8d1c5" stroke-width="2"/>
-  <rect x="124" y="364" width="86" height="9" rx="4.5" fill="#95591f"/>
+  <rect width="512" height="512" fill="#263d50"/>
+  <rect x="18" y="18" width="476" height="476" rx="82" fill="none" stroke="#efe2c3" stroke-width="10"/>
+  <rect x="34" y="34" width="444" height="444" rx="68" fill="none" stroke="#a64b40" stroke-width="4"/>
+  <path d="M256 51l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#efe2c3"/>
+  <rect x="113" y="127" width="302" height="278" rx="26" fill="#a64b40" transform="rotate(4 264 266)"/>
+  <rect x="97" y="107" width="302" height="278" rx="26" fill="#efe2c3" stroke="#d7c69f" stroke-width="4"/>
+  <path d="M126 145h244" stroke="#a64b40" stroke-width="5"/>
+  <text x="248" y="270" text-anchor="middle" font-family="Georgia,serif" font-size="100" font-style="italic" font-weight="bold" fill="#263d50">Still</text>
+  <path d="M139 306h218M139 326h168" stroke="#b9a983" stroke-width="3"/>
+  <path d="M139 347h78" stroke="#a64b40" stroke-width="9" stroke-linecap="round"/>
+  <path d="M84 438h344" stroke="#efe2c3" stroke-width="4" opacity=".65"/>
+  <path d="M146 456h220" stroke="#a64b40" stroke-width="5" opacity=".9"/>
 </svg>
