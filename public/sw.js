@@ -1,4 +1,4 @@
-const CACHE_NAME = "still-shell-v1.16.0";
+const CACHE_NAME = "still-shell-v1.17.0";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -57,6 +57,27 @@ self.addEventListener("fetch", event => {
         }
         return response;
       });
+    })
+  );
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const fallback = new URL("./?view=learn", self.registration.scope).href;
+  let target = fallback;
+  try {
+    const requested = new URL(event.notification.data?.url || fallback);
+    if (requested.origin === self.location.origin && requested.href.startsWith(self.registration.scope)) target = requested.href;
+  } catch {}
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async clients => {
+      const client = clients.find(item => item.url.startsWith(self.registration.scope));
+      if (client) {
+        await client.focus();
+        if ("navigate" in client) await client.navigate(target);
+        return;
+      }
+      return self.clients.openWindow(target);
     })
   );
 });
