@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { exportBackup, exportDeck, importBackup, importDeck } from "../src/transfer.js";
+
+const timestamp = "2026-01-15T10:00:00.000Z";
+const deck = { id: "deck-1", name: "Expressions", createdAt: timestamp, updatedAt: timestamp };
+const preferences = {
+  dailyGoal: 8,
+  flipAnimation: false,
+  shuffleCards: false,
+  streakNotifications: true,
+  reviewNotifications: true,
+  selectedDeckIds: [deck.id]
+};
+const card = {
+  id: "card-1",
+  deckId: deck.id,
+  front: "to work out",
+  back: "to end successfully",
+  context: "It worked out.\n\n  Another example:\nCard",
+  collocations: 'everything worked out\n"work out well"',
+  createdAt: timestamp,
+  updatedAt: timestamp,
+  dueAt: timestamp,
+  srs: {
+    easeFactor: 2.5,
+    repetitions: 0,
+    intervalDays: 0,
+    lapses: 0,
+    status: "learning",
+    learningAttempts: 1,
+    lastReviewedAt: timestamp,
+    firstLearnedAt: null
+  }
+};
+const review = {
+  id: "review-1",
+  deckId: deck.id,
+  cardId: card.id,
+  rating: "Again",
+  reviewedAt: timestamp,
+  nextDueAt: timestamp,
+  activity: "learn",
+  learned: false,
+  mode: "learn"
+};
+const state = { schemaVersion: 1, decks: [deck], cards: [card], reviews: [review], preferences };
+
+for (const format of ["txt", "tsv"]) {
+  test(`${format.toUpperCase()} preserves multiline cards, learning attempts and settings`, () => {
+    assert.deepEqual(importBackup(exportBackup(state, format)), state);
+  });
+
+  test(`${format.toUpperCase()} loads backups with zero cards`, () => {
+    const empty = { ...state, cards: [], reviews: [] };
+    assert.deepEqual(importBackup(exportBackup(empty, format)), empty);
+    const settingsOnly = { ...empty, decks: [], preferences: { ...preferences, selectedDeckIds: [] } };
+    assert.deepEqual(importBackup(exportBackup(settingsOnly, format)), settingsOnly);
+  });
+
+  test(`${format.toUpperCase()} deck exports use deck import`, () => {
+    const file = exportDeck(deck, [card], [review], format);
+    assert.throws(() => importBackup(file), /Use Import deck/);
+    assert.deepEqual(importDeck(file).cards, [card]);
+    assert.deepEqual(importDeck(exportDeck(deck, [], [], format)).decks, [deck]);
+  });
+}
+
+test("Legacy exports distinguish a missing first-learned field from an explicit blank", () => {
+  const file = exportBackup(state, "txt").replace("First learned at: \n", "");
+  const restored = importBackup(file);
+  assert.equal(restored.cards[0].srs.firstLearnedAt, undefined);
+  assert.equal(restored.cards[0].srs.lastReviewedAt, timestamp);
+});
+
+test("Rejects a TSV backup without structured records", () => {
+  assert.throws(() => importBackup("# Still Backup 1\nword\tdefinition\n"), /record type/);
+});

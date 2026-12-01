@@ -1,7 +1,6 @@
 const pending = new Map();
 let worker = null;
 let nextRequestId = 1;
-let generation = 0;
 
 function cancellationError() {
   return new DOMException("Pronunciation was cancelled.", "AbortError");
@@ -21,8 +20,9 @@ function disposeWorker(error) {
 
 function getWorker() {
   if (worker) return worker;
-  worker = new Worker(new URL("./speech-worker.js", import.meta.url), { type: "module" });
-  worker.addEventListener("message", event => {
+  const engine = new Worker(new URL("./speech-worker.js", import.meta.url), { type: "module" });
+  worker = engine;
+  engine.addEventListener("message", event => {
     const message = event.data || {};
     const request = pending.get(message.id);
     if (!request) return;
@@ -34,29 +34,27 @@ function getWorker() {
     if (message.type === "result" && message.blob instanceof Blob) request.resolve(message.blob);
     else request.reject(new Error(message.error || "Speech generation failed."));
   });
-  worker.addEventListener("error", event => {
+  engine.addEventListener("error", event => {
+    if (worker !== engine) return;
     disposeWorker(new Error(event.message || "The pronunciation worker could not be started."));
   });
-  worker.addEventListener("messageerror", () => {
+  engine.addEventListener("messageerror", () => {
+    if (worker !== engine) return;
     disposeWorker(new Error("The pronunciation response could not be read."));
   });
-  return worker;
+  return engine;
 }
 
 window.stillSpeech = {
   async synthesize(text, voice, onProgress) {
-    const requestGeneration = generation;
-    if ("serviceWorker" in navigator) await navigator.serviceWorker.ready;
-    if (requestGeneration !== generation) throw cancellationError();
     const engine = getWorker();
     return new Promise((resolve, reject) => {
       const id = nextRequestId++;
-      pending.set(id, { resolve, reject, onProgress });
       engine.postMessage({ type: "synthesize", id, text, voice });
+      pending.set(id, { resolve, reject, onProgress });
     });
   },
   cancel() {
-    generation++;
     disposeWorker(cancellationError());
   }
 };

@@ -128,13 +128,13 @@ function parseTextRecords(text) {
   const start = type => { flush(); current = { type }; };
   const lines = text.replace(/^\uFEFF/, "").replaceAll("\r\n", "\n").replaceAll("\r", "\n").split("\n");
   lines.forEach((line, index) => {
+    if (current && currentField && (line.startsWith("  ") || /^\s+\S/.test(line))) {
+      current[currentField] += `\n${line.startsWith("  ") ? line.slice(2) : line.trimStart()}`;
+      return;
+    }
     if (!line.trim() || /^Still (Deck|Backup) 1\s*$/.test(line.trim())) return;
     if (/^(Deck|Card|Review|Preference)$/.test(line.trim())) {
       start(line.trim().toLowerCase());
-      return;
-    }
-    if (/^\s+\S/.test(line) && current && currentField) {
-      current[currentField] += `\n${line.trimStart()}`;
       return;
     }
     const match = line.match(/^([A-Za-z][A-Za-z ]*):\s?(.*)$/);
@@ -182,7 +182,7 @@ function parseTSVRows(text) {
   return rows;
 }
 
-function parseTSVRecords(text) {
+function parseTSVRecords(text, backup = false) {
   const rows = parseTSVRows(text);
   let deckName = "Imported deck";
   while (rows.length && rows[0][0]?.startsWith("#")) {
@@ -195,12 +195,13 @@ function parseTSVRecords(text) {
     return rows.map((row, index) => {
       if (row.length > headers.length) throw new Error(`TSV row ${index + 2} has too many columns.`);
       const record = {};
-      headers.forEach((header, i) => { if (FIELDS.includes(header)) record[header] = row[i] || ""; });
+      headers.forEach((header, i) => { if (FIELDS.includes(header) && i < row.length) record[header] = row[i]; });
       record.type = record.record_type;
       delete record.record_type;
       return record;
     });
   }
+  if (backup) throw new Error("The TSV backup is missing its record type column.");
   const records = [{ type: "deck", name: deckName }];
   rows.forEach((row, index) => {
     const card = { type: "card" };
@@ -219,8 +220,8 @@ function recordsToState(records, singleDeck) {
   const cards = records.filter(record => record.type === "card");
   const reviews = records.filter(record => record.type === "review");
   const preferences = {};
-  if (!decks.length || !cards.length) throw new Error("The file must contain a deck and at least one card.");
   if (singleDeck && decks.length !== 1) throw new Error("A deck import must contain exactly one deck.");
+  if (!singleDeck && !decks.length && (cards.length || reviews.length)) throw new Error("The backup is missing its categories.");
   if (cards.some(card => !card.word?.trim() || !card.definition?.trim())) throw new Error("Each card needs both a word and a definition.");
   const timestamp = NOW();
   const deckIdMap = new Map();
@@ -229,7 +230,7 @@ function recordsToState(records, singleDeck) {
     deckIdMap.set(deck.id || id, id);
     return { id, name: (deck.name || "Imported deck").trim(), createdAt: deck.created_at || timestamp, updatedAt: deck.updated_at || timestamp };
   });
-  const firstDeckId = normalizedDecks[0].id;
+  const firstDeckId = normalizedDecks[0]?.id;
   const cardIdMap = new Map();
   const normalizedCards = cards.map(card => {
     const id = card.id || uid();
@@ -248,7 +249,7 @@ function recordsToState(records, singleDeck) {
         status: card.state || undefined,
         learningAttempts: Number(card.learning_attempts) || 0,
         lastReviewedAt: card.last_reviewed_at || null,
-        firstLearnedAt: card.first_learned_at || null
+        firstLearnedAt: card.first_learned_at === undefined ? undefined : card.first_learned_at || null
       }
     };
   });
@@ -289,7 +290,17 @@ export function importDeck(text) {
 }
 
 export function importBackup(text) {
-  return recordsToState(parseRecords(text), false);
+  const firstLine = text.replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0].trim();
+  if (!/^(?:# )?Still Backup 1$/.test(firstLine)) {
+    throw new Error("Choose a Still Backup 1 TXT or TSV file. Use Import deck for a single category.");
+  }
+  const records = firstLine.startsWith("#") ? parseTSVRecords(text, true) : parseTextRecords(text);
+  if (!records.length || records.some(record => !["deck", "card", "review", "preference"].includes(record.type))) {
+    throw new Error("The backup does not contain valid Still records.");
+  }
+  return recordsToState(records, false);
 }
 
-window.stillTransfer = { exportDeck, exportBackup, importDeck, importBackup };
+if (typeof window !== "undefined") {
+  window.stillTransfer = { exportDeck, exportBackup, importDeck, importBackup };
+}

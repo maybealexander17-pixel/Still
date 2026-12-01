@@ -1,6 +1,5 @@
 const CACHE_NAME = "still-shell-__STILL_BUILD_ID__";
 const APP_SHELL = [
-  "./",
   "./index.html",
 /*__STILL_APP_ASSETS__*/
   "./manifest.webmanifest",
@@ -9,11 +8,24 @@ const APP_SHELL = [
   "./icons/icon-maskable-512.png",
   "./icons/apple-touch-icon.png"
 ];
+const SPEECH_ASSETS = [
+/*__STILL_SPEECH_ASSETS__*/
+];
 
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
+      .then(async cache => {
+        await cache.addAll(APP_SHELL.map(path => new Request(path, { cache: "reload" })));
+        try {
+          for (const asset of SPEECH_ASSETS) {
+            const cached = await caches.match(asset);
+            if (cached) await cache.put(asset, cached);
+          }
+        } catch (error) {
+          console.warn("Still could not reuse cached pronunciation files.", error);
+        }
+      })
       .then(() => self.skipWaiting())
   );
 });
@@ -30,33 +42,30 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
+  const scope = self.registration.scope;
 
-  if (request.mode === "navigate") {
+  if (request.mode === "navigate" && url.href.startsWith(scope)) {
     event.respondWith(
-      fetch(request, { cache: "no-cache" })
-        .then(response => {
-          if (response.ok) event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put("./index.html", response.clone())));
-          return response;
-        })
-        .catch(() => caches.match("./index.html"))
+      caches.open(CACHE_NAME).then(async cache => (await cache.match("./index.html")) || fetch(request))
     );
     return;
   }
 
-  const isLocalAsset = url.origin === self.location.origin;
+  const isLocalAsset = url.href.startsWith(scope);
   const isFontAsset = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
   if (!isLocalAsset && !isFontAsset) return;
 
   event.respondWith(
-    caches.match(request, { ignoreVary: true }).then(cached => {
+    caches.open(CACHE_NAME).then(async cache => {
+      const cached = await cache.match(request, { ignoreVary: true });
       if (cached) return cached;
-      return fetch(request).then(response => {
-        if (response.ok || response.type === "opaque") {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-        }
-        return response;
-      });
+      const response = await fetch(request);
+      if (response.ok || response.type === "opaque") {
+        event.waitUntil(cache.put(request, response.clone()).catch(error => {
+          console.warn("Still could not cache an offline asset.", error);
+        }));
+      }
+      return response;
     })
   );
 });

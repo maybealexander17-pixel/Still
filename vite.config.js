@@ -10,9 +10,22 @@ function generateServiceWorker() {
       const appAssets = Object.values(bundle)
         .filter(file => file.type === "chunk" && file.isEntry || file.type === "asset" && file.fileName.endsWith(".css"))
         .map(file => `./${file.fileName}`);
-      const buildId = createHash("sha256").update(Object.keys(bundle).sort().join("|")).digest("hex").slice(0, 16);
+      const speechAssets = Object.keys(bundle)
+        .filter(name => /^assets\/(?:speech-worker-.*\.js|ort-wasm-.*\.wasm)$/.test(name))
+        .map(name => `./${name}`);
       const template = readFileSync(new URL("./public/sw.js", import.meta.url), "utf8");
-      const worker = template.replace("__STILL_BUILD_ID__", buildId).replace("/*__STILL_APP_ASSETS__*/", appAssets.map(asset => `  "${asset}",`).join("\n"));
+      const hash = createHash("sha256").update(template);
+      for (const [fileName, file] of Object.entries(bundle).sort(([a], [b]) => a.localeCompare(b))) {
+        hash.update(fileName);
+        if (fileName.endsWith(".html")) hash.update(file.source);
+      }
+      for (const name of ["manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"]) {
+        hash.update(readFileSync(new URL(`./public/${name}`, import.meta.url)));
+      }
+      const buildId = hash.digest("hex").slice(0, 16);
+      const worker = template.replace("__STILL_BUILD_ID__", buildId)
+        .replace("/*__STILL_APP_ASSETS__*/", appAssets.map(asset => `  "${asset}",`).join("\n"))
+        .replace("/*__STILL_SPEECH_ASSETS__*/", speechAssets.map(asset => `  "${asset}",`).join("\n"));
       writeFileSync(new URL("./dist/sw.js", import.meta.url), worker);
     }
   };

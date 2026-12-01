@@ -26,11 +26,11 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install dependencies
-        run: npm install --onnxruntime-node-install-cuda=skip
+        run: npm ci --onnxruntime-node-install-cuda=skip
+      - name: Test backup transfers
+        run: npm test
       - name: Build application
         run: npm run build
-      - name: Generate install icons
-        run: node scripts/generate-icons.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:

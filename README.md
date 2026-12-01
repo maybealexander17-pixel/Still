@@ -5,11 +5,11 @@ A calm, local-first vocabulary flashcard app with spaced repetition, tolerant ty
 ## Run locally
 
 ```sh
-npm install
+npm ci --onnxruntime-node-install-cuda=skip
 npm run dev
 ```
 
-Create a production build with `npm run build`. The output is written to `dist/`.
+Use Node.js 22, as in the deployment workflow. Create a production build with `npm run build`. The output is written to `dist/`. Use `npm run preview` to test installation and offline behavior locally.
 
 ## Data and pronunciation
 
