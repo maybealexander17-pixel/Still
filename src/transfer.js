@@ -6,7 +6,7 @@ const FIELDS = [
   "definition", "example", "collocations", "created_at", "updated_at", "due_at",
   "ease_factor", "repetitions", "interval_days", "lapses", "state", "learning_attempts", "last_reviewed_at",
   "first_learned_at", "rating", "reviewed_at", "next_due_at", "activity",
-  "learned", "mode", "value"
+  "learned", "mode", "value", "introduced_at"
 ];
 
 const LABELS = {
@@ -20,7 +20,7 @@ const LABELS = {
   first_learned: "first_learned_at", first_learned_at: "first_learned_at",
   rating: "rating", reviewed: "reviewed_at", reviewed_at: "reviewed_at",
   next_due: "next_due_at", next_due_at: "next_due_at", activity: "activity",
-  learned: "learned", mode: "mode", value: "value"
+  learned: "learned", mode: "mode", value: "value", introduced_at: "introduced_at"
 };
 
 function textField(label, value) {
@@ -64,6 +64,7 @@ function recordLines(record) {
       textField("Lapses", srs.lapses), textField("State", srs.status),
       textField("Learning attempts", srs.learningAttempts), textField("Last reviewed at", srs.lastReviewedAt),
       textField("First learned at", srs.firstLearnedAt));
+    if (srs.introducedAt) lines.push(textField("Introduced at", srs.introducedAt));
   } else if (record.type === "review") {
     lines.push(textField("ID", record.id), textField("Deck ID", record.deckId),
       textField("Card ID", record.cardId), textField("Rating", record.rating),
@@ -110,7 +111,7 @@ function rowFor(record) {
     interval_days: cardSRS.intervalDays, lapses: cardSRS.lapses,
     state: cardSRS.status, learning_attempts: cardSRS.learningAttempts,
     last_reviewed_at: cardSRS.lastReviewedAt, first_learned_at: cardSRS.firstLearnedAt,
-    rating: record.rating, reviewed_at: record.reviewedAt, next_due_at: record.nextDueAt,
+    rating: record.rating, reviewed_at: record.reviewedAt, next_due_at: record.nextDueAt, introduced_at: cardSRS.introducedAt,
     activity: record.activity, learned: record.learned, mode: record.mode, value: record.value
   };
   return FIELDS.map(field => tsvEscape(values[field])).join("\t");
@@ -240,7 +241,7 @@ function recordsToState(records, singleDeck) {
       id, deckId, front: (card.word || "").trim(), back: (card.definition || "").trim(),
       context: card.example || "", collocations: card.collocations || "",
       createdAt: card.created_at || timestamp, updatedAt: card.updated_at || timestamp,
-      dueAt: card.due_at || timestamp,
+      dueAt: card.state === "excluded" ? null : card.due_at || timestamp,
       srs: {
         easeFactor: Number(card.ease_factor) || 2.5,
         repetitions: Number(card.repetitions) || 0,
@@ -249,7 +250,8 @@ function recordsToState(records, singleDeck) {
         status: card.state || undefined,
         learningAttempts: Number(card.learning_attempts) || 0,
         lastReviewedAt: card.last_reviewed_at || null,
-        firstLearnedAt: card.first_learned_at === undefined ? undefined : card.first_learned_at || null
+        firstLearnedAt: card.first_learned_at === undefined ? undefined : card.first_learned_at || null,
+        ...(card.introduced_at ? { introducedAt: card.introduced_at } : {})
       }
     };
   });

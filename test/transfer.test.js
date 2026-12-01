@@ -58,6 +58,14 @@ for (const format of ["txt", "tsv"]) {
     assert.deepEqual(importBackup(exportBackup(settingsOnly, format)), settingsOnly);
   });
 
+  test(`${format.toUpperCase()} keeps sorted learning and already-known cards`, () => {
+    const pending = { ...card, srs: { ...card.srs, introducedAt: timestamp, learningAttempts: 0, lastReviewedAt: null } };
+    const known = { ...pending, id: "card-2", dueAt: null, srs: { ...pending.srs, status: "excluded" } };
+    const sorted = { ...state, cards: [pending, known], reviews: [] };
+    assert.deepEqual(importBackup(exportBackup(sorted, format)), sorted);
+    assert.deepEqual(importDeck(exportDeck(deck, [known], [], format)).cards, [known]);
+  });
+
   test(`${format.toUpperCase()} deck exports use deck import`, () => {
     const file = exportDeck(deck, [card], [review], format);
     assert.throws(() => importBackup(file), /Use Import deck/);
