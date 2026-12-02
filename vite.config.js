@@ -11,7 +11,7 @@ function generateServiceWorker() {
         .filter(file => file.type === "chunk" && file.isEntry || file.type === "asset" && /\.(?:css|woff2)$/.test(file.fileName))
         .map(file => `./${file.fileName}`);
       const speechAssets = Object.keys(bundle)
-        .filter(name => /^assets\/(?:speech-worker-.*\.js|ort-wasm-.*\.wasm)$/.test(name))
+        .filter(name => /^assets\/(?:speech-worker-.*\.js|ort-wasm-.*\.(?:wasm|mjs))$/.test(name))
         .map(name => `./${name}`);
       const template = readFileSync(new URL("./public/sw.js", import.meta.url), "utf8");
       const hash = createHash("sha256").update(template);

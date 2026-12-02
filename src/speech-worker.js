@@ -1,4 +1,9 @@
-import { KokoroTTS } from "kokoro-js";
+import { KokoroTTS, env } from "kokoro-js";
+
+env.wasmPaths = {
+  mjs: new URL("../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs", import.meta.url).href,
+  wasm: new URL("../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm", import.meta.url).href
+};
 
 const MODEL_ID = "onnx-community/Kokoro-82M-v1.0-ONNX";
 const VOICES = {
@@ -7,6 +12,7 @@ const VOICES = {
 };
 
 let enginePromise = null;
+let voicesReady = false;
 let activeRequestId = null;
 let queue = Promise.resolve();
 
@@ -33,10 +39,18 @@ function getEngine() {
   return enginePromise;
 }
 
-async function synthesize(id, text, voice) {
+async function run(id, text, voice) {
   activeRequestId = id;
   try {
     const engine = await getEngine();
+    if (!text) {
+      if (!voicesReady) {
+        for (const voice of Object.values(VOICES)) await engine.generate("Ready.", { voice });
+        voicesReady = true;
+      }
+      self.postMessage({ type: "ready", id });
+      return;
+    }
     self.postMessage({ type: "progress", id, status: "generating" });
     const audio = await engine.generate(text, { voice: VOICES[voice] || VOICES["en-US"] });
     self.postMessage({ type: "result", id, blob: audio.toBlob() });
@@ -49,6 +63,6 @@ async function synthesize(id, text, voice) {
 
 self.addEventListener("message", event => {
   const { type, id, text, voice } = event.data || {};
-  if (type !== "synthesize" || typeof id !== "number" || !text) return;
-  queue = queue.then(() => synthesize(id, text, voice));
+  if (!["synthesize", "warm"].includes(type) || typeof id !== "number") return;
+  queue = queue.then(() => run(id, text, voice));
 });

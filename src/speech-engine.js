@@ -7,7 +7,10 @@ function cancellationError() {
 }
 
 function rejectAll(error) {
-  for (const request of pending.values()) request.reject(error);
+  for (const request of pending.values()) {
+    clearTimeout(request.timer);
+    request.reject(error);
+  }
   pending.clear();
 }
 
@@ -31,7 +34,9 @@ function getWorker() {
       return;
     }
     pending.delete(message.id);
+    clearTimeout(request.timer);
     if (message.type === "result" && message.blob instanceof Blob) request.resolve(message.blob);
+    else if (message.type === "ready") request.resolve();
     else request.reject(new Error(message.error || "Speech generation failed."));
   });
   engine.addEventListener("error", event => {
@@ -45,14 +50,60 @@ function getWorker() {
   return engine;
 }
 
+let warmPromise;
+const warmListeners = new Set();
+
+function request(type, text, voice, onProgress, timeout) {
+  const engine = getWorker();
+  return new Promise((resolve, reject) => {
+    const id = nextRequestId++;
+    const timer = setTimeout(() => disposeWorker(new Error(
+      type === "warm" ? "The offline voice download took too long." : "Generating pronunciation took too long."
+    )), timeout);
+    pending.set(id, { resolve, reject, onProgress, timer });
+    engine.postMessage({ type, id, text, voice });
+  });
+}
+
+async function cacheKey(text, voice) {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(voice + "\n" + text));
+  const hex = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("");
+  return new URL("./pronunciations/kokoro-q8-v1/" + hex, location.href);
+}
+
 window.stillSpeech = {
-  async synthesize(text, voice, onProgress) {
-    const engine = getWorker();
-    return new Promise((resolve, reject) => {
-      const id = nextRequestId++;
-      engine.postMessage({ type: "synthesize", id, text, voice });
-      pending.set(id, { resolve, reject, onProgress });
-    });
+  async synthesize(text, voice, onProgress, isCurrent) {
+    let cache, key;
+    try {
+      cache = await caches.open("still-pronunciation-v1");
+      key = await cacheKey(text, voice);
+      const cached = await cache.match(key);
+      if (cached) return cached.blob();
+    } catch { /* Playback is available when browser storage is disabled. */ }
+    if (warmPromise) await warmPromise;
+    if (!isCurrent()) throw cancellationError();
+    const blob = await request("synthesize", text, voice, onProgress, 20000);
+    if (cache && key) {
+      void (async () => {
+        await cache.put(key, new Response(blob));
+        const entries = await cache.keys();
+        await Promise.all(entries.slice(0, Math.max(0, entries.length - 256)).map(entry => cache.delete(entry)));
+      })().catch(() => {});
+    }
+    return blob;
+  },
+  warm(onProgress) {
+    if (onProgress) warmListeners.add(onProgress);
+    if (!warmPromise) {
+      const report = (status, progress) => {
+        for (const listener of warmListeners) listener(status, progress);
+      };
+      warmPromise = request("warm", null, null, report, 180000).finally(() => {
+        warmPromise = null;
+        warmListeners.clear();
+      });
+    }
+    return warmPromise;
   },
   cancel() {
     disposeWorker(cancellationError());

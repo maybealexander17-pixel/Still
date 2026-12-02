@@ -126,6 +126,7 @@
   <script type="module" src="/src/speech-engine.js"></script>
   <script type="module" src="/src/transfer.js"></script>
   <script type="module">
+    import { enableClubAudio, prepareClubAudio, clubClip } from "/src/club-audio.js";
     import { fetchClubArchive, isClubArchive, parseClubArchive } from "/src/club-archive.js";
     import { deckBinding, deckContent, decodeDeckLink, deckSharingMetadata, planDeckUpdate, publishDeckLink } from "/src/deck-link.js";
     (()=>{
@@ -248,7 +249,7 @@
           if(card?.srs.firstLearnedAt===review.reviewedAt)card.srs.firstLearnedAt=null
         }
         const p=data.preferences||{},chosen=Array.isArray(p.selectedDeckIds)?[...new Set(p.selectedDeckIds.filter(id=>deckIds.has(id)))]:[...deckIds],installed=Array.isArray(p.installedBuiltinDeckIds)?[...new Set(p.installedBuiltinDeckIds.filter(id=>typeof id==="string"))]:[];
-        return{schemaVersion:1,decks,cards,reviews,preferences:{theme:themes[p.theme]?p.theme:"warm",customBackground:validHex(p.customBackground)?p.customBackground:null,customAccent:validHex(p.customAccent)?p.customAccent:null,handwriting:Object.hasOwn(letteringFonts,p.handwriting)?p.handwriting:"Caveat",selectedDeckIds:chosen,dailyGoal:Math.min(100,Math.max(1,Math.round(Number(p.dailyGoal)||5))),statsRange:["7","30","90","all"].includes(p.statsRange)?p.statsRange:"7",studyDirection:["target","definition"].includes(p.studyDirection)?p.studyDirection:"target",flipAnimation:p.flipAnimation!==false,shuffleCards:p.shuffleCards!==false,voice:["en-US","en-GB"].includes(p.voice)?p.voice:"en-US",reviewNotifications:p.reviewNotifications===true,streakNotifications:p.streakNotifications===true,streakReminderTime:/^([01]\d|2[0-3]):[0-5]\d$/.test(p.streakReminderTime||"")?p.streakReminderTime:"18:00",lastReviewNotification:typeof p.lastReviewNotification==="string"?p.lastReviewNotification:null,lastStreakNotification:typeof p.lastStreakNotification==="string"?p.lastStreakNotification:null,builtinReferenceVersion:Math.max(0,Math.floor(Number(p.builtinReferenceVersion)||0)),installedBuiltinDeckIds:installed}}
+        return{schemaVersion:1,decks,cards,reviews,preferences:{theme:themes[p.theme]?p.theme:"warm",customBackground:validHex(p.customBackground)?p.customBackground:null,customAccent:validHex(p.customAccent)?p.customAccent:null,handwriting:Object.hasOwn(letteringFonts,p.handwriting)?p.handwriting:"Caveat",selectedDeckIds:chosen,dailyGoal:Math.min(100,Math.max(1,Math.round(Number(p.dailyGoal)||5))),statsRange:["7","30","90","all"].includes(p.statsRange)?p.statsRange:"7",studyDirection:["target","definition"].includes(p.studyDirection)?p.studyDirection:"target",flipAnimation:p.flipAnimation!==false,shuffleCards:p.shuffleCards!==false,voice:["en-US","en-GB"].includes(p.voice)?p.voice:"en-US",voiceMode:p.voiceMode==="offline"?"offline":"device",reviewNotifications:p.reviewNotifications===true,streakNotifications:p.streakNotifications===true,streakReminderTime:/^([01]\d|2[0-3]):[0-5]\d$/.test(p.streakReminderTime||"")?p.streakReminderTime:"18:00",lastReviewNotification:typeof p.lastReviewNotification==="string"?p.lastReviewNotification:null,lastStreakNotification:typeof p.lastStreakNotification==="string"?p.lastStreakNotification:null,builtinReferenceVersion:Math.max(0,Math.floor(Number(p.builtinReferenceVersion)||0)),installedBuiltinDeckIds:installed}}
       }
       let storageLoadError=null;
       function migrateState(data){
@@ -452,7 +453,7 @@
         return `<button class="button button-quiet practice-word-button" type="button" data-action="practice-word" data-id="${esc(card.id)}" aria-label="Practice this word: ${esc(card.front)}">Practice this word</button>`
       }
       function dueLabel(c){if(c.srs.status==="excluded")return "Already known · no reviews";if(!c.srs.firstLearnedAt)return c.srs.status==="learning"?"Still learning":"New word";return isDue(c)?"Ready for review":`Next review in ${formatInterval(new Date(c.dueAt)-Date.now())}`}
-      function renderMenu(){const p=state.preferences;view.innerHTML=`<div class="page-heading"><h1>Menu</h1></div><section class="menu-section"><h2>Daily goal</h2><p class="menu-description">Choose how many new words to learn each day. A word counts when you mark it Remembered in practice.</p><div class="goal-setting"><label for="menuGoal">New words per day</label><input class="number-input" id="menuGoal" type="number" min="1" max="100" step="1" value="${dailyGoal()}"></div></section><section class="menu-section"><h2>Study cards</h2><p class="menu-description">Choose which side opens first in Review and Browse.</p><div class="range-tabs direction-tabs" aria-label="First card side">${[["target","Target first"],["definition","Definition first"]].map(([id,label])=>`<button class="range-tab" type="button" data-action="direction" data-direction="${id}" aria-pressed="${p.studyDirection===id}">${label}</button>`).join("")}</div></section><section class="menu-section"><h2>Card order</h2><p class="menu-description">Mix new words across your selected categories, or keep the category order.</p><div class="range-tabs direction-tabs" aria-label="New card order">${[[true,"Shuffled"],[false,"Deck order"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="shuffle" data-enabled="${enabled}" aria-pressed="${p.shuffleCards===enabled}">${label}</button>`).join("")}</div></section><section class="menu-section"><h2>Card animation</h2><p class="menu-description">Turn the card flip animation on or off.</p><div class="range-tabs direction-tabs" aria-label="Card flip animation">${[[true,"On"],[false,"Off"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="flip-animation" data-enabled="${enabled}" aria-pressed="${p.flipAnimation===enabled}">${label}</button>`).join("")}</div></section><section class="menu-section"><h2>Pronunciation voice</h2><p class="menu-description">The first use downloads a 92 MB voice model. The US and UK voices work offline after that.</p><div class="voice-controls"><label class="sr-only" for="voiceSelect">Preferred pronunciation voice</label><select class="voice-select" id="voiceSelect"></select><button class="button" type="button" data-action="test-voice">Test voice</button></div>${speechStatusHTML()}</section><section class="menu-section"><h2>Reminders</h2><p class="menu-description">Get alerts for due words and missed daily goals while Still is open or running in the background. On iPhone, add Still to your Home Screen first.</p><div class="goal-setting"><span id="reviewReminderLabel" style="font-weight:700">Review reminders</span><div class="range-tabs direction-tabs" role="group" aria-labelledby="reviewReminderLabel">${[[true,"On"],[false,"Off"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="review-notifications" aria-pressed="${p.reviewNotifications===enabled}">${label}</button>`).join("")}</div></div><div class="goal-setting"><label for="streakReminderTime">Daily streak reminder</label><input class="number-input reminder-time" id="streakReminderTime" type="time" value="${p.streakReminderTime}"></div><div class="goal-setting"><span id="streakReminderLabel" style="font-weight:700">Streak reminders</span><div class="range-tabs direction-tabs" role="group" aria-labelledby="streakReminderLabel">${[[true,"On"],[false,"Off"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="streak-notifications" aria-pressed="${p.streakNotifications===enabled}">${label}</button>`).join("")}</div></div><button class="button" type="button" data-action="test-notification">Send test notification</button></section><section class="menu-section"><h2>Paper &amp; ink</h2><p class="menu-description">Choose a palette, or tune the background and accent yourself.</p><div class="theme-list" id="themeList"></div><div class="color-controls"><label class="color-field">Background <input type="color" id="backgroundPicker" value="${themes[p.theme].bg}" aria-label="Custom background color"></label><label class="color-field">Accent <input type="color" id="accentPicker" value="${themes[p.theme].accent}" aria-label="Custom accent color"></label></div><button class="button button-quiet" type="button" data-action="reset-colors" style="margin-top:10px;padding-left:0">Reset custom colors</button></section><section class="menu-section"><h2>Card lettering</h2><p class="menu-description">Choose how the word on your flashcard looks.</p><div class="font-options" id="fontOptions"></div></section><section class="menu-section"><h2>Install Still</h2><p class="menu-description">Add Still to your Home Screen or install it on your computer.</p><div class="backup-actions"><button class="button button-primary" type="button" data-action="install">Install app</button><button class="button" type="button" data-action="share">Share Still</button></div></section><section class="menu-section"><h2>Your backup</h2><p class="menu-description">Export before clearing browser data or moving to another device.</p><div class="backup-actions"><button class="button" type="button" data-action="export-txt">Export TXT</button><button class="button" type="button" data-action="export-tsv">Export TSV</button><label class="button" for="importFile">Import TXT / TSV</label></div></section><section class="menu-section"><h2>Study progress</h2><p class="menu-description">Start learning your words from scratch while keeping your decks and cards.</p><button class="button button-danger" type="button" data-action="reset-all-progress">Reset all progress</button></section><section class="menu-section storage-note"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.9 8.1 7 10 4.1-1.9 7-5.4 7-10V6l-7-3Z"></path></svg><p>This browser stores your decks, progress, and settings.</p></section>`;applyPreferences()}
+      function renderMenu(){const p=state.preferences;view.innerHTML=`<div class="page-heading"><h1>Menu</h1></div><section class="menu-section"><h2>Daily goal</h2><p class="menu-description">Choose how many new words to learn each day. A word counts when you mark it Remembered in practice.</p><div class="goal-setting"><label for="menuGoal">New words per day</label><input class="number-input" id="menuGoal" type="number" min="1" max="100" step="1" value="${dailyGoal()}"></div></section><section class="menu-section"><h2>Study cards</h2><p class="menu-description">Choose which side opens first in Review and Browse.</p><div class="range-tabs direction-tabs" aria-label="First card side">${[["target","Target first"],["definition","Definition first"]].map(([id,label])=>`<button class="range-tab" type="button" data-action="direction" data-direction="${id}" aria-pressed="${p.studyDirection===id}">${label}</button>`).join("")}</div></section><section class="menu-section"><h2>Card order</h2><p class="menu-description">Mix new words across your selected categories, or keep the category order.</p><div class="range-tabs direction-tabs" aria-label="New card order">${[[true,"Shuffled"],[false,"Deck order"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="shuffle" data-enabled="${enabled}" aria-pressed="${p.shuffleCards===enabled}">${label}</button>`).join("")}</div></section><section class="menu-section"><h2>Card animation</h2><p class="menu-description">Turn the card flip animation on or off.</p><div class="range-tabs direction-tabs" aria-label="Card flip animation">${[[true,"On"],[false,"Off"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="flip-animation" data-enabled="${enabled}" aria-pressed="${p.flipAnimation===enabled}">${label}</button>`).join("")}</div></section><section class="menu-section"><h2>Pronunciation voice</h2><p class="menu-description">Use your device’s English voice or download the offline model (about 92 MB).</p><div class="voice-controls"><label class="sr-only" for="voiceSelect">Preferred pronunciation voice</label><select class="voice-select" id="voiceSelect"></select><button class="button" type="button" data-action="test-voice">Test voice</button></div><div class="backup-actions" style="margin-top:10px"><label for="voiceMode" class="sr-only">Pronunciation source</label><select class="voice-select" id="voiceMode"><option value="device">Device voice</option><option value="offline">Offline voice</option></select><button class="button" id="offlineVoiceDownload" type="button" data-action="download-voice">Download offline voice</button></div>${speechStatusHTML()}</section><section class="menu-section"><h2>Reminders</h2><p class="menu-description">Get alerts for due words and missed daily goals while Still is open or running in the background. On iPhone, add Still to your Home Screen first.</p><div class="goal-setting"><span id="reviewReminderLabel" style="font-weight:700">Review reminders</span><div class="range-tabs direction-tabs" role="group" aria-labelledby="reviewReminderLabel">${[[true,"On"],[false,"Off"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="review-notifications" aria-pressed="${p.reviewNotifications===enabled}">${label}</button>`).join("")}</div></div><div class="goal-setting"><label for="streakReminderTime">Daily streak reminder</label><input class="number-input reminder-time" id="streakReminderTime" type="time" value="${p.streakReminderTime}"></div><div class="goal-setting"><span id="streakReminderLabel" style="font-weight:700">Streak reminders</span><div class="range-tabs direction-tabs" role="group" aria-labelledby="streakReminderLabel">${[[true,"On"],[false,"Off"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="streak-notifications" aria-pressed="${p.streakNotifications===enabled}">${label}</button>`).join("")}</div></div><button class="button" type="button" data-action="test-notification">Send test notification</button></section><section class="menu-section"><h2>Paper &amp; ink</h2><p class="menu-description">Choose a palette, or tune the background and accent yourself.</p><div class="theme-list" id="themeList"></div><div class="color-controls"><label class="color-field">Background <input type="color" id="backgroundPicker" value="${themes[p.theme].bg}" aria-label="Custom background color"></label><label class="color-field">Accent <input type="color" id="accentPicker" value="${themes[p.theme].accent}" aria-label="Custom accent color"></label></div><button class="button button-quiet" type="button" data-action="reset-colors" style="margin-top:10px;padding-left:0">Reset custom colors</button></section><section class="menu-section"><h2>Card lettering</h2><p class="menu-description">Choose how the word on your flashcard looks.</p><div class="font-options" id="fontOptions"></div></section><section class="menu-section"><h2>Install Still</h2><p class="menu-description">Add Still to your Home Screen or install it on your computer.</p><div class="backup-actions"><button class="button button-primary" type="button" data-action="install">Install app</button><button class="button" type="button" data-action="share">Share Still</button></div></section><section class="menu-section"><h2>Your backup</h2><p class="menu-description">Export before clearing browser data or moving to another device.</p><div class="backup-actions"><button class="button" type="button" data-action="export-txt">Export TXT</button><button class="button" type="button" data-action="export-tsv">Export TSV</button><label class="button" for="importFile">Import TXT / TSV</label></div></section><section class="menu-section"><h2>Study progress</h2><p class="menu-description">Start learning your words from scratch while keeping your decks and cards.</p><button class="button button-danger" type="button" data-action="reset-all-progress">Reset all progress</button></section><section class="menu-section storage-note"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.9 8.1 7 10 4.1-1.9 7-5.4 7-10V6l-7-3Z"></path></svg><p>This browser stores your decks, progress, and settings.</p></section>`;applyPreferences()}
 
       function requireSelection(){if(!selectedIds().length){toast("Choose at least one category first.");openCategoryDialog();return false}return true}
       function nextWaitingReview(){return selectedCards().filter(c=>isReviewCard(c)&&["learning","relearning"].includes(c.srs.status)&&!isDue(c)).sort((a,b)=>new Date(a.dueAt)-new Date(b.dueAt))[0]||null}
@@ -746,10 +747,9 @@
       function startHandsfree(){if(!requireSelection())return;const cards=selectedCards().sort((a,b)=>a.front.localeCompare(b.front));handsfree={queue:cards.map(c=>c.id),index:0,flipped:false,playing:true,pace:4000,timer:null,phase:0};pendingFlip=null;route={name:"handsfree"};render();runHandsfreePhase()}
       function renderHandsfree(){if(!handsfree){navigate("learn");return}if(!handsfree.queue.length){view.innerHTML=`<section class="completion"><h1>No words to play.</h1><p>Add a word to your chosen categories first.</p><button class="button button-primary" type="button" data-tab="learn">Back to Learn</button></section>`;return}handsfree.index=(handsfree.index+handsfree.queue.length)%handsfree.queue.length;const card=state.cards.find(c=>c.id===handsfree.queue[handsfree.index]);if(!card)return;view.innerHTML=`<div class="study-shell"><div class="study-top"><button class="back-link" type="button" data-tab="learn">${icons.back}Leave</button><span class="study-deck-name">Hands-free</span><span class="study-remaining">${handsfree.index+1} / ${handsfree.queue.length}</span></div><div class="progress-track"><div class="progress-value" style="width:${(handsfree.index+1)/handsfree.queue.length*100}%"></div></div>${flashcardHTML(card,handsfree.flipped)}<div class="handsfree-status"><span class="playing-dot"></span>${handsfree.playing?"Playing · no stats recorded":"Paused"}</div><div class="handsfree-controls"><button class="button" type="button" data-action="handsfree-prev">${icons.back}Previous</button><label class="pace-control">Pace <input type="range" id="paceInput" min="2000" max="8000" step="500" value="${handsfree.pace}" aria-label="Hands-free pacing in milliseconds"><span id="paceLabel">${handsfree.pace/1000}s</span></label><button class="button button-primary" type="button" data-action="handsfree-toggle">${handsfree.playing?icons.pause+"Pause":icons.play+"Resume"}</button></div><div class="browse-controls"><span></span><button class="button button-quiet" type="button" data-action="handsfree-next">Skip next${icons.next}</button></div></div>`}
       const ONLINE_VOICES={"en-US":"US English","en-GB":"UK English"};
-      let activeSpeechCancel=null,speechGeneration=0,speechStatus=null;
+      let activeSpeechCancel=null,speechGeneration=0,speechStatus=null,audioContext=null,offlineDownload=null;
       function stopSpeech(){
         speechGeneration++;
-        if(activeSpeechCancel&&speechStatus)window.stillSpeech?.cancel();
         activeSpeechCancel?.();
         setSpeechStatus(null)
       }
@@ -757,39 +757,144 @@
       function renderSpeechStatus(){const panel=$("#speechStatus");if(!panel)return;panel.classList.toggle("hidden",!speechStatus);$("#speechStatusText").textContent=speechStatus||""}
       function setSpeechStatus(status,progress){
         if(!status)speechStatus=null;
-        else if(status==="preparing")speechStatus="Preparing pronunciation…";
-        else if(status==="loading")speechStatus=Number.isFinite(progress)?`Downloading the voice model: ${Math.max(0,Math.min(100,Math.round(progress)))}% of the current file.`:"Downloading the voice model…";
-        else if(status==="loading-complete")speechStatus="Voice model ready. Preparing pronunciation…";
+        else if(status==="loading")speechStatus=Number.isFinite(progress)?`Downloading offline voice… ${Math.round(progress)}% of current file`:"Downloading offline voice…";
         else if(status==="generating")speechStatus="Generating pronunciation…";
+        else speechStatus="Preparing pronunciation…";
         renderSpeechStatus()
       }
       function cancelSpeech(){
         stopSpeech();
+        window.stillSpeech?.cancel();
         if(handsfree?.playing){clearTimeout(handsfree.timer);handsfree.playing=false;renderHandsfree()}
-        toast("Pronunciation cancelled. You can try again when ready.")
+        toast("Pronunciation cancelled.")
       }
       function speechChunks(text,limit=180){const chunks=[];let current="";for(const word of text.trim().split(/\s+/).filter(Boolean)){if(word.length>limit){if(current){chunks.push(current);current=""}for(let i=0;i<word.length;i+=limit)chunks.push(word.slice(i,i+limit))}else if((current?current.length+1:0)+word.length>limit){chunks.push(current);current=word}else current+=(current?" ":"")+word}if(current)chunks.push(current);return chunks}
-      function speechFailure(error){setSpeechStatus(null);console.warn("Pronunciation could not be played.",error);toast("Pronunciation is unavailable. Check your internet connection and try again.",6000)}
-      function renderVoiceOptions(){const select=$("#voiceSelect");if(!select)return;select.innerHTML=Object.entries(ONLINE_VOICES).map(([id,label])=>`<option value="${id}">${label}</option>`).join("");select.value=ONLINE_VOICES[state.preferences.voice]?state.preferences.voice:"en-US";renderSpeechStatus()}
-      function playSpeechChunk(text,voice){return new Promise((resolve,reject)=>{
-        let audio=null,url=null,settled=false;
-        const cleanup=()=>{if(audio){audio.onended=null;audio.onerror=null}if(url)URL.revokeObjectURL(url);if(activeSpeechCancel===cancel)activeSpeechCancel=null};
-        const done=value=>{if(settled)return;settled=true;cleanup();resolve(value)},fail=error=>{if(settled)return;settled=true;cleanup();reject(error)},cancel=()=>{audio?.pause();done(false)};
-        activeSpeechCancel=cancel;
-        (async()=>{try{
-          if(!window.stillSpeech)throw new Error("The pronunciation engine is still starting. Please try again.");
-          const blob=await window.stillSpeech.synthesize(text,voice,setSpeechStatus);
-          if(settled)return;setSpeechStatus(null);url=URL.createObjectURL(blob);audio=new Audio();audio.preload="auto";audio.onended=()=>done(true);audio.onerror=()=>fail(new Error("The generated pronunciation could not be played."));audio.src=url;
-          const playing=audio.play();if(playing)playing.catch(fail)
-        }catch(error){if(!settled)setSpeechStatus(null);fail(error)}})()
-      })}
+      function renderVoiceOptions(){
+        const select=$("#voiceSelect");if(!select)return;
+        select.innerHTML=Object.entries(ONLINE_VOICES).map(([id,label])=>`<option value="${id}">${label}</option>`).join("");
+        select.value=state.preferences.voice;
+        $("#voiceMode").value=state.preferences.voiceMode;
+        $("#voiceMode").disabled=Boolean(offlineDownload);
+        $("#offlineVoiceDownload").disabled=Boolean(offlineDownload);
+        renderSpeechStatus()
+      }
+      function downloadOfflineVoice(){
+        if(offlineDownload)return;
+        if(!window.stillSpeech){toast("The voice engine is still starting. Try again.");return}
+        setSpeechStatus("loading");
+        offlineDownload=window.stillSpeech.warm(setSpeechStatus).then(()=>{
+          state.preferences.voiceMode="offline";
+          saveState();
+          toast("Offline voice ready.")
+        }).catch(error=>{
+          if(error.name!=="AbortError")toast("Could not download the offline voice. Check your connection and try again.",6500)
+        }).finally(()=>{offlineDownload=null;setSpeechStatus(null);renderVoiceOptions()});
+        renderVoiceOptions()
+      }
+      function localVoice(locale){
+        const voices=globalThis.speechSynthesis?.getVoices().filter(voice=>voice.localService)||[];
+        return voices.find(voice=>voice.lang.replaceAll("_","-").toLowerCase()===locale.toLowerCase())
+          ||voices.find(voice=>/^en\b/i.test(voice.lang.replaceAll("_","-")))
+      }
+      function playSpeech(start,timeout){
+        return new Promise((resolve,reject)=>{
+          let settled=false,stop=()=>{};
+          const finish=(value,error)=>{
+            if(settled)return;
+            settled=true;clearTimeout(timer);
+            if(activeSpeechCancel===cancel)activeSpeechCancel=null;
+            stop();
+            if(error)reject(error);else resolve(value)
+          };
+          const cancel=()=>finish(false);
+          const ended=()=>finish(true);
+          const failed=error=>finish(false,error);
+          const timer=setTimeout(()=>failed(new Error("Pronunciation took too long.")),timeout);
+          activeSpeechCancel=cancel;
+          try{start({ended,failed,isCurrent:()=>!settled,onStop:callback=>{stop=callback}})}catch(error){failed(error)}
+        })
+      }
+      function speakWithDevice(text,voice){
+        return playSpeech(({ended,failed,onStop})=>{
+          const utterance=new SpeechSynthesisUtterance(text);
+          utterance.voice=voice;utterance.lang=voice.lang;
+          utterance.onend=ended;
+          utterance.onerror=()=>failed(new Error("The device voice could not speak."));
+          onStop(()=>{utterance.onend=null;utterance.onerror=null;speechSynthesis.cancel()});
+          speechSynthesis.speak(utterance)
+        },Math.max(8000,text.length*120))
+      }
+      function unlockAudio(){
+        const Context=globalThis.AudioContext||globalThis.webkitAudioContext;
+        if(!Context)return null;
+        audioContext??=new Context();
+        const ready=audioContext.resume().then(()=>true,()=>false);
+        return {context:audioContext,ready}
+      }
+      function playVoiceAudio(audio,getBytes){
+        return playSpeech(({ended,failed,isCurrent,onStop})=>{
+          (async()=>{
+            const bytes=await getBytes(isCurrent);
+            if(!isCurrent())return;
+            if(!bytes||!audio||!await audio.ready)throw new Error("Audio playback is unavailable.");
+            if(!isCurrent())return;
+            const buffer=await audio.context.decodeAudioData(bytes);
+            if(!isCurrent())return;
+            setSpeechStatus(null);
+            const source=audio.context.createBufferSource();
+            source.buffer=buffer;source.connect(audio.context.destination);source.onended=ended;
+            onStop(()=>{source.onended=null;source.stop();source.disconnect()});
+            source.start()
+          })().catch(failed)
+        },30000)
+      }
       async function speakText(text,_notify=false,onEnd=null){
-        stopSpeech();const generation=speechGeneration;let finished=false;
-        const finish=()=>{if(finished||generation!==speechGeneration)return;finished=true;setSpeechStatus(null);onEnd?.()};
+        stopSpeech();
+        const generation=speechGeneration,{voice:locale,voiceMode}=state.preferences;
+        const device=localVoice(locale);
+        const firstClip=voiceMode==="device"?clubClip(locale,text):null;
+        let audio;
         try{
-          for(const chunk of speechChunks(text)){if(generation!==speechGeneration)return null;setSpeechStatus("preparing");const completed=await playSpeechChunk(chunk,state.preferences.voice);if(!completed||generation!==speechGeneration)return null}
-          finish();return true
-        }catch(error){if(generation!==speechGeneration)return null;speechFailure(error);finish();return null}
+          if(firstClip||voiceMode==="offline"||!device)audio=unlockAudio();
+          for(const chunk of firstClip?[text]:speechChunks(text)){
+            if(generation!==speechGeneration)return;
+            let completed;
+            if(firstClip){
+              try{completed=await playVoiceAudio(audio,()=>firstClip.buffer)}
+              catch(error){
+                if(!device||generation!==speechGeneration)throw error;
+                completed=await speakWithDevice(chunk,device)
+              }
+            }else if(voiceMode==="device"&&device){
+              completed=await speakWithDevice(chunk,device)
+            }else{
+              setSpeechStatus("preparing");
+              try{
+                completed=await playVoiceAudio(audio,async isCurrent=>{
+                  if(voiceMode==="device"){
+                    await prepareClubAudio(locale);
+                    return clubClip(locale,chunk)?.buffer;
+                  }
+                  const blob=await window.stillSpeech.synthesize(chunk,locale,
+                    (status,progress)=>{if(isCurrent())setSpeechStatus(status,progress)},isCurrent);
+                  return blob.arrayBuffer()
+                })
+              }catch(error){
+                if(!device||generation!==speechGeneration)throw error;
+                setSpeechStatus(null);
+                completed=await speakWithDevice(chunk,device)
+              }
+            }
+            if(!completed)return
+          }
+        }catch(error){
+          if(generation===speechGeneration){
+            console.warn("Pronunciation could not be played.",error);
+            toast(voiceMode==="device"?"Voice unavailable. Try again or download the offline voice in Menu.":"Offline voice unavailable. Use the device voice or retry the download in Menu.",6500)
+          }
+        }finally{
+          if(generation===speechGeneration){setSpeechStatus(null);onEnd?.()}
+        }
       }
       function pronounceCard(id){const card=state.cards.find(c=>c.id===id);if(card)speakText(card.front,true)}
       function runHandsfreePhase(){
@@ -868,6 +973,8 @@
         try{
           const archive=parseClubArchive(await fetchClubArchive(hash.slice(6),location.href));
           if(location.hash!==hash)return;
+          enableClubAudio(hash.slice(6));
+          prepareClubAudio(state.preferences.voice);
           if(confirmClubArchive(archive))$("#confirmDialog").addEventListener("close",clearLink,{once:true});
           else clearLink()
         }catch(error){
@@ -1025,7 +1132,7 @@
       async function restoreRecovery(file){try{const next=migrateState(window.stillTransfer.importBackup(await file.text()));if(commitState(next)){storageLoadError=null;applyPreferences();navigate("learn");startReminders();openIncomingLink();toast("Backup restored successfully.")}}catch(e){toast(e.message||"That backup could not be restored. The original data remains untouched.",6500)}finally{$("#importFile").value=""}}
 
       document.addEventListener("click",event=>{if(suppressedCard&&event.target.closest("#flashcard")===suppressedCard&&Date.now()<suppressClickUntil){event.preventDefault();event.stopImmediatePropagation();return}const close=event.target.closest("[data-close]");if(close){$("#"+close.dataset.close).close();return}const tab=event.target.closest("[data-tab]");if(tab){navigate(tab.dataset.tab);return}const b=event.target.closest("[data-action]");if(!b)return;const action=b.dataset.action,id=b.dataset.id;
-        if(action==="import-link")showLinkImport();else if(action==="clear-vocab-filters")clearVocabularyFilters();else if(action==="new-deck")openDeckDialog();else if(action==="rename-deck")openDeckDialog(id);else if(action==="open-deck"){stopHandsfree();route={name:"deck",deckId:id};session=null;render();view.focus({preventScroll:true})}else if(action==="new-card")openCardDialog(id);else if(action==="new-word")openCardDialog();else if(action==="practice-word")practiceWord(id);else if(action==="edit-card"){const c=state.cards.find(c=>c.id===id);if(c)openCardDialog(c.deckId,c.id)}else if(action==="choose-categories")openCategoryDialog();else if(action==="select-all")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=true);else if(action==="select-none")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=false);else if(action==="start-mode"){const mode=b.dataset.mode;if(["learn","review","mixed"].includes(mode))startSession(mode);else if(mode==="context")startContextPractice();else if(mode==="browse")startBrowse();else startHandsfree()}else if(action==="context-reveal")answerContextQuestion();else if(action==="context-next")nextContextQuestion();else if(action==="pronounce")pronounceCard(id);else if(action==="flip"){if(session){if(session.typing===true){$("#typedAnswer")?.focus({preventScroll:true});return}session.flipped=!session.flipped;pendingFlip=session.flipped?"forward":"reverse";route.name==="study"?renderStudy():renderBrowse();$("#flashcard")?.focus({preventScroll:true})}else if(handsfree){handsfree.flipped=!handsfree.flipped;pendingFlip=handsfree.flipped?"forward":"reverse";renderHandsfree();runHandsfreePhase()}}else if(action==="toggle-typing"){session.typing=!session.typing;session.flipped=false;session.typedAnswer="";session.typedResult=null;pendingFlip=null;route.name==="study"?renderStudy():renderBrowse();if(session.typing)setTimeout(()=>$("#typedAnswer")?.focus({preventScroll:true}),0)}else if(action==="rate")rateCard(b.dataset.rating);else if(action==="undo-review")undoLastReview();else if(action==="review-now"){session.ignoreWait=true;renderStudy()}else if(action==="study-early")startSession("review",true);else if(action==="browse-prev"||action==="browse-next"){stopSpeech();session.index+=action==="browse-next"?1:-1;session.flipped=false;session.typedAnswer="";session.typedResult=null;renderBrowse()}else if(action==="handsfree-toggle"){handsfree.playing=!handsfree.playing;renderHandsfree();runHandsfreePhase()}else if(action==="handsfree-prev")moveHandsfree(-1);else if(action==="handsfree-next")moveHandsfree(1);else if(action==="edit-goal")openGoalDialog();else if(action==="stats-range"){state.preferences.statsRange=b.dataset.range;saveState();renderLearn()}else if(action==="direction"){state.preferences.studyDirection=b.dataset.direction;saveState();renderMenu()}else if(action==="shuffle"){state.preferences.shuffleCards=b.dataset.enabled==="true";saveState();renderMenu()}else if(action==="flip-animation"){state.preferences.flipAnimation=b.dataset.enabled==="true";saveState();renderMenu()}else if(action==="test-voice")speakText("This is how Still sounds.",true);else if(action==="cancel-speech")cancelSpeech();else if(action==="review-notifications")toggleNotifications("review");else if(action==="streak-notifications")toggleNotifications("streak");else if(action==="test-notification")testNotification();else if(action==="theme"){state.preferences.theme=b.dataset.theme;state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences()}else if(action==="font"){state.preferences.handwriting=b.dataset.font;saveState();applyPreferences();$("#fontOptions [aria-pressed='true']")?.focus({preventScroll:true})}else if(action==="reset-colors"){state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences();toast("Custom colors reset.")}else if(action==="install")installApp();else if(action==="share")shareApp();else if(action==="export-recovery")exportRecoveryData();else if(action==="restore-backup")$("#importFile").click();else if(action==="export-txt")exportData("txt");else if(action==="export-tsv")exportData("tsv");else if(action==="share-deck")shareDeck(id);else if(action==="copy-deck-link")copySharedDeck();else if(action==="send-deck-link")sendSharedDeck();else if(action==="export-deck-txt")exportDeck(id,"txt");else if(action==="export-deck-tsv")exportDeck(id,"tsv");else if(action==="confirm"){const callback=confirmAction;confirmAction=null;$("#confirmDialog").close();callback?.()}else if(action==="reset-all-progress")resetAllProgress();else if(action==="reset-deck-progress"){const deck=state.decks.find(d=>d.id===id);if(deck)askConfirm("Reset progress in this category?",`All ${plural(deckCards(id).length,"word")} in “${deck.name}” will become new again. The cards and their content will stay, but this category’s review history and schedules will be erased.`,"Reset progress",()=>{const timestamp=nowISO();for(const card of state.cards)if(card.deckId===id){card.dueAt=timestamp;card.updatedAt=timestamp;card.srs={easeFactor:2.5,repetitions:0,intervalDays:0,lapses:0,lastReviewedAt:null,firstLearnedAt:null,status:"new",learningAttempts:0}}state.reviews=state.reviews.filter(r=>r.deckId!==id);saveState();render();toast("Progress reset for this category only.")})}else if(action==="delete-deck"){const deck=state.decks.find(d=>d.id===id);if(deck)askConfirm("Delete this category?",`“${deck.name}” and its ${plural(deckCards(id).length,"word")} will be permanently removed. Their review history will also be removed.`,"Delete category",()=>{const removed=new Set(deckCards(id).map(c=>c.id));state.decks=state.decks.filter(d=>d.id!==id);state.cards=state.cards.filter(c=>c.deckId!==id);state.reviews=state.reviews.filter(r=>!removed.has(r.cardId));state.preferences.selectedDeckIds=selectedIds().filter(x=>x!==id);saveState();navigate("vocabulary");toast("Category deleted.")})}else if(action==="delete-card"){const card=state.cards.find(c=>c.id===$("#cardId").value);if(card){$("#cardDialog").close();askConfirm("Delete this word?",`“${card.front}” and its scheduling history will be removed.`,"Delete word",()=>{state.cards=state.cards.filter(c=>c.id!==card.id);state.reviews=state.reviews.filter(r=>r.cardId!==card.id);saveState();render();toast("Word deleted.")})}}});
+        if(action==="import-link")showLinkImport();else if(action==="clear-vocab-filters")clearVocabularyFilters();else if(action==="new-deck")openDeckDialog();else if(action==="rename-deck")openDeckDialog(id);else if(action==="open-deck"){stopHandsfree();route={name:"deck",deckId:id};session=null;render();view.focus({preventScroll:true})}else if(action==="new-card")openCardDialog(id);else if(action==="new-word")openCardDialog();else if(action==="practice-word")practiceWord(id);else if(action==="edit-card"){const c=state.cards.find(c=>c.id===id);if(c)openCardDialog(c.deckId,c.id)}else if(action==="choose-categories")openCategoryDialog();else if(action==="select-all")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=true);else if(action==="select-none")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=false);else if(action==="start-mode"){const mode=b.dataset.mode;if(["learn","review","mixed"].includes(mode))startSession(mode);else if(mode==="context")startContextPractice();else if(mode==="browse")startBrowse();else startHandsfree()}else if(action==="context-reveal")answerContextQuestion();else if(action==="context-next")nextContextQuestion();else if(action==="pronounce")pronounceCard(id);else if(action==="flip"){if(session){if(session.typing===true){$("#typedAnswer")?.focus({preventScroll:true});return}session.flipped=!session.flipped;pendingFlip=session.flipped?"forward":"reverse";route.name==="study"?renderStudy():renderBrowse();$("#flashcard")?.focus({preventScroll:true})}else if(handsfree){handsfree.flipped=!handsfree.flipped;pendingFlip=handsfree.flipped?"forward":"reverse";renderHandsfree();runHandsfreePhase()}}else if(action==="toggle-typing"){session.typing=!session.typing;session.flipped=false;session.typedAnswer="";session.typedResult=null;pendingFlip=null;route.name==="study"?renderStudy():renderBrowse();if(session.typing)setTimeout(()=>$("#typedAnswer")?.focus({preventScroll:true}),0)}else if(action==="rate")rateCard(b.dataset.rating);else if(action==="undo-review")undoLastReview();else if(action==="review-now"){session.ignoreWait=true;renderStudy()}else if(action==="study-early")startSession("review",true);else if(action==="browse-prev"||action==="browse-next"){stopSpeech();session.index+=action==="browse-next"?1:-1;session.flipped=false;session.typedAnswer="";session.typedResult=null;renderBrowse()}else if(action==="handsfree-toggle"){handsfree.playing=!handsfree.playing;renderHandsfree();runHandsfreePhase()}else if(action==="handsfree-prev")moveHandsfree(-1);else if(action==="handsfree-next")moveHandsfree(1);else if(action==="edit-goal")openGoalDialog();else if(action==="stats-range"){state.preferences.statsRange=b.dataset.range;saveState();renderLearn()}else if(action==="direction"){state.preferences.studyDirection=b.dataset.direction;saveState();renderMenu()}else if(action==="shuffle"){state.preferences.shuffleCards=b.dataset.enabled==="true";saveState();renderMenu()}else if(action==="flip-animation"){state.preferences.flipAnimation=b.dataset.enabled==="true";saveState();renderMenu()}else if(action==="download-voice")downloadOfflineVoice();else if(action==="test-voice")speakText("This is how Still sounds.",true);else if(action==="cancel-speech")cancelSpeech();else if(action==="review-notifications")toggleNotifications("review");else if(action==="streak-notifications")toggleNotifications("streak");else if(action==="test-notification")testNotification();else if(action==="theme"){state.preferences.theme=b.dataset.theme;state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences()}else if(action==="font"){state.preferences.handwriting=b.dataset.font;saveState();applyPreferences();$("#fontOptions [aria-pressed='true']")?.focus({preventScroll:true})}else if(action==="reset-colors"){state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences();toast("Custom colors reset.")}else if(action==="install")installApp();else if(action==="share")shareApp();else if(action==="export-recovery")exportRecoveryData();else if(action==="restore-backup")$("#importFile").click();else if(action==="export-txt")exportData("txt");else if(action==="export-tsv")exportData("tsv");else if(action==="share-deck")shareDeck(id);else if(action==="copy-deck-link")copySharedDeck();else if(action==="send-deck-link")sendSharedDeck();else if(action==="export-deck-txt")exportDeck(id,"txt");else if(action==="export-deck-tsv")exportDeck(id,"tsv");else if(action==="confirm"){const callback=confirmAction;confirmAction=null;$("#confirmDialog").close();callback?.()}else if(action==="reset-all-progress")resetAllProgress();else if(action==="reset-deck-progress"){const deck=state.decks.find(d=>d.id===id);if(deck)askConfirm("Reset progress in this category?",`All ${plural(deckCards(id).length,"word")} in “${deck.name}” will become new again. The cards and their content will stay, but this category’s review history and schedules will be erased.`,"Reset progress",()=>{const timestamp=nowISO();for(const card of state.cards)if(card.deckId===id){card.dueAt=timestamp;card.updatedAt=timestamp;card.srs={easeFactor:2.5,repetitions:0,intervalDays:0,lapses:0,lastReviewedAt:null,firstLearnedAt:null,status:"new",learningAttempts:0}}state.reviews=state.reviews.filter(r=>r.deckId!==id);saveState();render();toast("Progress reset for this category only.")})}else if(action==="delete-deck"){const deck=state.decks.find(d=>d.id===id);if(deck)askConfirm("Delete this category?",`“${deck.name}” and its ${plural(deckCards(id).length,"word")} will be permanently removed. Their review history will also be removed.`,"Delete category",()=>{const removed=new Set(deckCards(id).map(c=>c.id));state.decks=state.decks.filter(d=>d.id!==id);state.cards=state.cards.filter(c=>c.deckId!==id);state.reviews=state.reviews.filter(r=>!removed.has(r.cardId));state.preferences.selectedDeckIds=selectedIds().filter(x=>x!==id);saveState();navigate("vocabulary");toast("Category deleted.")})}else if(action==="delete-card"){const card=state.cards.find(c=>c.id===$("#cardId").value);if(card){$("#cardDialog").close();askConfirm("Delete this word?",`“${card.front}” and its scheduling history will be removed.`,"Delete word",()=>{state.cards=state.cards.filter(c=>c.id!==card.id);state.reviews=state.reviews.filter(r=>r.cardId!==card.id);saveState();render();toast("Word deleted.")})}}});
 
       $("#deckForm").addEventListener("submit",e=>{e.preventDefault();const name=$("#deckName").value.trim();if(!name){$("#deckError").textContent="Give your category a name.";$("#deckName").focus();return}const id=$("#deckId").value;if(id){const d=state.decks.find(d=>d.id===id);if(!d)return;d.name=name;d.updatedAt=nowISO()}else{const timestamp=nowISO(),newId=uid();state.decks.push({id:newId,name,createdAt:timestamp,updatedAt:timestamp});state.preferences.selectedDeckIds=[...selectedIds(),newId]}saveState();$("#deckDialog").close();render();toast(id?"Category renamed.":"Category created.")});
       $("#cardForm").addEventListener("submit",e=>{
@@ -1051,7 +1158,11 @@
         if(e.target.id==="vocabCategory"){vocabularyFilters.category=e.target.value;renderVocabularyResults()}
         if(e.target.id==="vocabStatus"){vocabularyFilters.status=e.target.value;renderVocabularyResults()}
         if(e.target.id==="menuGoal"){const value=Number(e.target.value);if(!Number.isInteger(value)||value<1||value>100){e.target.value=dailyGoal();toast("Choose a whole number between 1 and 100.");return}state.preferences.dailyGoal=value;saveState();toast("Daily goal updated.")}
-        if(e.target.id==="voiceSelect"){state.preferences.voice=e.target.value;saveState()}
+        if(e.target.id==="voiceSelect"){state.preferences.voice=e.target.value;saveState();prepareClubAudio(state.preferences.voice)}
+        if(e.target.id==="voiceMode"){
+          if(e.target.value==="offline")downloadOfflineVoice();
+          else{state.preferences.voiceMode="device";saveState()}
+        }
         if(e.target.id==="streakReminderTime"&&e.target.value){state.preferences.streakReminderTime=e.target.value;saveState();checkReminders();toast("Daily reminder time updated.")}
       });
       $("#importFile").addEventListener("change",e=>{if(e.target.files[0])(storageLoadError?restoreRecovery(e.target.files[0]):importData(e.target.files[0]))});
@@ -1099,6 +1210,13 @@
         startReminders()
       }
       openIncomingLink();
+      globalThis.speechSynthesis?.getVoices();
+      if(state){
+        prepareClubAudio(state.preferences.voice);
+        if(state.preferences.voiceMode==="offline"){
+          window.addEventListener("load",()=>window.stillSpeech?.warm().catch(()=>{}),{once:true});
+        }
+      }
       window.addEventListener("hashchange",openIncomingLink);
       window.addEventListener("pageshow",updateDueToday);
       document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateDueToday()});
