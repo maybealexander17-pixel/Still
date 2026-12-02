@@ -71,6 +71,30 @@ async function cacheKey(text, voice) {
   return new URL("./pronunciations/kokoro-q8-v1/" + hex, location.href);
 }
 
+let downloadController = null;
+
+function cacheRuntime(signal) {
+  if (!import.meta.env.PROD || !navigator.serviceWorker) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const channel = new MessageChannel();
+    const abort = () => finish(cancellationError());
+    const timeout = setTimeout(() => finish(new Error("The pronunciation runtime download took too long.")), 45000);
+    signal.addEventListener("abort", abort, { once: true });
+    function finish(error) {
+      clearTimeout(timeout);
+      channel.port1.close();
+      signal.removeEventListener("abort", abort);
+      if (error) reject(error);
+      else resolve();
+    }
+    channel.port1.onmessage = event => finish(event.data.error ? new Error(event.data.error) : null);
+    navigator.serviceWorker.ready.then(registration => {
+      if (signal.aborted) return;
+      registration.active.postMessage({ type: "CACHE_SPEECH_RUNTIME" }, [channel.port2]);
+    }).catch(finish);
+  });
+}
+
 window.stillSpeech = {
   async synthesize(text, voice, onProgress, isCurrent) {
     let cache, key;
@@ -92,6 +116,17 @@ window.stillSpeech = {
     }
     return blob;
   },
+  async download(onProgress) {
+    const controller = new AbortController();
+    downloadController = controller;
+    try {
+      await cacheRuntime(controller.signal);
+      if (controller.signal.aborted) throw cancellationError();
+      await this.warm(onProgress);
+    } finally {
+      if (downloadController === controller) downloadController = null;
+    }
+  },
   warm(onProgress) {
     if (onProgress) warmListeners.add(onProgress);
     if (!warmPromise) {
@@ -106,6 +141,7 @@ window.stillSpeech = {
     return warmPromise;
   },
   cancel() {
+    downloadController?.abort();
     disposeWorker(cancellationError());
   }
 };

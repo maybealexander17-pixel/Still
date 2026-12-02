@@ -782,7 +782,7 @@
         if(offlineDownload)return;
         if(!window.stillSpeech){toast("The voice engine is still starting. Try again.");return}
         setSpeechStatus("loading");
-        offlineDownload=window.stillSpeech.warm(setSpeechStatus).then(()=>{
+        offlineDownload=window.stillSpeech.download(setSpeechStatus).then(()=>{
           state.preferences.voiceMode="offline";
           saveState();
           toast("Offline voice ready.")

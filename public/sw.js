@@ -38,6 +38,22 @@ self.addEventListener("activate", event => {
   );
 });
 
+self.addEventListener("message", event => {
+  const port = event.ports[0];
+  if (event.data?.type !== "CACHE_SPEECH_RUNTIME" || !port) return;
+  event.waitUntil((async () => {
+    try {
+      const cache = await caches.open(CACHE_NAME);
+      await Promise.all(SPEECH_ASSETS.map(async asset => {
+        if (!await cache.match(asset)) await cache.add(asset);
+      }));
+      port.postMessage({ ok: true });
+    } catch (error) {
+      port.postMessage({ error: error.message || "Could not cache the pronunciation runtime." });
+    }
+  })());
+});
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
