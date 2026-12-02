@@ -513,10 +513,11 @@
           <button class="rating-button" type="button" data-action="rate" data-rating="Good"><span class="rating-name">${sorting?"I already know it":"I remembered it"}</span><span class="rating-interval">${sorting?"Skip future reviews":"Review in 10 minutes"}</span><span class="sr-only">Shortcut 2</span></button>
         </div>`;
         const feedback=typing&&session.flipped?answerFeedbackHTML():"";
-        const swipeHint=sorting?"Swipe left to practice, right if you know it.":"Swipe left to retry, right if you remembered it.";
+        const swipeHint=sorting?"Swipe left to practice, right if you know it.":
+          '<span class="touch-hint">Swipe</span><span class="key-hint">Drag</span> left to try again, right if you remembered it.';
         const revealHint=`${practicing?"Say the word. ":""}<span class="touch-hint">Tap to reveal.</span><span class="key-hint">Click or press <kbd>Space</kbd> to reveal.</span>`;
         const controls=session.flipped?feedback+(isLearning?learningRatings:reviewRatings):typing?typingFormHTML():`<p class="flip-hint">${revealHint}</p>`;
-        const hint=isLearning&&!typing&&(!practicing||session.flipped)?`<p class="flip-hint touch-hint">${swipeHint}</p>`:"";
+        const hint=isLearning&&!typing?`<p class="flip-hint${sorting?" touch-hint":""}">${swipeHint}</p>`:"";
         view.innerHTML=`<div class="study-shell"><div class="study-top"><button class="back-link" type="button" data-tab="learn">${icons.back}Leave</button><span class="study-deck-name">${studyTitle()}</span><span class="study-remaining">${plural(remaining,"card")} left</span></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${session.total}" aria-valuenow="${session.completed}"><div class="progress-value" style="width:${progress}%"></div></div>${flashcardHTML(card,session.flipped,direction,clue)}${sorting?"":typingToggleHTML()}${controls}${hint}</div>`
       }
       function maskTarget(text,target,replacement="_____"){
@@ -648,7 +649,6 @@
         const card=state.cards.find(c=>c.id===session.queue[0]);if(!card)return;
         const sorting=session.phase==="sort",practicing=session.phase==="practice",repeat=rating==="Again";
         if((sorting||practicing)&&!["Again","Good"].includes(rating))return;
-        if(practicing&&!session.flipped)return;
         const undo={card,session:structuredClone(session),reviewId:sorting?null:uid()};
         const reviewedAt=nowISO();
         let result;
@@ -1054,7 +1054,7 @@
       $("#importDeckFile").addEventListener("change",e=>{if(e.target.files[0])importDeckData(e.target.files[0])});
       function clearSwipeGlow(g){if(g?.left)g.left.style.opacity="0";if(g?.right)g.right.style.opacity="0"}
       document.addEventListener("pointerdown",e=>{
-        if(e.button!==0||!session||session.typing===true||(session.phase==="practice"&&!session.flipped))return;
+        if(e.button!==0||!session||session.typing===true)return;
         if(route.name==="study"&&session.phase==="review")return;
         const card=e.target.closest("#flashcard");if(!card)return;
         const wrap=card.parentElement;
