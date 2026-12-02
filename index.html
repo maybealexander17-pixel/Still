@@ -522,21 +522,45 @@
       function maskTarget(text,target,replacement="_____"){
         const clean=target.trim().replace(/^to\s+/i,"");if(!clean)return text;
         const words=clean.split(/\s+/).filter(w=>!["sth","something","sb","somebody"].includes(w.toLowerCase())).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));if(!words.length)return text;
-        const pattern=words.map((word,i)=>word+(i===0?"(?:s|es|ed|d|ing)?":"")).join("\\s+");
+        const pattern=words.map((word,i)=>{
+          if(i!==0)return word;
+          const forms=[word+"(?:s|es|ed|d|ing)?"];
+          if(/[a-z]e$/i.test(word))forms.push(word.slice(0,-1)+"ing");
+          if(/[^aeiou]y$/i.test(word))forms.push(word.slice(0,-1)+"(?:ies|ied)");
+          if(/[^aeiou][aeiou][bdgmnprt]$/i.test(word))forms.push(word+word.at(-1)+"(?:ed|ing)");
+          return "(?:"+forms.join("|")+")";
+        }).join("\\s+");
         try{return text.replace(new RegExp(`(?<![\\p{L}\\p{N}_])${pattern}(?![\\p{L}\\p{N}_])`,"giu"),replacement)}catch{return text}
       }
-      function gapExample(context,target){return maskTarget(context,target)}
-      function concealedCollocations(collocations,target){return collocations.split("\n").map(line=>maskTarget(line,target,"~")).join("\n")}
+      function cleanStudyText(text){
+        return text
+          .replace(/^The author's first bantam locker room in the Bronx\s+(?=To be full of)/i,"")
+          .replace(/^A slogan of Coach P\., the author's father\s+(?=Said by someone)/i,"")
+          .split(/(?<=[.!?])\s+|\n+/)
+          .map(part=>part.replace(/\s*(?:[—–]|\()\s*(?:from |source:|in |as (?:used|said) (?:in|by) )?(?:(?:the |this )?(?:article|podcast|episode|interview|story|author|speaker|narrator)\b|(?:pronounced|stress(?:ed)?|spelled|rhymes with)\b).*$/i,"").trim())
+          .filter(part=>part&&!/^(?:(?:word |primary )?stress (?:falls|is|on)\b|pronunciation\b|pronounced\b|spelling\b|spelled\b|rhymes with\b|(?:source|context|answer|target word|hint)\s*:|(?:from|in) (?:the|this) (?:article|podcast|episode|interview|story)\b|(?:the )?(?:author|host|narrator|speaker) (?:says|said|uses|used|describes|described|explains|explained|recalls|recalled)\b)/i.test(part))
+          .join(" ");
+      }
+      function studyDefinition(card){
+        const definition=cleanStudyText(card.back);
+        const sentences=definition.split(/(?<=[.!?])\s+/);
+        const safe=sentences.filter(sentence=>maskTarget(sentence,card.front)===sentence);
+        return safe.length?safe.join(" "):maskTarget(definition,card.front);
+      }
+      function concealedCollocations(collocations,target){
+        return collocations.split("\n").map(line=>maskTarget(cleanStudyText(line),target,"~"))
+          .filter(line=>line.includes("~")&&/[\p{L}\p{N}]/u.test(line)).join("\n")
+      }
       function normalizeAnswer(value){return value.toLocaleLowerCase().normalize("NFKD").replace(/[’‘]/g,"'").replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/^to\s+/,"")}
       function wordForms(word){const forms=new Set([word]);if(word.length>3){if(word.endsWith("e"))forms.add(word.slice(0,-1));if(word.endsWith("ies"))forms.add(word.slice(0,-3)+"y");if(word.endsWith("ied"))forms.add(word.slice(0,-3)+"y");if(/(ing|ed)$/.test(word)){const base=word.replace(/(ing|ed)$/,"");forms.add(base);forms.add(base+"e");if(/(.)\1$/.test(base))forms.add(base.slice(0,-1))}if(word.endsWith("es")){forms.add(word.slice(0,-2));forms.add(word.slice(0,-1))}else if(word.endsWith("s"))forms.add(word.slice(0,-1))}return forms}
       function editDistance(a,b){const dp=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));for(let i=0;i<=a.length;i++)dp[i][0]=i;for(let j=0;j<=b.length;j++)dp[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])dp[i][j]=Math.min(dp[i][j],dp[i-2][j-2]+1)}return dp[a.length][b.length]}
       function answersMatch(answer,target){const a=normalizeAnswer(answer),b=normalizeAnswer(target);if(!a||!b)return false;if(a===b)return true;const aw=a.split(" "),bw=b.split(" ");if(aw.length===bw.length&&aw.every((word,i)=>{const forms=wordForms(word);return[...wordForms(bw[i])].some(form=>forms.has(form))}))return true;const letters=b.replace(/\s/g,"").length,allowance=letters>=12?2:letters>=5?1:0;return editDistance(a,b)<=allowance}
       function contextGap(card){
-        const example=card.context?gapExample(card.context,card.front):"";
-        return /_{2,}/.test(example)?example:""
+        const example=maskTarget(cleanStudyText(card.context||"").replace(/(?<!\p{L})~(?!\p{L})/gu,"_____"),card.front);
+        return example.split(/(?<=[.!?])\s+/).filter(sentence=>/_{2,}/.test(sentence)&&/\p{L}/u.test(sentence)).join(" ")
       }
       function practiceClue(card,alternate){
-        const definition=maskTarget(card.back,card.front);
+        const definition=studyDefinition(card)||contextGap(card);
         if(!alternate)return definition;
         const context=contextGap(card);
         if(context&&context!==definition)return context;
@@ -571,7 +595,10 @@
         pendingFlip=null;
         const targetFirst=direction!=="definition",typingLock=session?.typing===true;
         const target=`<span class="study-word">${esc(card.front)}</span>`;
-        const prompt=clue!==null?`<span class="study-definition">${esc(clue)}</span>`:`<span class="study-definition">${esc(card.back)}</span>${card.collocations?`<span class="study-collocations">${esc(concealedCollocations(card.collocations,card.front))}</span>`:""}${card.context?`<span class="study-context">${esc(gapExample(card.context,card.front))}</span>`:""}`;
+        const definition=clue??studyDefinition(card);
+        const collocations=clue===null?concealedCollocations(card.collocations||"",card.front):"";
+        const example=clue===null?contextGap(card):"";
+        const prompt=`${definition?`<span class="study-definition">${esc(definition)}</span>`:""}${collocations?`<span class="study-collocations">${esc(collocations)}</span>`:""}${example?`<span class="study-context">${esc(example)}</span>`:""}`;
         const front=targetFirst?target:prompt,back=targetFirst?prompt:target;
         const speaker=direction==="target"||flipped?`<button class="pronounce-button" type="button" data-action="pronounce" data-id="${esc(card.id)}" aria-label="Listen to ${esc(card.front)}" title="Listen to the word or phrase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h3l4 4V6L8 10H5Z"></path><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"></path></svg></button>`:"";
         return`<div class="flashcard-wrap"><button class="flashcard ${flipped?"is-flipped":""}" id="flashcard" data-card-id="${esc(card.id)}" type="button" data-action="flip" aria-pressed="${flipped}" aria-disabled="${typingLock}" aria-label="${typingLock?"Type your answer below":flipped?"Show the front":"Reveal the answer"}"><span class="flashcard-inner"><span class="flash-face flash-front" aria-hidden="${flipped}">${front}</span><span class="flash-face flash-back" aria-hidden="${!flipped}">${back}</span></span></button>${speaker}<span class="swipe-glow swipe-glow-left" aria-hidden="true"></span><span class="swipe-glow swipe-glow-right" aria-hidden="true"></span></div>${speechStatusHTML()}`

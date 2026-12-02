@@ -863,7 +863,7 @@ export const REFERENCE_DECKS = [
       {
         "id": "builtin-hot-springs-02",
         "front": "frequent",
-        "back": "To visit a place regularly. Stress falls on the second syllable: fre-QUENT.",
+        "back": "To visit a place regularly.",
         "context": "Journalists tend to _____ the same three cafes near the parliament building.",
         "collocations": "~ a bar\n~ by artists\na place ~ by"
       },
@@ -1030,14 +1030,14 @@ export const REFERENCE_DECKS = [
       {
         "id": "builtin-ice-ages-05",
         "front": "be rife with sth",
-        "back": "The author's first bantam locker room in the Bronx To be full of something, usually something bad or unwelcome.",
+        "back": "To be full of something, usually something bad or unwelcome.",
         "context": "The old apartment _____ problems: leaks, mice and a landlord who never called back.",
         "collocations": "~ with rumors\n~ with corruption\n~ with errors\n~ with tension"
       },
       {
         "id": "builtin-ice-ages-06",
         "front": "my way or the highway",
-        "back": "A slogan of Coach P., the author's father Said by someone who insists that you do things their way or leave.",
+        "back": "Said by someone who insists that you do things their way or leave.",
         "context": "My first editor ran the desk on a _____ basis, and I learned more from her than from anyone.",
         "collocations": "a ~ boss\na ~ attitude\nit's ~"
       },
