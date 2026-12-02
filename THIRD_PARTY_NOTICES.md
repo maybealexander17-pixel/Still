@@ -11,3 +11,7 @@ The ONNX Runtime and Transformers.js dependencies are bundled by the application
 ## Icons
 
 The mode and navigation icons are from Lucide v0.468.0, distributed under the ISC License. The full copyright and license notice is included in `public/LUCIDE-LICENSE.txt`.
+
+## Fonts
+
+Pangolin, Lora, and Onest are distributed under the SIL Open Font License 1.1. The original notices are included in `public/font-licenses/`.
