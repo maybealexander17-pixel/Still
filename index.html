@@ -37,7 +37,29 @@
     .context-card{margin-top:24px;padding:clamp(20px,5vw,44px);text-align:center}.context-card h1{font:600 clamp(32px,5vw,48px)/1.1 var(--hand)}.context-card .study-definition{margin:18px auto 0}.context-card .study-word{margin:4px auto}.context-actions{display:flex;justify-content:center;gap:8px;margin-top:18px}
     .vocab-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:12px;align-items:end;margin-bottom:12px}.vocab-filters label{display:grid;gap:4px;min-width:0;font-size:13px;font-weight:700}.vocab-filters select{width:100%;margin:0}.vocab-count{color:var(--muted);font-size:13px;margin:0 0 8px}.vocab-result .card-row{padding-inline:18px}
     @media(max-width:520px){.vocab-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vocab-filters button{grid-column:1/-1;justify-self:start}}
-    .review-agenda.mode-row:hover,.review-agenda.mode-row:active{background:transparent}.review-agenda .mode-subtitle span{display:block}
+    .today-page{max-width:760px;margin:0 auto}
+    .today-plan{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:end;gap:32px;padding:8px 0 26px}
+    .today-plan h1{font:500 clamp(43px,8vw,68px)/1.04 "Lora",Georgia,serif;letter-spacing:-.045em;margin-bottom:12px}
+    .today-progress{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;color:var(--muted);font-size:14px}
+    .today-progress .progress-track{width:88px;margin:0}.today-progress .progress-value{display:block}
+    .today-main-action{margin-top:22px}
+    .today-reviews{border-left:1px solid var(--line);padding-left:24px}
+    .today-reviews h2,.today-modes h2,.today-stats h2{font-size:15px;line-height:1.35;font-weight:800}
+    .today-review-count{font-size:19px;font-weight:800;line-height:1.35;margin-top:8px}
+    .today-next-review,.today-complete{font-size:13px;color:var(--muted);margin-top:4px}
+    .today-inline-action,.today-settings button{border:0;background:transparent;color:var(--muted);min-height:44px;padding:0;display:inline-flex;align-items:center;gap:6px;text-align:left;font-size:13px;font-weight:750}
+    .today-inline-action:hover,.today-settings button:hover{color:var(--accent)}
+    .today-inline-action svg,.today-settings svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .today-settings{border-block:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 24px;padding:3px 0}
+    .today-modes,.today-stats{margin-top:30px}
+    .today-modes h2,.today-stats h2{margin-bottom:10px}
+    .today-modes .mode-row{padding:10px 0;min-height:64px;gap:10px;grid-template-columns:24px minmax(0,1fr) auto}
+    .today-modes .mode-row:hover{background:transparent;color:var(--accent)}
+    .today-modes .mode-title{font-size:15px}
+    .today-modes .mode-icon{color:var(--muted)}
+    .today-modes .mode-icon svg,.today-modes .row-chevron svg{width:17px;height:17px}
+    @media(max-width:540px){.today-plan{grid-template-columns:1fr;gap:18px;padding:0 0 14px}.today-reviews{border-left:0;border-top:1px solid var(--line);padding:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}.today-reviews h2,.today-review-details{grid-column:1}.today-reviews .today-inline-action{grid-column:2;grid-row:1/3}.today-review-count{font-size:16px;margin-top:0}.today-main-action{margin-top:16px}.today-modes,.today-stats{margin-top:22px}}
+
     .practice-word-button{display:flex;width:fit-content;padding-inline:0;margin-top:3px;text-align:left}.site-footer{display:flex;justify-content:center;align-items:center;gap:5px;padding-block:0 20px;color:var(--muted);font-size:12px}.site-footer a{min-height:44px;display:inline-flex;align-items:center;color:var(--ink);font-family:var(--hand);font-size:20px;font-weight:600;text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent);text-underline-offset:4px}.site-footer a:hover{color:var(--accent)}
     .card-session main{padding-bottom:32px}.swipe-glow{position:absolute;inset:0;z-index:4;border-radius:var(--radius);opacity:0;pointer-events:none;transition:opacity 100ms ease-out}.swipe-glow-left{background:linear-gradient(90deg,color-mix(in srgb,#a85e58 24%,transparent),transparent 52%);box-shadow:inset 18px 0 32px -25px #a85e58}.swipe-glow-right{background:linear-gradient(270deg,color-mix(in srgb,#668a70 25%,transparent),transparent 52%);box-shadow:inset -18px 0 32px -25px #668a70}
     .voice-controls{display:flex;gap:10px;max-width:620px}.voice-select{width:100%;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px 12px}.voice-controls .button{flex:none;border-radius:12px}.goal-setting .direction-tabs{width:160px;margin:0;flex:none}.goal-setting .reminder-time{width:140px}.menu-section>.button{margin-bottom:8px}
@@ -264,36 +286,97 @@
       // Lucide v0.468.0 icons (ISC); see public/LUCIDE-LICENSE.txt.
       function modeIcon(type){const paths={categories:'<rect width="8" height="18" x="3" y="3" rx="1"></rect><path d="M7 3v18M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z"></path>',learn:'<path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8zM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"></path>',review:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5"></path>',mixed:'<path d="m18 14 4 4-4 4m0-20 4 4-4 4M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22M2 6h1.972a4 4 0 0 1 3.6 2.2M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"></path>',typing:'<path d="M10 8h.01M12 12h.01M14 8h.01M16 12h.01M18 8h.01M6 8h.01M7 16h10M8 12h.01"></path><rect width="20" height="16" x="2" y="4" rx="2"></rect>',browse:'<path d="M7 2h10M5 6h14"></path><rect width="18" height="12" x="3" y="10" rx="2"></rect>',handsfree:'<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"></path>',book:'<path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path>',settings:'<path d="M20 7h-9M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle>'};return`<svg viewBox="0 0 24 24" aria-hidden="true">${paths[type]}</svg>`}
       function modeRow(mode,title,subtitle,icon){return`<button class="mode-row" type="button" data-action="start-mode" data-mode="${mode}"><span class="mode-icon">${modeIcon(icon)}</span><span><span class="mode-title">${title}</span><span class="mode-subtitle">${subtitle}</span></span><span class="row-chevron">${icons.next}</span></button>`}
-      function renderLearn(){const count=selectedIds().length,cards=selectedCards(),available=cards.filter(c=>c.srs.status==="new").length,today=dateKey(new Date()),finished=finishedOn(today),goal=dailyGoal(),introduced=introducedOn(today),resume=cards.some(needsPractice)||(available>0&&introduced>0&&introduced<goal);view.innerHTML=`<div class="page-heading"><h1>Learn</h1><button class="button button-quiet" type="button" data-action="edit-goal">${icons.edit}${goal} new / day</button></div><span class="section-label">Spaced repetition</span><section class="panel" aria-label="Study modes"><button class="mode-row" type="button" data-action="choose-categories"><span class="mode-icon">${modeIcon("categories")}</span><span><span class="mode-title">${plural(count,"category")} chosen</span><span class="mode-subtitle">${count?available+" new in your selection":"Choose where today’s words come from"}</span></span><span class="row-chevron">${icons.next}</span></button>${modeRow("learn",resume?"Resume practice":"Learn new words",`Finished today: ${finished} of ${goal}`,"learn")}${dueTodayHTML()}${modeRow("mixed","Mixed mode","Both new words and words for review will appear","mixed")}</section><span class="section-label">Extra modes · do not affect stats</span><section class="panel" aria-label="Extra study modes">${modeRow("context","Vocabulary in Action","Complete the sentence with the missing word","typing")}${modeRow("browse","Browse flashcards","Flip freely, without ratings or scheduling","browse")}${modeRow("handsfree","Hands-free mode","Audio and automatic card progression","handsfree")}</section><span class="section-label">Your progress</span>${statsHTML()}`;updateDueToday()}
-      function dueTodayHTML(){
-        return `<section class="mode-row review-agenda" aria-labelledby="dueTodayTitle">
-          <span class="mode-icon">${modeIcon("review")}</span>
-          <div><h2 class="mode-title" id="dueTodayTitle">Due today</h2>
-            <p class="mode-subtitle" role="status"><span id="reviewReadyNow"></span><span id="reviewLaterToday"></span></p>
+      function renderLearn(){
+        view.innerHTML=`<div class="today-page">
+          <section class="today-plan" aria-labelledby="todayTitle">
+            <div>
+              <h1 id="todayTitle">Today</h1>
+              <div class="today-progress">
+                <span id="todayProgress"></span>
+                <span class="progress-track" aria-hidden="true"><span id="todayProgressFill" class="progress-value"></span></span>
+              </div>
+              <button class="button button-primary today-main-action" id="todayAction" type="button"></button>
+              <p class="today-complete hidden" id="todayComplete"></p>
+            </div>
+            <div class="today-reviews">
+              <h2>Reviews</h2>
+              <div class="today-review-details" role="status">
+                <p class="today-review-count" id="reviewReadyNow"></p>
+                <p class="today-next-review" id="reviewLaterToday"></p>
+              </div>
+              <button class="today-inline-action" id="todayReview" type="button">Open Review ${icons.next}</button>
+              <button class="today-inline-action hidden" id="todayLearnInstead" type="button"></button>
+            </div>
+          </section>
+          <div class="today-settings" aria-label="Study settings" role="group">
+            <button type="button" data-action="choose-categories">${modeIcon("categories")}<span id="todayCategories"></span></button>
+            <button type="button" data-action="edit-goal">${icons.edit}<span id="todayGoal"></span></button>
           </div>
-          <button class="button" type="button" data-action="start-mode" data-mode="review">Review</button>
-        </section>`
+          <section class="today-modes" aria-labelledby="todayModesTitle">
+            <h2 id="todayModesTitle">Other ways to study</h2>
+            ${modeRow("mixed","Mixed mode","Review due words, then learn new ones","mixed")}
+            ${modeRow("context","Vocabulary in Action","Complete the sentence with the missing word","typing")}
+            ${modeRow("browse","Browse flashcards","Flip through your cards at your own pace","browse")}
+            ${modeRow("handsfree","Hands-free mode","Listen as the cards advance","handsfree")}
+          </section>
+          <section class="today-stats" aria-labelledby="todayStatsTitle"><h2 id="todayStatsTitle">Your progress</h2>${statsHTML()}</section>
+        </div>`;
+        updateDueToday()
+      }
+      function setTodayAction(button,label,mode){
+        button.classList.toggle("hidden",!label);
+        if(label&&button.textContent!==label)button.textContent=label;
+        if(mode){
+          button.dataset.action="start-mode";button.dataset.mode=mode
+        }else{
+          delete button.dataset.mode;
+          if(label)button.dataset.action="choose-categories";
+          else delete button.dataset.action;
+        }
       }
       function updateDueToday(){
         clearTimeout(dueTodayTimer);
-        const readyLabel=$("#reviewReadyNow"),laterLabel=$("#reviewLaterToday");
-        if(!readyLabel)return;
+        const primary=$("#todayAction");
+        if(!primary)return;
         const now=Date.now(),endOfToday=new Date(now).setHours(24,0,0,0);
         const categories=selectedIds(),cards=selectedCards();
-        let ready=0,later=0,nextDue=endOfToday;
+        let ready=0,later=0,nextDue=Infinity;
         for(const card of cards){
           if(!isReviewCard(card))continue;
           const dueAt=Date.parse(card.dueAt);
           if(dueAt<=now)ready++;
-          else if(dueAt<endOfToday){later++;nextDue=Math.min(nextDue,dueAt)}
+          else{
+            if(dueAt<endOfToday)later++;
+            nextDue=Math.min(nextDue,dueAt)
+          }
         }
-        const readyText=categories.length?`${ready} ready now`:"Choose categories to see what’s due";
-        const laterText=later?`${later} later today · next at ${new Intl.DateTimeFormat(undefined,{hour:"numeric",minute:"2-digit"}).format(nextDue)}`:
-          categories.length?"0 later today":"";
+        const today=dateKey(now),goal=dailyGoal(),finished=finishedOn(today),introduced=introducedOn(today);
+        const available=cards.filter(card=>card.srs.status==="new").length;
+        const newCount=Math.min(available,Math.max(0,goal-introduced));
+        const resume=cards.some(needsPractice)||(newCount>0&&introduced>0);
+        const learnLabel=resume?"Resume practice":newCount?`Learn ${plural(newCount,"new word")}`:"";
+        const primaryLabel=categories.length?(ready?`Review ${plural(ready,"word")}`:learnLabel):"Choose categories";
+        setTodayAction(primary,primaryLabel,ready?"review":learnLabel?"learn":null);
+        setTodayAction($("#todayLearnInstead"),ready?learnLabel:"",ready&&learnLabel?"learn":null);
+        const review=$("#todayReview");
+        review.classList.toggle("hidden",ready>0||!categories.length);
+        if(ready||!categories.length){delete review.dataset.mode;delete review.dataset.action}
+        else{review.dataset.mode="review";review.dataset.action="start-mode"}
+        const complete=$("#todayComplete");
+        complete.classList.toggle("hidden",Boolean(primaryLabel));
+        complete.textContent=finished>=goal?"Daily goal complete.":"No new words left in these categories.";
+        $("#todayProgress").textContent=`${finished} of ${goal} new words finished`;
+        $("#todayProgressFill").style.width=`${Math.min(1,finished/goal)*100}%`;
+        $("#todayGoal").textContent=`${goal} new / day`;
+        $("#todayCategories").textContent=categories.length?plural(categories.length,"category"):"Choose categories";
+        const readyText=`${ready} ready now`;
+        const timeOptions={hour:"numeric",minute:"2-digit",...(nextDue>=endOfToday?{weekday:"short",day:"numeric",month:"short"}:{})};
+        const laterText=Number.isFinite(nextDue)?`${later?`${later} later today · `:""}Next ${new Intl.DateTimeFormat(undefined,timeOptions).format(nextDue)}`:"No later reviews scheduled";
+        const readyLabel=$("#reviewReadyNow"),laterLabel=$("#reviewLaterToday");
         if(readyLabel.textContent!==readyText)readyLabel.textContent=readyText;
-        if(laterLabel.textContent!==laterText)laterLabel.textContent=laterText;
-        $('.review-agenda [data-mode="review"]').classList.toggle("button-primary",ready>0);
-        dueTodayTimer=setTimeout(updateDueToday,Math.max(1,nextDue-now));
+        const nextLabel=categories.length?laterText:"Choose categories to see upcoming reviews";
+        if(laterLabel.textContent!==nextLabel)laterLabel.textContent=nextLabel;
+        dueTodayTimer=setTimeout(updateDueToday,Math.max(1,Math.min(nextDue,endOfToday)-now));
       }
       function statsHTML(){const streak=streakStats(),goal=dailyGoal(),finished=finishedOn(dateKey(new Date())),progress=Math.min(1,finished/goal),circumference=2*Math.PI*28,range=state.preferences.statsRange,data=chartData(range),totalNew=data.reduce((s,b)=>s+b.newCount,0),totalReviews=data.reduce((s,b)=>s+b.reviewCount,0);return`<section class="panel stats-panel" aria-label="Learning statistics"><div class="week-row">${weekHTML()}</div><div class="streak-grid"><div class="streak-item"><span class="streak-label">Current streak</span><strong class="streak-value">${streak.current} <small>${streak.current===1?"day":"days"}</small></strong></div><div class="streak-item"><span class="streak-label">Best streak</span><strong class="streak-value">${streak.best} <small>${streak.best===1?"day":"days"} in a row</small></strong></div></div><div class="goal-row"><svg class="goal-ring" viewBox="0 0 68 68" aria-hidden="true"><circle class="ring-base" cx="34" cy="34" r="28"></circle><circle class="ring-value" cx="34" cy="34" r="28" stroke-dasharray="${circumference}" stroke-dashoffset="${circumference*(1-progress)}"></circle></svg><div><span class="goal-title">New-word set finished today</span><div class="goal-number">${finished}<span> / ${goal}</span></div></div><button class="icon-button" type="button" data-action="edit-goal" aria-label="Edit daily new-word goal">${icons.edit}</button></div><div class="range-tabs" aria-label="Statistics period">${[["7","7 days"],["30","30 days"],["90","90 days"],["all","All time"]].map(([id,label])=>`<button class="range-tab" type="button" data-action="stats-range" data-range="${id}" aria-pressed="${range===id}">${label}</button>`).join("")}</div>${chartSVG(data)}<div class="chart-legend"><span class="legend-item"><span class="legend-dot"></span>New words learned</span><span class="legend-item"><span class="legend-dot review"></span>Reviews completed</span></div><div class="stats-totals"><div class="stat-total"><span>Total words</span><strong>${state.cards.length}</strong></div><div class="stat-total"><span>New in period</span><strong>${totalNew}</strong></div><div class="stat-total"><span>Reviews in period</span><strong>${totalReviews}</strong></div></div></section>`}
       function weekHTML(){const today=new Date(),monday=addDays(today,-((today.getDay()+6)%7));return Array.from({length:7},(_,i)=>{const d=addDays(monday,i),key=dateKey(d),met=goalMet(key),current=key===dateKey(today);return`<div class="week-day ${met?"is-met":""} ${current?"is-today":""}" title="${met?"Daily goal met":"Daily goal not met"}"><span>${["M","T","W","T","F","S","S"][i]}</span><span class="day-circle">${d.getDate()}</span></div>`}).join("")}
