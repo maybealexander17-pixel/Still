@@ -402,6 +402,7 @@
       function formatInterval(ms){const mins=Math.max(0,Math.ceil(ms/60000));if(mins<60)return`${Math.max(1,mins)}m`;const hours=Math.ceil(mins/60);if(hours<24)return`${hours}h`;const days=Math.ceil(hours/24);if(days<30)return`${days}d`;if(days<365)return`${Math.round(days/30.44)}mo`;return`${Math.round(days/365*10)/10}y`}
       function rateCard(rating,fromSwipe=false){
         if(!session||(!session.flipped&&!fromSwipe)||!["Again","Hard","Good","Easy"].includes(rating))return;
+        if(fromSwipe&&session.phase==="review")return;
         const card=state.cards.find(c=>c.id===session.queue[0]);if(!card)return;
         const sorting=session.phase==="sort",practicing=session.phase==="practice",repeat=rating==="Again";
         if((sorting||practicing)&&!["Again","Good"].includes(rating))return;
@@ -556,6 +557,7 @@
       function clearSwipeGlow(g){if(g?.left)g.left.style.opacity="0";if(g?.right)g.right.style.opacity="0"}
       document.addEventListener("pointerdown",e=>{
         if(e.button!==0||!session||session.typing===true||(session.phase==="practice"&&!session.flipped))return;
+        if(route.name==="study"&&session.phase==="review")return;
         const card=e.target.closest("#flashcard");if(!card)return;
         const wrap=card.parentElement;
         swipeGesture={card,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,dx:0,dragging:false,left:route.name==="study"?wrap.querySelector(".swipe-glow-left"):null,right:route.name==="study"?wrap.querySelector(".swipe-glow-right"):null};
