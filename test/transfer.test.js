@@ -84,3 +84,17 @@ test("Legacy exports distinguish a missing first-learned field from an explicit 
 test("Rejects a TSV backup without structured records", () => {
   assert.throws(() => importBackup("# Still Backup 1\nword\tdefinition\n"), /record type/);
 });
+
+test("Full backups keep deck sharing metadata and individual exports omit it", () => {
+  const sharing = {
+    publication: { key: "public", privateKey: "private", revision: 1, digest: "digest" },
+    subscription: { key: "source", revision: 2, name: "Source deck", bindings: [["remote", "local", ["word", "definition"]]] }
+  };
+  const deck = { id: "deck-1", name: "Shared", createdAt: "2026-03-08T12:00:00.000Z", updatedAt: "2026-03-08T12:00:00.000Z" };
+  const shared = { ...deck, ...sharing };
+  const data = { decks: [shared], cards: [], reviews: [], preferences: {} };
+  for (const format of ["txt", "tsv"]) {
+    assert.deepEqual(importBackup(exportBackup(data, format)).decks, [shared]);
+    assert.deepEqual(importDeck(exportDeck(shared, [], [], format)).decks, [deck]);
+  }
+});

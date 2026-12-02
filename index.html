@@ -74,7 +74,7 @@
   <dialog id="shareDeckDialog" aria-labelledby="shareDeckTitle">
     <div class="dialog-body">
       <div class="dialog-header"><h2 id="shareDeckTitle">Share deck</h2><button class="icon-button" type="button" data-close="shareDeckDialog" aria-label="Close deck sharing"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div>
-      <p class="dialog-description">Anyone with the link can add a copy of these words, examples, and collocations.</p>
+      <p class="dialog-description" id="shareDeckDescription">Anyone with the link can add a copy of these words, examples, and collocations.</p>
       <div class="form-field"><label for="sharedDeckUrl">Deck link</label><input id="sharedDeckUrl" type="url" readonly></div>
       <p class="section-meta" id="shareDeckStatus" role="status"></p>
       <div class="dialog-actions"><button class="button hidden" type="button" data-action="send-deck-link">Share link</button><button class="button button-primary" type="button" data-action="copy-deck-link" disabled>Copy link</button></div>
@@ -89,7 +89,7 @@
   <script type="module" src="/src/transfer.js"></script>
   <script type="module">
     import { BUILTIN_REFERENCE_VERSION, REFERENCE_DECKS } from "/src/reference-decks.js";
-    import { deckContent, encodeDeckLink, decodeDeckLink } from "/src/deck-link.js";
+    import { deckBinding, deckContent, decodeDeckLink, deckSharingMetadata, planDeckUpdate, publishDeckLink } from "/src/deck-link.js";
     globalThis.stillReferenceData = { version: BUILTIN_REFERENCE_VERSION, decks: REFERENCE_DECKS };
     (()=>{
       "use strict";
@@ -193,7 +193,7 @@
         if(!data||data.schemaVersion!==1||!Array.isArray(data.decks)||!Array.isArray(data.cards)||!Array.isArray(data.reviews))throw new Error("This file is not a valid Still backup.");
         const deckIds=new Set(),cardDeckIds=new Map(),reviewIds=new Set();
         const iso=(v,label)=>{if(typeof v!=="string"||!Number.isFinite(Date.parse(v)))throw new Error(`A ${label} timestamp is invalid.`);return new Date(v).toISOString()};
-        const decks=data.decks.map(d=>{if(!d||typeof d.id!=="string"||!d.id||deckIds.has(d.id)||typeof d.name!=="string"||!d.name.trim())throw new Error("The backup contains an invalid category.");deckIds.add(d.id);return{id:d.id,name:d.name.trim(),createdAt:iso(d.createdAt,"category"),updatedAt:iso(d.updatedAt,"category")}});
+        const decks=data.decks.map(d=>{if(!d||typeof d.id!=="string"||!d.id||deckIds.has(d.id)||typeof d.name!=="string"||!d.name.trim())throw new Error("The backup contains an invalid category.");deckIds.add(d.id);return{id:d.id,name:d.name.trim(),createdAt:iso(d.createdAt,"category"),updatedAt:iso(d.updatedAt,"category"),...deckSharingMetadata(d)}});
         const cards=data.cards.map(c=>{if(!c||typeof c.id!=="string"||!c.id||cardDeckIds.has(c.id)||!deckIds.has(c.deckId)||typeof c.front!=="string"||!c.front.trim()||typeof c.back!=="string"||!c.back.trim())throw new Error("The backup contains an invalid card.");cardDeckIds.set(c.id,c.deckId);const s=c.srs||{};const last=s.lastReviewedAt?iso(s.lastReviewedAt,"review"):null;const first=s.firstLearnedAt===undefined?last:s.firstLearnedAt?iso(s.firstLearnedAt,"learning"):null;return{id:c.id,deckId:c.deckId,front:c.front.trim(),back:c.back.trim(),context:typeof c.context==="string"?c.context:"",collocations:typeof c.collocations==="string"?c.collocations:"",createdAt:iso(c.createdAt,"card"),updatedAt:iso(c.updatedAt,"card"),dueAt:s.status==="excluded"?null:iso(c.dueAt,"due"),srs:migrateSRS({...s,lastReviewedAt:last,firstLearnedAt:first,introducedAt:s.introducedAt?iso(s.introducedAt,"first encounter"):null})}});
         const reviews=data.reviews.map(r=>{if(!r||!cardDeckIds.has(r.cardId)||!["Again","Hard","Good","Easy"].includes(r.rating))throw new Error("The backup contains an invalid review record.");const activity=r.activity==="learn"?"learn":"review",id=typeof r.id==="string"&&r.id&&!reviewIds.has(r.id)?r.id:uid();reviewIds.add(id);return{id,cardId:r.cardId,deckId:cardDeckIds.get(r.cardId),rating:r.rating,reviewedAt:iso(r.reviewedAt,"review"),nextDueAt:iso(r.nextDueAt,"next review"),activity,learned:r.learned===true,mode:typeof r.mode==="string"?r.mode:"mixed"}});
         // Older versions could copy a failed learning attempt into firstLearnedAt on reload.
@@ -344,7 +344,7 @@
         renderVocabularyResults()
       }
       function vocabularyCategories(){if(!state.decks.length)return`<div class="empty-state"><h3>A fresh vocabulary.</h3><p>Create a category, then add the words you want to make your own.</p></div>`;return state.decks.map(d=>{const cards=deckCards(d.id),learned=cards.filter(c=>c.srs.firstLearnedAt).length,percent=cards.length?Math.round(learned/cards.length*100):0;return`<article class="category-item"><button class="category-open" type="button" data-action="open-deck" data-id="${esc(d.id)}"><span class="category-name">${esc(d.name)}</span><span class="category-meta">${plural(cards.length,"word")} · ${learned} learned</span></button><span class="category-progress">${percent}%</span><span class="row-chevron">${icons.next}</span></article>`}).join("")}
-      function renderDeck(){const deck=state.decks.find(d=>d.id===route.deckId);if(!deck){navigate("vocabulary");return}const cards=deckCards(deck.id).sort((a,b)=>a.createdAt.localeCompare(b.createdAt)),due=cards.filter(c=>isReviewCard(c)&&isDue(c)).length;view.innerHTML=`<button class="back-link" type="button" data-tab="vocabulary">${icons.back}Vocabulary</button><section class="detail-header"><div><h1 class="detail-title">${esc(deck.name)}</h1><p class="detail-subtitle">${plural(cards.length,"word")} · ${due?plural(due,"review")+" due":"no reviews due"}</p></div><div class="detail-actions"><button class="button button-quiet" type="button" data-action="share-deck" data-id="${esc(deck.id)}">Share deck</button><button class="button button-quiet" type="button" data-action="export-deck-txt" data-id="${esc(deck.id)}">Export TXT</button><button class="button button-quiet" type="button" data-action="export-deck-tsv" data-id="${esc(deck.id)}">Export TSV</button><button class="button button-quiet" type="button" data-action="rename-deck" data-id="${esc(deck.id)}">${icons.edit}Rename</button><button class="button button-quiet" type="button" data-action="reset-deck-progress" data-id="${esc(deck.id)}">Reset progress</button><button class="button button-quiet button-danger" type="button" data-action="delete-deck" data-id="${esc(deck.id)}">${icons.trash}Delete</button><button class="button button-primary" type="button" data-action="new-card" data-id="${esc(deck.id)}">${icons.plus}Add word</button></div></section><section><div class="card-list-header"><h2>Words in this category</h2><span class="section-meta">Editing does not reset scheduling</span></div>${cards.length?cards.map(c=>`<article class="card-row"><div><h3 class="card-front-text">${esc(c.front)}</h3><span class="card-due">${dueLabel(c)}</span>${practiceWordButton(c)}</div><p class="card-back-text">${esc(c.back)}</p><div class="row-actions"><button class="icon-button" type="button" data-action="edit-card" data-id="${esc(c.id)}" aria-label="Edit ${esc(c.front)}">${icons.edit}</button></div></article>`).join(""):`<div class="empty-state"><h3>Start with one useful word.</h3><p>A definition and a personal example will make it easier to recall later.</p><button class="button button-primary" type="button" data-action="new-card" data-id="${esc(deck.id)}">${icons.plus}Add your first word</button></div>`}</section>`}
+      function renderDeck(){const deck=state.decks.find(d=>d.id===route.deckId);if(!deck){navigate("vocabulary");return}const cards=deckCards(deck.id).sort((a,b)=>a.createdAt.localeCompare(b.createdAt)),due=cards.filter(c=>isReviewCard(c)&&isDue(c)).length;view.innerHTML=`<button class="back-link" type="button" data-tab="vocabulary">${icons.back}Vocabulary</button><section class="detail-header"><div><h1 class="detail-title">${esc(deck.name)}</h1><p class="detail-subtitle">${plural(cards.length,"word")} · ${due?plural(due,"review")+" due":"no reviews due"}</p></div><div class="detail-actions"><button class="button button-quiet" type="button" data-action="share-deck" data-id="${esc(deck.id)}">${deck.publication?"Share update":"Share deck"}</button><button class="button button-quiet" type="button" data-action="export-deck-txt" data-id="${esc(deck.id)}">Export TXT</button><button class="button button-quiet" type="button" data-action="export-deck-tsv" data-id="${esc(deck.id)}">Export TSV</button><button class="button button-quiet" type="button" data-action="rename-deck" data-id="${esc(deck.id)}">${icons.edit}Rename</button><button class="button button-quiet" type="button" data-action="reset-deck-progress" data-id="${esc(deck.id)}">Reset progress</button><button class="button button-quiet button-danger" type="button" data-action="delete-deck" data-id="${esc(deck.id)}">${icons.trash}Delete</button><button class="button button-primary" type="button" data-action="new-card" data-id="${esc(deck.id)}">${icons.plus}Add word</button></div></section><section><div class="card-list-header"><h2>Words in this category</h2><span class="section-meta">Editing does not reset scheduling</span></div>${cards.length?cards.map(c=>`<article class="card-row"><div><h3 class="card-front-text">${esc(c.front)}</h3><span class="card-due">${dueLabel(c)}</span>${practiceWordButton(c)}</div><p class="card-back-text">${esc(c.back)}</p><div class="row-actions"><button class="icon-button" type="button" data-action="edit-card" data-id="${esc(c.id)}" aria-label="Edit ${esc(c.front)}">${icons.edit}</button></div></article>`).join(""):`<div class="empty-state"><h3>Start with one useful word.</h3><p>A definition and a personal example will make it easier to recall later.</p><button class="button button-primary" type="button" data-action="new-card" data-id="${esc(deck.id)}">${icons.plus}Add your first word</button></div>`}</section>`}
       function practiceWordButton(card){
         if(card.srs.status!=="excluded"&&!needsPractice(card))return "";
         return `<button class="button button-quiet practice-word-button" type="button" data-action="practice-word" data-id="${esc(card.id)}" aria-label="Practice this word: ${esc(card.front)}">Practice this word</button>`
@@ -673,11 +673,15 @@
       function downloadText(text,filename,format){const mime=format==="tsv"?"text/tab-separated-values":"text/plain",blob=new Blob([text],{type:`${mime};charset=utf-8`}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
       function exportData(format){downloadText(window.stillTransfer.exportBackup(state,format),`still-backup-${dateKey(new Date())}.${format}`,format);toast(`${format.toUpperCase()} backup exported with cards, settings, and progress.`)}
       function exportDeck(id,format){const deck=state.decks.find(d=>d.id===id);if(!deck)return;const cards=deckCards(id),cardIds=new Set(cards.map(c=>c.id)),reviews=state.reviews.filter(r=>cardIds.has(r.cardId)),slug=deck.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)||"deck";downloadText(window.stillTransfer.exportDeck(deck,cards,reviews,format),`still-deck-${slug}-${dateKey(new Date())}.${format}`,format);toast(`${format.toUpperCase()} deck exported with its cards and progress.`)}
-      function installImportedDeck(oldDeck,sourceCards,sourceReviews=[]){
+      function uniqueDeckName(base,exceptId){
+        let name=base,suffix=1;
+        while(state.decks.some(deck=>deck.id!==exceptId&&deck.name===name)){name=`${base} (imported${suffix===1?"":` ${suffix}`})`;suffix++}
+        return name
+      }
+      function installImportedDeck(oldDeck,sourceCards,sourceReviews=[],source=null){
         const newDeckId=uid(),cardIdMap=new Map(sourceCards.map(card=>[card.id,uid()]));
-        const base=oldDeck.name;let name=base,suffix=1;
-        while(state.decks.some(deck=>deck.name===name)){name=`${base} (imported${suffix===1?"":` ${suffix}`})`;suffix++}
-        const deck={...oldDeck,id:newDeckId,name};
+        const deck={...oldDeck,id:newDeckId,name:uniqueDeckName(oldDeck.name)};
+        if(source)deck.subscription={...source,name:oldDeck.name,bindings:sourceCards.map(card=>deckBinding(card,cardIdMap.get(card.id)))};
         const cards=sourceCards.map(card=>({...card,id:cardIdMap.get(card.id),deckId:newDeckId}));
         const reviews=sourceReviews.map(review=>({...review,id:uid(),deckId:newDeckId,cardId:cardIdMap.get(review.cardId)}));
         const next={...state,decks:[...state.decks,deck],cards:[...state.cards,...cards],reviews:[...state.reviews,...reviews],
@@ -695,10 +699,19 @@
         const draft=++shareDraft,input=$("#sharedDeckUrl"),status=$("#shareDeckStatus");
         const copy=$('[data-action="copy-deck-link"]'),send=$('[data-action="send-deck-link"]');
         input.value="";copy.disabled=true;send.classList.add("hidden");status.textContent="Preparing link…";
+        $("#shareDeckTitle").textContent=deck.publication?"Share update":"Share deck";
+        $("#shareDeckDescription").textContent=deck.publication?
+          "Send this link so learners can apply this version to the deck they already have.":
+          "Anyone with the link can add a copy of these words, examples, and collocations.";
         $("#shareDeckDialog").showModal();
         try{
-          const payload=await encodeDeckLink(deck.name,deckCards(id));
+          const {payload,publication}=await publishDeckLink(deck,deckCards(id));
           if(draft!==shareDraft||!$("#shareDeckDialog").open)return;
+          if(publication!==deck.publication){
+            const decks=state.decks.map(item=>item.id===id?{...item,publication}:item);
+            if(!commitState({...state,decks})){status.textContent="The link could not be saved.";return}
+            renderDeck();
+          }
           const url=new URL("./",location.href);url.hash="deck="+payload;
           input.value=url.href;copy.disabled=false;send.classList.toggle("hidden",!navigator.share);
           status.textContent="";
@@ -713,9 +726,9 @@
         try{await navigator.share({title:"Still deck",url:$("#sharedDeckUrl").value})}
         catch(error){if(error.name!=="AbortError")$("#shareDeckStatus").textContent="Use Copy link to share this deck."}
       }
-      function findSharedDeck(name,cards){
+      function findSharedDeck(name,cards,eligible=()=>true){
         const content=deckContent(name,cards);
-        return state.decks.find(deck=>(deck.name===name||
+        return state.decks.find(deck=>eligible(deck)&&(deck.name===name||
           (deck.name.startsWith(name)&&/^ \(imported(?: \d+)?\)$/.test(deck.name.slice(name.length))))&&
           deckContent(name,deckCards(deck.id))===content)
       }
@@ -723,24 +736,70 @@
         clearUndo();stopHandsfree();session=null;route={name:"deck",deckId:deck.id};render();
         view.focus({preventScroll:true});window.scrollTo({top:0,behavior:"instant"})
       }
+      function newSharedCard(card,timestamp){
+        return {...card,id:card.id||uid(),createdAt:timestamp,updatedAt:timestamp,dueAt:timestamp,srs:migrateSRS({firstLearnedAt:null})}
+      }
+      function attachSharedDeck(deck,shared){
+        const {name,cards,source}=shared,existingCards=deckCards(deck.id);
+        const subscription={...source,name,bindings:cards.map((card,index)=>deckBinding(card,existingCards[index].id))};
+        const linked={...deck,subscription};
+        if(commitState({...state,decks:state.decks.map(item=>item.id===deck.id?linked:item)}))return linked;
+        return null
+      }
+      function applySharedUpdate(deck,shared){
+        const timestamp=nowISO(),plan=planDeckUpdate(deck,deckCards(deck.id),shared);
+        const added=plan.added.map(card=>({...newSharedCard(card,timestamp),id:uid(),deckId:deck.id}));
+        const bindings=[...plan.bindings,...plan.added.map((card,index)=>deckBinding(card,added[index].id))];
+        const name=deck.name===deck.subscription.name?uniqueDeckName(shared.name,deck.id):deck.name;
+        const updated={...deck,name,updatedAt:timestamp,subscription:{...shared.source,name:shared.name,bindings}};
+        const cards=state.cards.filter(card=>!plan.removed.has(card.id)).map(card=>
+          plan.matched.has(card.id)?{...card,...plan.matched.get(card.id),updatedAt:timestamp}:card);
+        const next={...state,decks:state.decks.map(item=>item.id===deck.id?updated:item),
+          cards:[...cards,...added],reviews:state.reviews.filter(review=>!plan.removed.has(review.cardId))};
+        return commitState(next)?updated:null
+      }
       async function openDeckLink(){
         const hash=location.hash;
         if(!state||!hash.startsWith("#deck="))return;
         const clearLink=()=>{if(location.hash===hash)history.replaceState(history.state,"",location.pathname+location.search)};
-        try{
-          const {name,cards}=await decodeDeckLink(hash.slice(6));
-          if(location.hash!==hash)return;
-          const existing=findSharedDeck(name,cards);
-          if(existing){clearLink();openSharedDeck(existing);toast("This deck is already in your vocabulary.");return}
-          askConfirm("Add shared deck?",`“${name}” · ${plural(cards.length,"word")}. Add a copy to your vocabulary?`,"Add deck",()=>{
+        const confirmLink=(title,description,label,apply)=>{
+          askConfirm(title,description,label,()=>{
             if(location.hash!==hash)return;
-            const timestamp=nowISO();
-            const deck=findSharedDeck(name,cards)||installImportedDeck({name,createdAt:timestamp,updatedAt:timestamp},cards.map(card=>({
-              ...card,id:uid(),createdAt:timestamp,updatedAt:timestamp,dueAt:timestamp,srs:migrateSRS({firstLearnedAt:null})
-            })));
-            if(deck){openSharedDeck(deck);toast(`Deck added: ${plural(cards.length,"word")}.`)}
+            const deck=apply();
+            if(deck){openSharedDeck(deck);toast(label==="Update deck"?"Deck updated.":"Deck is ready in Vocabulary.")}
           });
           $("#confirmDialog").addEventListener("close",clearLink,{once:true})
+        };
+        try{
+          const shared=await decodeDeckLink(hash.slice(6));
+          if(location.hash!==hash)return;
+          const {name,cards,source}=shared;
+          const own=source&&state.decks.find(deck=>deck.publication?.key===source.key);
+          const linked=source&&state.decks.find(deck=>deck.subscription?.key===source.key);
+          if(own||(linked&&linked.subscription.revision>=source.revision)){
+            clearLink();openSharedDeck(own||linked);
+            toast(own?"This is your published deck.":linked.subscription.revision===source.revision?
+              "You already have this version.":"You already have a newer version.");
+            return
+          }
+          if(linked){
+            const plan=planDeckUpdate(linked,deckCards(linked.id),shared);
+            const removal=plan.removed.size?" Progress for removed words will be removed.":"";
+            confirmLink("Update shared deck?",`“${name}” · ${plan.added.length} added, ${plan.matched.size} changed, ${plan.removed.size} removed. Your edits and progress for retained words are kept.${removal}`,
+              "Update deck",()=>applySharedUpdate(linked,shared));
+            return
+          }
+          const existing=findSharedDeck(name,cards,deck=>!source||(!deck.subscription&&!deck.publication));
+          if(existing){
+            if(source)confirmLink("Link this shared deck?",`“${existing.name}” matches this version. Link your copy to receive future updates and keep your progress?`,
+              "Link deck",()=>attachSharedDeck(existing,shared));
+            else{clearLink();openSharedDeck(existing);toast("This deck is already in your vocabulary.")}
+            return
+          }
+          confirmLink("Add shared deck?",`“${name}” · ${plural(cards.length,"word")}. Add a copy to your vocabulary?`,"Add deck",()=>{
+            const timestamp=nowISO();
+            return installImportedDeck({name,createdAt:timestamp,updatedAt:timestamp},cards.map(card=>newSharedCard(card,timestamp)),[],source)
+          });
         }catch(error){
           if(location.hash===hash){clearLink();toast(error.message,6500)}
         }

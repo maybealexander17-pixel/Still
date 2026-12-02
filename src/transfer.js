@@ -6,7 +6,7 @@ const FIELDS = [
   "definition", "example", "collocations", "created_at", "updated_at", "due_at",
   "ease_factor", "repetitions", "interval_days", "lapses", "state", "learning_attempts", "last_reviewed_at",
   "first_learned_at", "rating", "reviewed_at", "next_due_at", "activity",
-  "learned", "mode", "value", "introduced_at"
+  "learned", "mode", "value", "introduced_at", "sharing"
 ];
 
 const LABELS = {
@@ -20,7 +20,7 @@ const LABELS = {
   first_learned: "first_learned_at", first_learned_at: "first_learned_at",
   rating: "rating", reviewed: "reviewed_at", reviewed_at: "reviewed_at",
   next_due: "next_due_at", next_due_at: "next_due_at", activity: "activity",
-  learned: "learned", mode: "mode", value: "value", introduced_at: "introduced_at"
+  learned: "learned", mode: "mode", value: "value", introduced_at: "introduced_at", sharing: "sharing"
 };
 
 function textField(label, value) {
@@ -31,7 +31,7 @@ function textField(label, value) {
 
 function deckRecords(deck, cards, reviews) {
   return [
-    { type: "deck", ...deck },
+    { type: "deck", id: deck.id, name: deck.name, createdAt: deck.createdAt, updatedAt: deck.updatedAt },
     ...cards.map(card => ({ type: "card", ...card })),
     ...reviews.map(review => ({ type: "review", ...review }))
   ];
@@ -39,7 +39,10 @@ function deckRecords(deck, cards, reviews) {
 
 function backupRecords(state) {
   return [
-    ...state.decks.map(deck => ({ type: "deck", ...deck })),
+    ...state.decks.map(deck => ({
+      type: "deck", ...deck,
+      sharing: deck.publication || deck.subscription ? JSON.stringify({ publication: deck.publication, subscription: deck.subscription }) : ""
+    })),
     ...state.cards.map(card => ({ type: "card", ...card })),
     ...state.reviews.map(review => ({ type: "review", ...review })),
     ...Object.entries(state.preferences || {}).map(([name, value]) => ({
@@ -53,6 +56,7 @@ function recordLines(record) {
   if (record.type === "deck") {
     lines.push(textField("ID", record.id), textField("Name", record.name),
       textField("Created", record.createdAt), textField("Updated", record.updatedAt));
+    if (record.sharing) lines.push(textField("Sharing", record.sharing));
   } else if (record.type === "card") {
     const srs = record.srs || {};
     lines.push(textField("ID", record.id), textField("Deck ID", record.deckId),
@@ -112,7 +116,7 @@ function rowFor(record) {
     state: cardSRS.status, learning_attempts: cardSRS.learningAttempts,
     last_reviewed_at: cardSRS.lastReviewedAt, first_learned_at: cardSRS.firstLearnedAt,
     rating: record.rating, reviewed_at: record.reviewedAt, next_due_at: record.nextDueAt, introduced_at: cardSRS.introducedAt,
-    activity: record.activity, learned: record.learned, mode: record.mode, value: record.value
+    activity: record.activity, learned: record.learned, mode: record.mode, value: record.value, sharing: record.sharing
   };
   return FIELDS.map(field => tsvEscape(values[field])).join("\t");
 }
@@ -229,7 +233,12 @@ function recordsToState(records, singleDeck) {
   const normalizedDecks = decks.map(deck => {
     const id = deck.id || uid();
     deckIdMap.set(deck.id || id, id);
-    return { id, name: (deck.name || "Imported deck").trim(), createdAt: deck.created_at || timestamp, updatedAt: deck.updated_at || timestamp };
+    const sharing = !singleDeck && deck.sharing ? JSON.parse(deck.sharing) : {};
+    return {
+      id, name: (deck.name || "Imported deck").trim(), createdAt: deck.created_at || timestamp, updatedAt: deck.updated_at || timestamp,
+      ...(sharing?.publication ? { publication: sharing.publication } : {}),
+      ...(sharing?.subscription ? { subscription: sharing.subscription } : {})
+    };
   });
   const firstDeckId = normalizedDecks[0]?.id;
   const cardIdMap = new Map();
