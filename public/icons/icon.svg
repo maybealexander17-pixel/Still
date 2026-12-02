@@ -1,8 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#263d50"/>
-  <rect x="22" y="22" width="468" height="468" rx="82" fill="none" stroke="#efe2c3" stroke-width="10"/>
-  <path d="M256 59l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#efe2c3"/>
-  <rect x="113" y="127" width="302" height="278" rx="26" fill="#a64b40" transform="rotate(4 264 266)"/>
-  <rect x="97" y="107" width="302" height="278" rx="26" fill="#efe2c3"/>
-  <text x="248" y="288" text-anchor="middle" font-family="Georgia,serif" font-size="100" font-style="italic" font-weight="bold" fill="#263d50">Still</text>
+  <rect width="512" height="512" fill="#faf6ee"/>
+  <g fill="none" stroke="#26231f" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M155 207c-10-13-28-15-44-7-12 6-16 17-11 27 6 13 29 18 42 27 15 10 16 24 7 37-11 15-38 17-53 4" stroke-width="16"/>
+    <path d="M177 212c20-5 41-7 64-5m-32 4c-4 23-5 55-2 86" stroke-width="15"/>
+    <path d="M268 210c-3 28-2 58-1 84" stroke-width="16"/>
+    <path d="M308 204c-2 24-5 63-4 90 13 0 27-3 41-5" stroke-width="15"/>
+    <path d="M370 210c-5 23-5 58-4 83 16 1 32-1 51-5" stroke-width="16"/>
+  </g>
 </svg>

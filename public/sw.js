@@ -2,11 +2,11 @@ const CACHE_NAME = "still-shell-__STILL_BUILD_ID__";
 const APP_SHELL = [
   "./index.html",
 /*__STILL_APP_ASSETS__*/
-  "./manifest.webmanifest",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png",
-  "./icons/apple-touch-icon.png"
+  "./manifest.webmanifest?v=2",
+  "./icons/icon-192.png?v=2",
+  "./icons/icon-512.png?v=2",
+  "./icons/icon-maskable-512.png?v=2",
+  "./icons/apple-touch-icon.png?v=2"
 ];
 const SPEECH_ASSETS = [
 /*__STILL_SPEECH_ASSETS__*/
