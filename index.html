@@ -38,6 +38,10 @@
     .vocab-page-heading .page-heading-actions{flex-wrap:wrap}@media(max-width:540px){.vocab-page-heading{align-items:flex-start;flex-direction:column;gap:12px}}
     .context-card{margin-top:24px;padding:clamp(20px,5vw,40px) 0;text-align:center;border-block:1px solid var(--line)}.context-card h1{font:800 clamp(21px,4vw,28px)/1.2 var(--sans)}.context-card .study-definition{margin:18px auto 0}.context-card .study-word{margin:4px auto}.context-actions{display:flex;justify-content:center;gap:8px;margin-top:18px}
     .vocab-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:12px;align-items:end;margin-bottom:12px}.vocab-filters label{display:grid;gap:4px;min-width:0;font-size:13px;font-weight:700}.vocab-filters select{width:100%;margin:0}.vocab-count{color:var(--muted);font-size:13px;margin:0 0 8px}.vocab-result .card-row:last-child{border-bottom:0}
+    .vocab-filters label{position:relative}
+    .vocab-filters .voice-select{appearance:none;padding-inline-end:36px}
+    .vocab-filters label::after{content:"";position:absolute;inset-inline-end:16px;bottom:22px;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+    @media(forced-colors:active){.vocab-filters .voice-select{appearance:auto}.vocab-filters label::after{display:none}}
     @media(max-width:520px){.vocab-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vocab-filters button{grid-column:1/-1;justify-self:start}}
     .today-page{max-width:760px;margin:0 auto}
     .today-plan{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:end;gap:32px;padding:8px 0 26px}
