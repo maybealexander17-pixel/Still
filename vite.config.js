@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 function generateServiceWorker() {
   return {
@@ -22,9 +22,10 @@ function generateServiceWorker() {
       for (const name of ["manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"]) {
         hash.update(readFileSync(new URL(`./public/${name}`, import.meta.url)));
       }
-      for (const locale of ["en-US", "en-GB"]) {
-        const archiveAudio = new URL(`./public/archives/speaking-club-audio-${locale}.bin`, import.meta.url);
-        if (existsSync(archiveAudio)) hash.update(readFileSync(archiveAudio));
+      const archiveDir = new URL("./public/archives/", import.meta.url);
+      for (const name of readdirSync(archiveDir).filter(name => /^speaking-club-audio-.*\.bin$/.test(name)).sort()) {
+        hash.update(name);
+        hash.update(readFileSync(new URL(name, archiveDir)));
       }
       const buildId = hash.digest("hex").slice(0, 16);
       const worker = template.replace("__STILL_BUILD_ID__", buildId)

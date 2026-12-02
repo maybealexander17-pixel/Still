@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { AutoModel, AutoTokenizer } from "@huggingface/transformers";
 import { KokoroTTS } from "kokoro-js";
+import { clubAudioShard } from "../src/club-audio.js";
 import { parseClubArchive } from "../src/club-archive.js";
 
 const [, , archive, requestedLocale] = process.argv;
@@ -45,11 +46,16 @@ try {
         if ((index + 1) % 100 === 0) console.log(locale + ": rendered clip " + (index + 1));
       }
     }));
-    const iv = randomBytes(12);
-    const cipher = createCipheriv("aes-256-gcm", Buffer.from(token, "base64url"), iv);
-    const encrypted = Buffer.concat([iv, cipher.update(JSON.stringify(clips)), cipher.final(), cipher.getAuthTag()]);
-    await writeFile(new URL("speaking-club-audio-" + locale + ".bin", output), encrypted);
-    console.log(locale + ": " + words.length + " clips, " + encrypted.length + " bytes");
+    const shards = Map.groupBy(Object.entries(clips), ([word]) => clubAudioShard(word));
+    let bytes = 0;
+    for (const [shard, entries] of shards) {
+      const iv = randomBytes(12);
+      const cipher = createCipheriv("aes-256-gcm", Buffer.from(token, "base64url"), iv);
+      const encrypted = Buffer.concat([iv, cipher.update(JSON.stringify(Object.fromEntries(entries))), cipher.final(), cipher.getAuthTag()]);
+      await writeFile(new URL("speaking-club-audio-" + locale + "-" + shard + ".bin", output), encrypted);
+      bytes += encrypted.length;
+    }
+    console.log(locale + ": " + words.length + " clips, " + bytes + " bytes");
   }
 } finally {
   await rm(temp, { recursive: true, force: true });

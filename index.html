@@ -597,6 +597,7 @@
         })
       }
       function flashcardHTML(card,flipped,direction="target",clue=null){
+        if(state.preferences.voiceMode==="device")prepareClubAudio(state.preferences.voice,card.front);
         if(pendingFlip)animateCardFlip(card.id,flipped);
         pendingFlip=null;
         const targetFirst=direction!=="definition",typingLock=session?.typing===true;
@@ -872,7 +873,7 @@
               try{
                 completed=await playVoiceAudio(audio,async isCurrent=>{
                   if(voiceMode==="device"){
-                    await prepareClubAudio(locale);
+                    await prepareClubAudio(locale,chunk);
                     return clubClip(locale,chunk)?.buffer;
                   }
                   const blob=await window.stillSpeech.synthesize(chunk,locale,
@@ -974,7 +975,6 @@
           const archive=parseClubArchive(await fetchClubArchive(hash.slice(6),location.href));
           if(location.hash!==hash)return;
           enableClubAudio(hash.slice(6));
-          prepareClubAudio(state.preferences.voice);
           if(confirmClubArchive(archive))$("#confirmDialog").addEventListener("close",clearLink,{once:true});
           else clearLink()
         }catch(error){
@@ -1158,7 +1158,7 @@
         if(e.target.id==="vocabCategory"){vocabularyFilters.category=e.target.value;renderVocabularyResults()}
         if(e.target.id==="vocabStatus"){vocabularyFilters.status=e.target.value;renderVocabularyResults()}
         if(e.target.id==="menuGoal"){const value=Number(e.target.value);if(!Number.isInteger(value)||value<1||value>100){e.target.value=dailyGoal();toast("Choose a whole number between 1 and 100.");return}state.preferences.dailyGoal=value;saveState();toast("Daily goal updated.")}
-        if(e.target.id==="voiceSelect"){state.preferences.voice=e.target.value;saveState();prepareClubAudio(state.preferences.voice)}
+        if(e.target.id==="voiceSelect"){state.preferences.voice=e.target.value;saveState()}
         if(e.target.id==="voiceMode"){
           if(e.target.value==="offline")downloadOfflineVoice();
           else{state.preferences.voiceMode="device";saveState()}
@@ -1212,7 +1212,6 @@
       openIncomingLink();
       globalThis.speechSynthesis?.getVoices();
       if(state){
-        prepareClubAudio(state.preferences.voice);
         if(state.preferences.voiceMode==="offline"){
           window.addEventListener("load",()=>window.stillSpeech?.warm().catch(()=>{}),{once:true});
         }

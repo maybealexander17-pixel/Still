@@ -10,13 +10,20 @@ export function enableClubAudio(value) {
   try { localStorage.setItem(tokenKey, value); } catch { /* Works for this session. */ }
 }
 
-export function prepareClubAudio(locale) {
-  if (!token || !["en-US", "en-GB"].includes(locale)) return Promise.resolve(null);
-  if (!packs.has(locale)) {
+export function clubAudioShard(text) {
+  let hash = 2166136261;
+  for (const char of text) hash = Math.imul(hash ^ char.codePointAt(0), 16777619);
+  return String((hash >>> 0) % 32).padStart(2, "0");
+}
+
+export function prepareClubAudio(locale, text) {
+  if (!token || !text || !["en-US", "en-GB"].includes(locale)) return Promise.resolve(null);
+  const pack = locale + "-" + clubAudioShard(text);
+  if (!packs.has(pack)) {
     const entry = {};
     const secret = token;
     entry.promise = (async () => {
-      const response = await fetch("./archives/speaking-club-audio-" + locale + ".bin", {
+      const response = await fetch("./archives/speaking-club-audio-" + pack + ".bin", {
         signal: AbortSignal.timeout(15000)
       });
       if (!response.ok) throw new Error("Club audio could not be loaded.");
@@ -27,16 +34,16 @@ export function prepareClubAudio(locale) {
       entry.clips = JSON.parse(new TextDecoder().decode(plain));
       return entry.clips;
     })().catch(() => {
-      if (packs.get(locale) === entry) packs.delete(locale);
+      if (packs.get(pack) === entry) packs.delete(pack);
       return null;
     });
-    packs.set(locale, entry);
+    packs.set(pack, entry);
   }
-  return packs.get(locale).promise;
+  return packs.get(pack).promise;
 }
 
 export function clubClip(locale, text) {
-  const clips = packs.get(locale)?.clips;
+  const clips = packs.get(locale + "-" + clubAudioShard(text))?.clips;
   return clips && Object.hasOwn(clips, text)
     ? Uint8Array.from(atob(clips[text]), c => c.charCodeAt(0))
     : null;
