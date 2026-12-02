@@ -4,23 +4,31 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { AutoModel, AutoTokenizer } from "@huggingface/transformers";
 import { KokoroTTS } from "kokoro-js";
 import { parseClubArchive } from "../src/club-archive.js";
 
-const [, , archive] = process.argv;
+const [, , archive, requestedLocale] = process.argv;
+const voices = new Map([["en-US", "af_heart"], ["en-GB", "bf_emma"]]);
 const token = process.env.STILL_CLUB_TOKEN || "";
-if (!archive || !/^[\w-]{43}$/.test(token)) {
-  throw new Error("Provide an archive path and set STILL_CLUB_TOKEN to the existing club link token.");
+if (!archive || !/^[\w-]{43}$/.test(token) || (requestedLocale && !voices.has(requestedLocale))) {
+  throw new Error("Provide an archive path, optionally en-US or en-GB, and set STILL_CLUB_TOKEN to the existing club link token.");
 }
 const words = [...new Set(parseClubArchive(await readFile(archive, "utf8"))
   .flatMap(deck => deck.cards.map(card => card.front)))];
 const convert = promisify(execFile);
-const engine = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "q8" });
+const modelId = "onnx-community/Kokoro-82M-v1.0-ONNX";
+const [model, tokenizer] = await Promise.all([
+  AutoModel.from_pretrained(modelId, { dtype: "q8", session_options: { intraOpNumThreads: 1, interOpNumThreads: 1 } }),
+  AutoTokenizer.from_pretrained(modelId)
+]);
+const engine = new KokoroTTS(model, tokenizer);
 const temp = await mkdtemp(join(tmpdir(), "still-club-audio-"));
 const output = new URL("../public/archives/", import.meta.url);
 await mkdir(output, { recursive: true });
 try {
-  for (const [locale, voice] of [["en-US", "af_heart"], ["en-GB", "bf_emma"]]) {
+  for (const [locale, voice] of voices) {
+    if (requestedLocale && locale !== requestedLocale) continue;
     const clips = Object.create(null);
     const queue = words.entries();
     await Promise.all(Array.from({ length: 4 }, async () => {
@@ -34,6 +42,7 @@ try {
         await rm(source);
         clips[word] = (await readFile(path)).toString("base64");
         await rm(path);
+        if ((index + 1) % 100 === 0) console.log(locale + ": rendered clip " + (index + 1));
       }
     }));
     const iv = randomBytes(12);
