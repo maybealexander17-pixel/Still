@@ -69,9 +69,43 @@
     .practice-word-button{display:flex;width:fit-content;padding-inline:0;margin-top:3px;text-align:left}.site-footer{display:flex;justify-content:center;align-items:center;gap:5px;padding-block:0 20px;color:var(--muted);font-size:12px}.site-footer a{min-height:44px;display:inline-flex;align-items:center;color:var(--ink);font-size:13px;font-weight:750;text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent);text-underline-offset:4px}.site-footer a:hover{color:var(--accent)}
     .card-session main{padding-bottom:32px}.swipe-glow{position:absolute;inset:0;z-index:4;border-radius:var(--radius);opacity:0;pointer-events:none;transition:opacity 100ms ease-out}.swipe-glow-left{background:linear-gradient(90deg,color-mix(in srgb,#a85e58 24%,transparent),transparent 52%);box-shadow:inset 18px 0 32px -25px #a85e58}.swipe-glow-right{background:linear-gradient(270deg,color-mix(in srgb,#668a70 25%,transparent),transparent 52%);box-shadow:inset -18px 0 32px -25px #668a70}
     .voice-controls{display:flex;gap:10px;max-width:620px}.voice-select{width:100%;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px 12px}.voice-controls .button{flex:none;border-radius:12px}.goal-setting .direction-tabs{width:160px;margin:0;flex:none}.goal-setting .reminder-time{width:140px}.menu-section>.button{margin-bottom:8px}
-    .speech-status{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--surface) 72%,transparent)}.speech-status p{color:var(--muted);font-size:13px;line-height:1.5}.speech-status .button{flex:none;min-height:44px}.undo-bar{position:fixed;z-index:60;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;gap:20px;width:max-content;max-width:calc(100% - 32px);padding:10px 12px 10px 20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 16px 45px color-mix(in srgb,var(--ink) 20%,transparent);font-size:14px}.undo-bar .button{min-width:76px;min-height:44px}.undo-bar.hidden{display:none}
+    .speech-status{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--surface) 72%,transparent)}.speech-status p{color:var(--muted);font-size:13px;line-height:1.5}.speech-status .button{flex:none;min-height:44px}
     @media(max-width:520px){.font-options{grid-template-columns:repeat(2,minmax(0,1fr))}.typing-panel,.voice-controls{flex-direction:column}.typing-panel .button,.voice-controls .button{width:100%}}
     @media(max-width:380px){.color-controls{grid-template-columns:1fr}.button{padding-inline:14px}.detail-actions .button-quiet{padding-inline:9px}.mode-subtitle{font-size:12px}.streak-item{padding-inline:10px}.goal-setting{align-items:flex-start}}
+    .study-top{grid-template-columns:1fr minmax(0,auto) 1fr}
+    .study-title{display:grid;justify-items:center;gap:2px;text-align:center}
+    .study-title .study-remaining{justify-self:center}
+    .study-undo{justify-self:end;min-width:44px;padding-inline:12px}
+    .study-undo[hidden]{display:inline-flex;visibility:hidden}
+    @media(max-width:680px), (pointer:coarse) and (max-height:550px){
+      html:has(.review-layout), body:has(.review-layout){height:min(100dvh,var(--review-height,100dvh));min-height:0;overflow:hidden}
+      body:has(.review-layout) .site-header{display:none}
+      main:has(.review-layout){display:flex;flex-direction:column;min-height:0;padding-block:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom))}
+      .review-layout{display:flex;flex:1;min-height:0;flex-direction:column;gap:6px}
+      .review-layout .study-top,.review-layout .progress-track,.review-layout .study-tools,.review-layout .flip-hint,.review-layout .ratings,.review-layout .typing-panel,.review-layout .answer-feedback,.review-layout .speech-status{flex:none;margin:0}
+      .review-layout .study-top .back-link{min-height:44px}
+      .review-layout .flashcard-wrap{display:flex;flex:1;min-height:0}
+      .review-layout .flashcard{min-height:0}
+      .review-layout .flash-face{justify-content:safe center;padding:clamp(8px,3dvh,24px) 14px;gap:clamp(6px,2dvh,16px);touch-action:pan-y}
+      .review-layout .flashcard{touch-action:pan-y}
+      .review-layout .study-word{font-size:clamp(24px,9vw,50px)}
+      .review-layout .study-definition,.review-layout .study-collocations,.review-layout .study-context{font-size:clamp(13px,3.8vw,18px);line-height:1.35}
+      .review-layout .study-context{padding-top:8px}
+      .review-layout .pronounce-button{top:6px;right:6px}
+      .review-layout .flash-face:has(.study-word){padding-inline:48px}
+      .review-layout .flashcard-wrap:has(.pronounce-button) .flash-face{padding-top:42px}
+      .review-layout .ratings{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+      .review-layout .rating-button{min-height:50px;padding:5px 2px;font-size:13px;overflow-wrap:anywhere}
+      .review-layout .rating-interval{margin-top:0;font-size:11px}
+      .review-layout .typing-panel{width:100%;flex-direction:row;gap:6px}
+      .review-layout .typing-panel .button{width:auto;padding-inline:10px}
+      .review-layout .answer-feedback{font-size:13px;overflow-wrap:anywhere;max-height:3em;overflow:auto}
+      .review-layout .speech-status{padding:2px 6px}
+      .review-layout .speech-status .button{padding:4px 8px}
+      .review-layout .pause-card,.review-layout .completion{margin:auto;padding:10px 0}
+      .review-layout .completion-mark{margin-bottom:10px;width:44px;height:44px}
+      .review-layout .completion p,.review-layout .pause-card p{margin-block:8px 12px}
+    }
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.flashcard-inner{transform:none!important}.flashcard.is-flipped .flash-front{display:none}.flashcard:not(.is-flipped) .flash-back{display:none}.flashcard.is-flipped .flash-back{transform:none}}
   </style>
 </head>
@@ -120,7 +154,6 @@
   </dialog>
   <input class="sr-only" type="file" id="importFile" accept=".txt,.tsv,text/plain,text/tab-separated-values">
   <input class="sr-only" type="file" id="importDeckFile" accept=".txt,.tsv,text/plain,text/tab-separated-values">
-  <div class="undo-bar hidden" id="undoBar" role="status"><span>Choice saved</span><button class="button" type="button" data-action="undo-review">Undo</button></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="/src/speech-engine.js"></script>
@@ -278,7 +311,7 @@
       function toast(message,duration=3200){const el=$("#toast");clearTimeout(toastTimer);el.textContent=message;el.classList.add("is-visible");toastTimer=setTimeout(()=>el.classList.remove("is-visible"),duration)}
 
       function stopHandsfree(){clearTimeout(handsfree?.timer);stopSpeech();handsfree=null}
-      function clearUndo(){clearTimeout(undoTimer);lastUndo=null;$("#undoBar")?.classList.add("hidden")}
+      function clearUndo(){clearTimeout(undoTimer);lastUndo=null;const button=$("#studyUndo");if(button)button.hidden=true}
       function navigate(name){clearUndo();stopHandsfree();session=null;route={name};render();view.focus({preventScroll:true});window.scrollTo({top:0,behavior:"instant"})}
       function render(){clearInterval(pauseTimer);clearTimeout(dueTodayTimer);const cardSession=["study","browse","handsfree","context"].includes(route.name);document.body.classList.toggle("card-session",cardSession);$("#bottomDock").classList.toggle("hidden",cardSession);$("#newWordButton").classList.toggle("hidden",route.name!=="vocabulary");$(".site-footer").classList.toggle("hidden",cardSession);document.querySelectorAll("[data-tab]").forEach(b=>{if(b.closest("nav"))b.setAttribute("aria-current",(route.name===b.dataset.tab||(route.name==="deck"&&b.dataset.tab==="vocabulary"))?"page":"false")});if(route.name==="vocabulary")renderVocabulary();else if(route.name==="menu")renderMenu();else if(route.name==="deck")renderDeck();else if(route.name==="study")renderStudy();else if(route.name==="browse")renderBrowse();else if(route.name==="handsfree")renderHandsfree();else if(route.name==="context")renderContextPractice();else renderLearn()}
 
@@ -502,12 +535,15 @@
       function typingToggleHTML(){return`<div class="study-tools"><button class="button button-quiet typing-toggle" type="button" data-action="toggle-typing" aria-pressed="${session.typing===true}">${modeIcon("typing")}${session.typing?"Flip freely":"Type answer"}</button></div>`}
       function typingFormHTML(){return`<form class="typing-panel" id="typingForm"><label class="sr-only" for="typedAnswer">Type the target word or phrase</label><input class="typing-input" id="typedAnswer" name="typedAnswer" type="text" maxlength="300" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type the word or phrase…" required><button class="button button-primary" type="submit">Check answer</button></form><p class="flip-hint">Small typos, optional “to,” and common word forms are accepted</p>`}
       function answerFeedbackHTML(){return`<p class="answer-feedback" role="status">${session.typedResult?"Correct.":"Not quite."}<span>Your answer: ${esc(session.typedAnswer)}</span></p>`}
-      function renderReviewWaiting(card){view.innerHTML=`<div class="study-shell"><div class="study-top"><button class="back-link" type="button" data-tab="learn">${icons.back}Leave</button><span class="study-deck-name">Review words</span><span></span></div><section class="pause-card"><h1>Let the words settle.</h1><p>Next review in <strong id="pauseCountdown">${formatInterval(new Date(card.dueAt)-Date.now())}</strong>.</p>${selectedCards().some(c=>isReviewCard(c)&&!isDue(c)&&canStudyEarly(c))?`<button class="button button-primary" type="button" data-action="study-early">Study early</button>`:""}</section></div>`;pauseTimer=setInterval(()=>{const el=$("#pauseCountdown");if(el)el.textContent=formatInterval(Math.max(0,new Date(card.dueAt)-Date.now()));if(isDue(card))startSession("review")},1000)}
+      function studyHeader(title,remaining="",showLeave=true){
+        return `<div class="study-top">${showLeave?`<button class="back-link" type="button" data-tab="learn">${icons.back}Leave</button>`:"<span></span>"}<div class="study-title"><span class="study-deck-name">${title}</span>${remaining?`<span class="study-remaining">${remaining}</span>`:""}</div><button class="button button-quiet study-undo" id="studyUndo" type="button" data-action="undo-review" ${lastUndo?"":"hidden"}>Undo</button></div>`
+      }
+      function renderReviewWaiting(card){view.innerHTML=`<div class="study-shell review-layout">${studyHeader("Review words")}<section class="pause-card"><h1>Let the words settle.</h1><p>Next review in <strong id="pauseCountdown">${formatInterval(new Date(card.dueAt)-Date.now())}</strong>.</p>${selectedCards().some(c=>isReviewCard(c)&&!isDue(c)&&canStudyEarly(c))?`<button class="button button-primary" type="button" data-action="study-early">Study early</button>`:""}</section></div>`;pauseTimer=setInterval(()=>{const el=$("#pauseCountdown");if(el)el.textContent=formatInterval(Math.max(0,new Date(card.dueAt)-Date.now()));if(isDue(card))startSession("review")},1000)}
       function renderStudy(){
         clearInterval(pauseTimer);if(!session){navigate("learn");return}if(!session.queue.length&&!advanceLearningPhase()){const waiting=session.mode==="review"?nextWaitingReview():null;if(waiting)renderReviewWaiting(waiting);else renderCompletion();return}
         const card=state.cards.find(c=>c.id===session.queue[0]);if(!card){session.queue.shift();renderStudy();return}
         const remaining=session.queue.length,progress=session.total?session.completed/session.total*100:100;
-        if(session.phase==="review"&&!isDue(card)&&!session.ignoreWait){view.innerHTML=`<div class="study-shell"><div class="study-top"><button class="back-link" type="button" data-tab="learn">${icons.back}Leave</button><span class="study-deck-name">${studyTitle()}</span><span class="study-remaining">${plural(remaining,"card")} left</span></div><div class="progress-track"><div class="progress-value" style="width:${progress}%"></div></div><section class="pause-card"><h1>A short pause.</h1><p>Your Again card will be ready in <strong id="pauseCountdown">${formatInterval(new Date(card.dueAt)-Date.now())}</strong>.<br>You can wait a moment or review it now.</p><button class="button button-primary" type="button" data-action="review-now">Review now</button></section></div>`;pauseTimer=setInterval(()=>{const el=$("#pauseCountdown");if(el)el.textContent=formatInterval(Math.max(0,new Date(card.dueAt)-Date.now()));if(isDue(card)){session.ignoreWait=true;renderStudy()}},1000);return}
+        if(session.phase==="review"&&!isDue(card)&&!session.ignoreWait){view.innerHTML=`<div class="study-shell review-layout">${studyHeader(studyTitle(),plural(remaining,"card")+" left")}<div class="progress-track"><div class="progress-value" style="width:${progress}%"></div></div><section class="pause-card"><h1>A short pause.</h1><p>Your Again card will be ready in <strong id="pauseCountdown">${formatInterval(new Date(card.dueAt)-Date.now())}</strong>.<br>You can wait a moment or review it now.</p><button class="button button-primary" type="button" data-action="review-now">Review now</button></section></div>`;pauseTimer=setInterval(()=>{const el=$("#pauseCountdown");if(el)el.textContent=formatInterval(Math.max(0,new Date(card.dueAt)-Date.now()));if(isDue(card)){session.ignoreWait=true;renderStudy()}},1000);return}
         const sorting=session.phase==="sort",practicing=session.phase==="practice",isLearning=sorting||practicing;
         const typing=session.typing===true,direction=sorting?"target":practicing||typing?"definition":state.preferences.studyDirection;
         const clue=practicing?practiceClue(card,session.alternateClue):null;
@@ -523,7 +559,7 @@
         const revealHint=`${practicing?"Say the word. ":""}<span class="touch-hint">Tap to reveal.</span><span class="key-hint">Click or press <kbd>Space</kbd> to reveal.</span>`;
         const controls=session.flipped?feedback+(isLearning?learningRatings:reviewRatings):typing?typingFormHTML():`<p class="flip-hint">${revealHint}</p>`;
         const hint=isLearning&&!typing?`<p class="flip-hint${sorting?" touch-hint":""}">${swipeHint}</p>`:"";
-        view.innerHTML=`<div class="study-shell"><div class="study-top"><button class="back-link" type="button" data-tab="learn">${icons.back}Leave</button><span class="study-deck-name">${studyTitle()}</span><span class="study-remaining">${plural(remaining,"card")} left</span></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${session.total}" aria-valuenow="${session.completed}"><div class="progress-value" style="width:${progress}%"></div></div>${flashcardHTML(card,session.flipped,direction,clue)}${sorting?"":typingToggleHTML()}${controls}${hint}</div>`
+        view.innerHTML=`<div class="study-shell${isLearning?"":" review-layout"}">${studyHeader(studyTitle(),plural(remaining,"card")+" left")}<div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${session.total}" aria-valuenow="${session.completed}"><div class="progress-value" style="width:${progress}%"></div></div>${flashcardHTML(card,session.flipped,direction,clue)}${sorting?"":typingToggleHTML()}${controls}${hint}</div>`
       }
       function maskTarget(text,target,replacement="_____"){
         const clean=target.trim().replace(/^to\s+/i,"");if(!clean)return text;
@@ -620,9 +656,9 @@
         const recap=singleWord?"Word ready for Review":isReview?plural(reviewsToday(),"review")+" completed today":
           `${alreadyKnownOn(today)} already known · ${learnedToday()} learned`;
         const heading=singleWord?"Practice complete.":goalComplete?"Daily goal complete.":"All caught up for today.";
-        view.innerHTML=`<section class="completion"><div class="completion-mark">${icons.check}</div><h1>${heading}</h1>
+        view.innerHTML=`<div class="study-shell${isReview?" review-layout":""}">${studyHeader(studyTitle(),"",false)}<section class="completion"><div class="completion-mark">${icons.check}</div><h1>${heading}</h1>
           <p><strong>${esc(recap)}</strong> · ${esc(nextReview)}</p><div class="completion-actions"><button class="button button-primary" type="button" data-tab="learn">Back to Learn</button><button class="button" type="button" data-tab="vocabulary">Browse vocabulary</button></div>
-        </section>`
+        </section></div>`
       }
       // Spaced repetition: short checks use exact timers; day intervals use the local 4 AM study-day boundary.
       function getStudyDayStart(now=Date.now()){const date=new Date(now);if(date.getHours()<4)date.setDate(date.getDate()-1);date.setHours(4,0,0,0);return date}
@@ -687,12 +723,12 @@
         session.flipped=false;session.ignoreWait=false;session.typedAnswer="";session.typedResult=null;
         lastUndo=undo;renderStudy();showUndo()
       }
-      function showUndo(){clearTimeout(undoTimer);$("#undoBar").classList.remove("hidden");undoTimer=setTimeout(clearUndo,8000)}
+      function showUndo(){clearTimeout(undoTimer);undoTimer=setTimeout(clearUndo,8000)}
       function undoLastReview(){
         if(!lastUndo||route.name!=="study")return;
         const {card,reviewId,session:previousSession}=lastUndo;
         if(!commitState({...state,cards:state.cards.map(c=>c.id===card.id?card:c),reviews:state.reviews.filter(r=>r.id!==reviewId)}))return;
-        stopSpeech();session=previousSession;clearUndo();renderStudy();toast("Last choice undone.")
+        stopSpeech();session=previousSession;clearUndo();renderStudy();view.focus({preventScroll:true})
       }
 
       function startContextPractice(){
@@ -1217,6 +1253,11 @@
         }
       }
       window.addEventListener("hashchange",openIncomingLink);
+      if(window.visualViewport){
+        const fitReview=()=>document.documentElement.style.setProperty("--review-height",window.visualViewport.height+"px");
+        window.visualViewport.addEventListener("resize",fitReview);
+        fitReview()
+      }
       window.addEventListener("pageshow",updateDueToday);
       document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateDueToday()});
       window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event});
