@@ -132,29 +132,31 @@
   <link rel="stylesheet" href="/src/panels.css">
 </head>
 <body>
-  <header class="site-header shell">
-    <button class="brand" type="button" data-tab="learn" aria-label="Still, go to Learn"><span class="brand-name">Still</span></button>
-    <div class="winter-snow" id="winterSnow" aria-hidden="true" hidden>
-      <span class="winter-flake" style="--left:10%;--size:13px;--speed:13s;--delay:-6s;--drift:9px;--turn:45deg">❄︎</span>
-      <span class="winter-flake" style="--left:22%;--size:9px;--speed:16s;--delay:-12s;--drift:-8px;--turn:-35deg">❄︎</span>
-      <span class="winter-flake" style="--left:34%;--size:10px;--speed:16s;--delay:-10s;--drift:-7px;--turn:-45deg">❄︎</span>
-      <span class="winter-flake" style="--left:45%;--size:13px;--speed:14s;--delay:-4s;--drift:7px;--turn:35deg">❄︎</span>
-      <span class="winter-flake" style="--left:57%;--size:15px;--speed:15s;--delay:-4s;--drift:8px;--turn:55deg">❄︎</span>
-      <span class="winter-flake" style="--left:69%;--size:9px;--speed:12s;--delay:-9s;--drift:-7px;--turn:-45deg">❄︎</span>
-      <span class="winter-flake" style="--left:79%;--size:11px;--speed:14s;--delay:-9s;--drift:-6px;--turn:-40deg">❄︎</span>
-      <span class="winter-flake" style="--left:90%;--size:12px;--speed:17s;--delay:-6s;--drift:6px;--turn:50deg">❄︎</span>
-    </div>
-    <span class="header-date" id="headerDate"></span>
-  </header>
-  <main class="shell" id="view" tabindex="-1"></main>
-  <footer class="site-footer shell">created by <a href="https://t.me/maybealexander1" target="_blank" rel="noopener noreferrer" aria-label="Created by Alexander on Telegram"><span class="telegram-handle">@maybealexander1<span class="telegram-hat" id="telegramSantaHat" aria-hidden="true" hidden>
-    <svg viewBox="0 0 26 21" focusable="false">
-      <path fill="#ba4149" d="M3.3 15C5.2 11.2 6.2 3.8 12.6 2.4c4.6-.9 7.8 2.5 9.3 6.1l-4.2 2c-1.7-2.1-3-2.3-3.3-.3l-.3 4.8Z"></path>
-      <path fill="#90313c" d="M14.4 10.2c.4-2.1 1.6-1.8 3.3.3l1.2-.6c-2.9-4.6-5.8-4.5-6.1.3l-.4 4.8h1.7Z"></path>
-      <rect x="2.8" y="13.8" width="13.4" height="4.4" rx="2" fill="#fff3df" stroke="#8a6c59" stroke-width=".7"></rect>
-      <circle cx="21.4" cy="9.6" r="2.8" fill="#fff3df" stroke="#8a6c59" stroke-width=".7"></circle>
-    </svg>
-  </span></span></a></footer>
+  <div class="page-scroll" id="pageScroll">
+    <header class="site-header shell">
+      <button class="brand" type="button" data-tab="learn" aria-label="Still, go to Learn"><span class="brand-name">Still</span></button>
+      <div class="winter-snow" id="winterSnow" aria-hidden="true" hidden>
+        <span class="winter-flake" style="--left:10%;--size:13px;--speed:13s;--delay:-6s;--drift:9px;--turn:45deg">❄︎</span>
+        <span class="winter-flake" style="--left:22%;--size:9px;--speed:16s;--delay:-12s;--drift:-8px;--turn:-35deg">❄︎</span>
+        <span class="winter-flake" style="--left:34%;--size:10px;--speed:16s;--delay:-10s;--drift:-7px;--turn:-45deg">❄︎</span>
+        <span class="winter-flake" style="--left:45%;--size:13px;--speed:14s;--delay:-4s;--drift:7px;--turn:35deg">❄︎</span>
+        <span class="winter-flake" style="--left:57%;--size:15px;--speed:15s;--delay:-4s;--drift:8px;--turn:55deg">❄︎</span>
+        <span class="winter-flake" style="--left:69%;--size:9px;--speed:12s;--delay:-9s;--drift:-7px;--turn:-45deg">❄︎</span>
+        <span class="winter-flake" style="--left:79%;--size:11px;--speed:14s;--delay:-9s;--drift:-6px;--turn:-40deg">❄︎</span>
+        <span class="winter-flake" style="--left:90%;--size:12px;--speed:17s;--delay:-6s;--drift:6px;--turn:50deg">❄︎</span>
+      </div>
+      <span class="header-date" id="headerDate"></span>
+    </header>
+    <main class="shell" id="view" tabindex="-1"></main>
+    <footer class="site-footer shell">created by <a href="https://t.me/maybealexander1" target="_blank" rel="noopener noreferrer" aria-label="Created by Alexander on Telegram"><span class="telegram-handle">@maybealexander1<span class="telegram-hat" id="telegramSantaHat" aria-hidden="true" hidden>
+      <svg viewBox="0 0 26 21" focusable="false">
+        <path fill="#ba4149" d="M3.3 15C5.2 11.2 6.2 3.8 12.6 2.4c4.6-.9 7.8 2.5 9.3 6.1l-4.2 2c-1.7-2.1-3-2.3-3.3-.3l-.3 4.8Z"></path>
+        <path fill="#90313c" d="M14.4 10.2c.4-2.1 1.6-1.8 3.3.3l1.2-.6c-2.9-4.6-5.8-4.5-6.1.3l-.4 4.8h1.7Z"></path>
+        <rect x="2.8" y="13.8" width="13.4" height="4.4" rx="2" fill="#fff3df" stroke="#8a6c59" stroke-width=".7"></rect>
+        <circle cx="21.4" cy="9.6" r="2.8" fill="#fff3df" stroke="#8a6c59" stroke-width=".7"></circle>
+      </svg>
+    </span></span></a></footer>
+  </div>
   <div class="bottom-dock" id="bottomDock">
     <button class="button button-primary word-fab hidden" id="newWordButton" type="button" data-action="new-word" aria-label="Add new word"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Word</button>
     <nav class="bottom-nav" aria-label="Main sections">
@@ -214,6 +216,7 @@
   <script type="module">
     import { gradeAnswer, isAcceptedAnswer, normalizeAlternatives } from "/src/answer-grading.js";
     import { enableClubAudio, prepareClubAudio, clubClip } from "/src/club-audio.js";
+    import { migrateClubSpeakingPrompts, withClubSpeakingPrompts } from "/src/club-speaking-prompts.js";
     import { fetchClubArchive, isClubArchive, parseClubArchive } from "/src/club-archive.js";
     import deckSymbolsUrl from "/src/deck-symbols.svg?url";
     import { DECK_ICONS, MAX_PROMPT_LENGTH, MAX_PROMPT_WORDS_LENGTH, MAX_SPEAKING_PROMPTS,
@@ -400,7 +403,7 @@
           if(card?.srs.firstLearnedAt===review.reviewedAt)card.srs.firstLearnedAt=null
         }
         const p=data.preferences||{},chosen=Array.isArray(p.selectedDeckIds)?[...new Set(p.selectedDeckIds.filter(id=>deckIds.has(id)))]:[...deckIds],installed=Array.isArray(p.installedBuiltinDeckIds)?[...new Set(p.installedBuiltinDeckIds.filter(id=>typeof id==="string"))]:[];
-        return{schemaVersion:1,themeDefaultsVersion:1,reminderDeliveryVersion:1,decks,cards,reviews,preferences:{theme:Object.hasOwn(themes,p.theme)?p.theme:null,customBackground:validHex(p.customBackground)?p.customBackground:null,customAccent:validHex(p.customAccent)?p.customAccent:null,handwriting:Object.hasOwn(letteringFonts,p.handwriting)?p.handwriting:"Caveat",selectedDeckIds:chosen,dailyGoal:Math.min(100,Math.max(1,Math.round(Number(p.dailyGoal)||5))),statsRange:["7","30","90","all"].includes(p.statsRange)?p.statsRange:"7",studyDirection:["target","definition"].includes(p.studyDirection)?p.studyDirection:"target",flipAnimation:p.flipAnimation!==false,shuffleCards:p.shuffleCards!==false,voice:["en-US","en-GB"].includes(p.voice)?p.voice:"en-US",voiceMode:p.voiceMode==="offline"?"offline":"device",reviewNotifications:p.reviewNotifications===true,streakNotifications:p.streakNotifications===true,streakReminderTime:/^([01]\d|2[0-3]):[0-5]\d$/.test(p.streakReminderTime||"")?p.streakReminderTime:"18:00",lastReviewNotification:typeof p.lastReviewNotification==="string"?p.lastReviewNotification:null,lastStreakNotification:typeof p.lastStreakNotification==="string"?p.lastStreakNotification:null,builtinReferenceVersion:Math.max(0,Math.floor(Number(p.builtinReferenceVersion)||0)),installedBuiltinDeckIds:installed}}
+        return{schemaVersion:1,themeDefaultsVersion:1,reminderDeliveryVersion:1,decks,cards,reviews,preferences:{theme:Object.hasOwn(themes,p.theme)?p.theme:null,customBackground:validHex(p.customBackground)?p.customBackground:null,customAccent:validHex(p.customAccent)?p.customAccent:null,handwriting:Object.hasOwn(letteringFonts,p.handwriting)?p.handwriting:"Caveat",selectedDeckIds:chosen,dailyGoal:Math.min(100,Math.max(1,Math.round(Number(p.dailyGoal)||5))),statsRange:["7","30","90","all"].includes(p.statsRange)?p.statsRange:"7",studyDirection:["target","definition"].includes(p.studyDirection)?p.studyDirection:"target",flipAnimation:p.flipAnimation!==false,shuffleCards:p.shuffleCards!==false,voice:["en-US","en-GB"].includes(p.voice)?p.voice:"en-US",voiceMode:p.voiceMode==="offline"?"offline":"device",reviewNotifications:p.reviewNotifications===true,streakNotifications:p.streakNotifications===true,streakReminderTime:/^([01]\d|2[0-3]):[0-5]\d$/.test(p.streakReminderTime||"")?p.streakReminderTime:"18:00",lastReviewNotification:typeof p.lastReviewNotification==="string"?p.lastReviewNotification:null,lastStreakNotification:typeof p.lastStreakNotification==="string"?p.lastStreakNotification:null,builtinReferenceVersion:Math.max(0,Math.floor(Number(p.builtinReferenceVersion)||0)),installedBuiltinDeckIds:installed,clubSpeakingPromptsVersion:Math.max(0,Number(p.clubSpeakingPromptsVersion)||0)}}
       }
       let storageLoadError=null;
       function migrateState(data){
@@ -408,13 +411,14 @@
         const version=data.schemaVersion===undefined?0:data.schemaVersion;
         if(Number.isInteger(version)&&version>SCHEMA_VERSION)throw new Error("This data was created by a newer version of Still. Update the app before restoring it.");
         if(!Number.isInteger(version)||version<0)throw new Error("The saved schema version is invalid.");
-        return normalizeState(version===0?{...data,schemaVersion:SCHEMA_VERSION}:data)
+        const next=normalizeState(version===0?{...data,schemaVersion:SCHEMA_VERSION}:data);
+        return migrateClubSpeakingPrompts(next)
       }
       function loadState(){
         let saved=null;
         try{
           saved=localStorage.getItem(STORAGE_KEY);
-          if(saved===null)return normalizeState({schemaVersion:SCHEMA_VERSION,decks:[],cards:[],reviews:[]});
+          if(saved===null)return migrateState({schemaVersion:SCHEMA_VERSION,decks:[],cards:[],reviews:[]});
           const data=JSON.parse(saved),loaded=migrateState(data),p=loaded.preferences;
           // Previous versions saved Warm Paper even when no palette was chosen.
           if(data.themeDefaultsVersion===undefined&&p.theme==="warm"&&!p.customBackground&&!p.customAccent)p.theme=null;
@@ -442,7 +446,12 @@
 
       function stopHandsfree(){clearTimeout(handsfree?.timer);stopSpeech();handsfree=null}
       function clearUndo(){clearTimeout(undoTimer);lastUndo=null;const button=$("#studyUndo");if(button)button.hidden=true}
-      function navigate(name){clearUndo();stopHandsfree();session=null;route={name};render();view.focus({preventScroll:true});window.scrollTo({top:0,behavior:"instant"})}
+      function focusPageStart(){
+        view.focus({preventScroll:true});
+        $("#pageScroll").scrollTop=0;
+        window.scrollTo({top:0,behavior:"instant"})
+      }
+      function navigate(name){clearUndo();stopHandsfree();session=null;route={name};render();focusPageStart()}
       function render(){progressChartObserver?.disconnect();clearInterval(pauseTimer);clearTimeout(dueTodayTimer);const cardSession=["study","browse","handsfree","context","speaking"].includes(route.name);document.body.classList.toggle("card-session",cardSession);$("#bottomDock").classList.toggle("hidden",cardSession);$("#newWordButton").classList.toggle("hidden",route.name!=="vocabulary");$(".site-footer").classList.toggle("hidden",cardSession);document.querySelectorAll("[data-tab]").forEach(b=>{if(b.closest("nav"))b.setAttribute("aria-current",(route.name===b.dataset.tab||(route.name==="deck"&&b.dataset.tab==="vocabulary"))?"page":"false")});if(route.name==="vocabulary")renderVocabulary();else if(route.name==="menu")renderMenu();else if(route.name==="deck")renderDeck();else if(route.name==="study")renderStudy();else if(route.name==="browse")renderBrowse();else if(route.name==="handsfree")renderHandsfree();else if(route.name==="context")renderContextPractice();else if(route.name==="speaking")renderSpeaking();else renderLearn()}
 
       // Lucide v0.468.0 icons (ISC); see public/LUCIDE-LICENSE.txt.
@@ -563,13 +572,14 @@
         progressChartObserver?.disconnect();
         let previousWidth;
         const draw=()=>{
+          if(!container.isConnected)return;
           const width=container.clientWidth;
           if(width===previousWidth||!width)return;
           previousWidth=width;
           container.innerHTML=chartSVG(data,width)
         };
         draw();
-        progressChartObserver=new ResizeObserver(draw);
+        progressChartObserver=new ResizeObserver(()=>requestAnimationFrame(draw));
         progressChartObserver.observe(container)
       }
       function chartSVG(data,width){
@@ -1348,7 +1358,10 @@
         askConfirm("Add the Speaking Club archive?",`Add ${plural(missing.length,"deck")} with ${plural(count,"word")}. Your existing decks and progress stay in place.`,"Add archive",()=>{
           const pending=missingClubDecks(archive), timestamp=nowISO();
           const cardIds=new Set(state.cards.map(card=>card.id));
-          const decks=pending.map(deck=>({id:deck.id,name:uniqueDeckName(deck.name),createdAt:timestamp,updatedAt:timestamp,...deckSourceFields(deck.sourceUrl),...deckMetadata(deck)}));
+          const decks=pending.map(deck=>withClubSpeakingPrompts({
+            id:deck.id,name:uniqueDeckName(deck.name),createdAt:timestamp,updatedAt:timestamp,
+            ...deckSourceFields(deck.sourceUrl),...deckMetadata(deck)
+          },deck.cards));
           const cards=pending.flatMap(deck=>deck.cards.map(({id,front,back,context,collocations,alternatives})=>({
             ...newSharedCard({id:cardIds.has(id)?uid():id,front,back,context,collocations,...alternativeFields(alternatives)},timestamp),deckId:deck.id
           })));
@@ -1443,8 +1456,7 @@
           deckContent(name,deckCards(deck.id))===content)
       }
       function openDeckPage(deck){
-        clearUndo();stopHandsfree();session=null;route={name:"deck",deckId:deck.id};render();
-        view.focus({preventScroll:true});window.scrollTo({top:0,behavior:"instant"})
+        clearUndo();stopHandsfree();session=null;route={name:"deck",deckId:deck.id};render();focusPageStart()
       }
       function newSharedCard(card,timestamp){
         return {...card,id:card.id||uid(),createdAt:timestamp,updatedAt:timestamp,dueAt:timestamp,srs:migrateSRS({firstLearnedAt:null})}
