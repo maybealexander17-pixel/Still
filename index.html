@@ -164,7 +164,21 @@
     </nav>
   </div>
 
-  <dialog id="deckDialog" aria-labelledby="deckDialogTitle"><form id="deckForm" class="dialog-body" novalidate><div class="dialog-header"><h2 id="deckDialogTitle">New category</h2><button class="icon-button" type="button" data-close="deckDialog" aria-label="Close category form"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><input type="hidden" id="deckId"><div class="form-field"><label for="deckName">Category name</label><input id="deckName" maxlength="100" autocomplete="off" placeholder="e.g. Legal English" required></div><div class="form-field"><label for="deckSourceUrl">Source link <span class="field-help">· optional</span></label><input id="deckSourceUrl" type="url" maxlength="2000" autocomplete="off" placeholder="https://…"></div><p class="form-error" id="deckError" role="alert"></p><div class="dialog-actions"><button class="button" type="button" data-close="deckDialog">Cancel</button><button class="button button-primary" type="submit">Save category</button></div></form></dialog>
+  <dialog id="deckDialog" aria-labelledby="deckDialogTitle"><form id="deckForm" class="dialog-body" novalidate><div class="dialog-header"><h2 id="deckDialogTitle">New category</h2><button class="icon-button" type="button" data-close="deckDialog" aria-label="Close category form"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><input type="hidden" id="deckId"><div class="form-field"><label for="deckName">Category name</label><input id="deckName" maxlength="100" autocomplete="off" placeholder="e.g. Legal English" required></div><div class="form-field"><label for="deckSourceUrl">Source link <span class="field-help">· optional</span></label><input id="deckSourceUrl" type="url" maxlength="2000" autocomplete="off" placeholder="https://…"></div>
+      <details class="deck-form-section" id="deckIconSection">
+        <summary>Deck icon <span id="deckIconSelection">No icon</span></summary>
+        <div class="deck-icon-options" id="deckIconOptions" role="group" aria-label="Deck icon"></div>
+      </details>
+
+      <details class="deck-form-section" id="deckPromptSection">
+        <summary>Speaking prompts <span id="deckPromptCount">Optional</span></summary>
+        <div class="deck-prompt-editor">
+          <p class="field-help">Ask learners to use expressions from this deck to talk about their own experiences or opinions.</p>
+          <div id="deckPromptEditor"></div>
+          <button class="button button-quiet" id="addDeckPrompt" type="button" data-action="add-deck-prompt">Add a prompt</button>
+        </div>
+      </details>
+      <p class="form-error" id="deckError" role="alert"></p><div class="dialog-actions"><button class="button" type="button" data-close="deckDialog">Cancel</button><button class="button button-primary" type="submit">Save category</button></div></form></dialog>
 
   <dialog id="cardDialog" aria-labelledby="cardDialogTitle"><form id="cardForm" class="dialog-body" novalidate><div class="dialog-header"><h2 id="cardDialogTitle">Add a word</h2><button class="icon-button" type="button" data-close="cardDialog" aria-label="Close card form"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><input type="hidden" id="cardId"><div class="form-field"><label for="cardDeckId">Category</label><select id="cardDeckId" required></select></div><div class="form-field"><label for="cardFront">Front · word or phrase</label><input id="cardFront" maxlength="300" autocomplete="off" placeholder="to read between the lines" required></div><div class="form-field"><label for="cardBack">Back · definition or translation</label><textarea id="cardBack" maxlength="2000" placeholder="to understand a meaning that is implied rather than stated directly" required></textarea></div><div class="form-field"><label for="cardContext">Context <span style="font-weight:400;color:var(--muted)">· optional</span></label><textarea id="cardContext" maxlength="3000" placeholder="Her message was short, but I could read between the lines."></textarea></div><div class="form-field"><label for="cardCollocations">Collocations <span style="font-weight:400;color:var(--muted)">· optional</span></label><span class="field-help" id="collocationsHelp">One per line. Use ~ where the target word or phrase belongs.</span><textarea id="cardCollocations" maxlength="3000" aria-describedby="collocationsHelp" placeholder="~ an idea&#10;come up with ~"></textarea></div><div class="form-field"><label for="cardAlternatives">Accepted alternatives <span class="field-help">· optional</span></label><span class="field-help" id="alternativesHelp">Add one equivalent word or phrase per line.</span><textarea id="cardAlternatives" maxlength="3000" aria-describedby="alternativesHelp"></textarea></div><p class="form-error" id="cardError" role="alert"></p><div class="dialog-actions"><button class="button button-quiet button-danger delete-card-action hidden" id="deleteCardButton" type="button" data-action="delete-card">Delete word</button><button class="button" type="button" data-close="cardDialog">Cancel</button><button class="button button-primary" type="submit">Save word</button></div></form></dialog>
 
@@ -201,6 +215,9 @@
     import { gradeAnswer, isAcceptedAnswer, normalizeAlternatives } from "/src/answer-grading.js";
     import { enableClubAudio, prepareClubAudio, clubClip } from "/src/club-audio.js";
     import { fetchClubArchive, isClubArchive, parseClubArchive } from "/src/club-archive.js";
+    import deckSymbolsUrl from "/src/deck-symbols.svg?url";
+    import { DECK_ICONS, MAX_PROMPT_LENGTH, MAX_PROMPT_WORDS_LENGTH, MAX_SPEAKING_PROMPTS,
+      deckMetadata, mergePublishedDeckMetadata, normalizeDeckIcon, normalizeSpeakingPrompts } from "/src/deck-metadata.js";
     import { deckBinding, deckContent, decodeDeckLink, deckSharingMetadata, normalizeSourceUrl, planDeckUpdate, publishDeckLink } from "/src/deck-link.js";
     (()=>{
       "use strict";
@@ -370,7 +387,7 @@
         if(!data||data.schemaVersion!==1||!Array.isArray(data.decks)||!Array.isArray(data.cards)||!Array.isArray(data.reviews))throw new Error("This file is not a valid Still backup.");
         const deckIds=new Set(),cardDeckIds=new Map(),reviewIds=new Set();
         const iso=(v,label)=>{if(typeof v!=="string"||!Number.isFinite(Date.parse(v)))throw new Error(`A ${label} timestamp is invalid.`);return new Date(v).toISOString()};
-        const decks=data.decks.map(d=>{if(!d||typeof d.id!=="string"||!d.id||deckIds.has(d.id)||typeof d.name!=="string"||!d.name.trim())throw new Error("The backup contains an invalid category.");deckIds.add(d.id);return{id:d.id,name:d.name.trim(),createdAt:iso(d.createdAt,"category"),updatedAt:iso(d.updatedAt,"category"),...deckSharingMetadata(d),...deckSourceFields(d.sourceUrl)}});
+        const decks=data.decks.map(d=>{if(!d||typeof d.id!=="string"||!d.id||deckIds.has(d.id)||typeof d.name!=="string"||!d.name.trim())throw new Error("The backup contains an invalid category.");deckIds.add(d.id);return{id:d.id,name:d.name.trim(),createdAt:iso(d.createdAt,"category"),updatedAt:iso(d.updatedAt,"category"),...deckSharingMetadata(d),...deckSourceFields(d.sourceUrl),...deckMetadata(d)}});
         const cards=data.cards.map(c=>{if(!c||typeof c.id!=="string"||!c.id||cardDeckIds.has(c.id)||!deckIds.has(c.deckId)||typeof c.front!=="string"||!c.front.trim()||typeof c.back!=="string"||!c.back.trim())throw new Error("The backup contains an invalid card.");cardDeckIds.set(c.id,c.deckId);const s=c.srs||{};const last=s.lastReviewedAt?iso(s.lastReviewedAt,"review"):null;const first=s.firstLearnedAt===undefined?last:s.firstLearnedAt?iso(s.firstLearnedAt,"learning"):null;return{id:c.id,deckId:c.deckId,front:c.front.trim(),back:c.back.trim(),context:typeof c.context==="string"?c.context:"",collocations:typeof c.collocations==="string"?c.collocations:"",...alternativeFields(c.alternatives),createdAt:iso(c.createdAt,"card"),updatedAt:iso(c.updatedAt,"card"),dueAt:s.status==="excluded"?null:iso(c.dueAt,"due"),srs:migrateSRS({...s,lastReviewedAt:last,firstLearnedAt:first,introducedAt:s.introducedAt?iso(s.introducedAt,"first encounter"):null})}});
         const reviews=data.reviews.map(r=>{if(!r||!cardDeckIds.has(r.cardId)||!["Again","Hard","Good","Easy"].includes(r.rating))throw new Error("The backup contains an invalid review record.");const activity=r.activity==="learn"?"learn":"review",id=typeof r.id==="string"&&r.id&&!reviewIds.has(r.id)?r.id:uid();reviewIds.add(id);return{id,cardId:r.cardId,deckId:cardDeckIds.get(r.cardId),rating:r.rating,reviewedAt:iso(r.reviewedAt,"review"),nextDueAt:iso(r.nextDueAt,"next review"),activity,learned:r.learned===true,mode:typeof r.mode==="string"?r.mode:"mixed"}});
         // Older versions could copy a failed learning attempt into firstLearnedAt on reload.
@@ -426,7 +443,7 @@
       function stopHandsfree(){clearTimeout(handsfree?.timer);stopSpeech();handsfree=null}
       function clearUndo(){clearTimeout(undoTimer);lastUndo=null;const button=$("#studyUndo");if(button)button.hidden=true}
       function navigate(name){clearUndo();stopHandsfree();session=null;route={name};render();view.focus({preventScroll:true});window.scrollTo({top:0,behavior:"instant"})}
-      function render(){progressChartObserver?.disconnect();clearInterval(pauseTimer);clearTimeout(dueTodayTimer);const cardSession=["study","browse","handsfree","context"].includes(route.name);document.body.classList.toggle("card-session",cardSession);$("#bottomDock").classList.toggle("hidden",cardSession);$("#newWordButton").classList.toggle("hidden",route.name!=="vocabulary");$(".site-footer").classList.toggle("hidden",cardSession);document.querySelectorAll("[data-tab]").forEach(b=>{if(b.closest("nav"))b.setAttribute("aria-current",(route.name===b.dataset.tab||(route.name==="deck"&&b.dataset.tab==="vocabulary"))?"page":"false")});if(route.name==="vocabulary")renderVocabulary();else if(route.name==="menu")renderMenu();else if(route.name==="deck")renderDeck();else if(route.name==="study")renderStudy();else if(route.name==="browse")renderBrowse();else if(route.name==="handsfree")renderHandsfree();else if(route.name==="context")renderContextPractice();else renderLearn()}
+      function render(){progressChartObserver?.disconnect();clearInterval(pauseTimer);clearTimeout(dueTodayTimer);const cardSession=["study","browse","handsfree","context","speaking"].includes(route.name);document.body.classList.toggle("card-session",cardSession);$("#bottomDock").classList.toggle("hidden",cardSession);$("#newWordButton").classList.toggle("hidden",route.name!=="vocabulary");$(".site-footer").classList.toggle("hidden",cardSession);document.querySelectorAll("[data-tab]").forEach(b=>{if(b.closest("nav"))b.setAttribute("aria-current",(route.name===b.dataset.tab||(route.name==="deck"&&b.dataset.tab==="vocabulary"))?"page":"false")});if(route.name==="vocabulary")renderVocabulary();else if(route.name==="menu")renderMenu();else if(route.name==="deck")renderDeck();else if(route.name==="study")renderStudy();else if(route.name==="browse")renderBrowse();else if(route.name==="handsfree")renderHandsfree();else if(route.name==="context")renderContextPractice();else if(route.name==="speaking")renderSpeaking();else renderLearn()}
 
       // Lucide v0.468.0 icons (ISC); see public/LUCIDE-LICENSE.txt.
       function modeIcon(type){const paths={categories:'<rect width="8" height="18" x="3" y="3" rx="1"></rect><path d="M7 3v18M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z"></path>',learn:'<path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8zM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"></path>',review:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5"></path>',mixed:'<path d="m18 14 4 4-4 4m0-20 4 4-4 4M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22M2 6h1.972a4 4 0 0 1 3.6 2.2M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"></path>',typing:'<path d="M10 8h.01M12 12h.01M14 8h.01M16 12h.01M18 8h.01M6 8h.01M7 16h10M8 12h.01"></path><rect width="20" height="16" x="2" y="4" rx="2"></rect>',browse:'<path d="M7 2h10M5 6h14"></path><rect width="18" height="12" x="3" y="10" rx="2"></rect>',handsfree:'<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"></path>',book:'<path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path>',settings:'<path d="M20 7h-9M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle>'};return`<svg viewBox="0 0 24 24" aria-hidden="true">${paths[type]}</svg>`}
@@ -641,8 +658,52 @@
         $("#searchWords").value=$("#vocabCategory").value=$("#vocabStatus").value="";
         renderVocabularyResults()
       }
-      function vocabularyCategories(){if(!state.decks.length)return`<div class="empty-state"><h3>A fresh vocabulary.</h3><p>Create a category, then add the words you want to make your own.</p></div>`;return state.decks.map(d=>{const cards=deckCards(d.id),learned=cards.filter(c=>c.srs.firstLearnedAt).length,percent=cards.length?Math.round(learned/cards.length*100):0;return`<article class="category-item"><button class="category-open" type="button" data-action="open-deck" data-id="${esc(d.id)}"><span class="category-name">${esc(d.name)}</span><span class="category-meta">${plural(cards.length,"word")} · ${learned} learned</span></button><span class="category-progress">${percent}%</span><span class="row-chevron">${icons.next}</span></article>`}).join("")}
-      function renderDeck(){const deck=state.decks.find(d=>d.id===route.deckId);if(!deck){navigate("vocabulary");return}const cards=deckCards(deck.id).sort((a,b)=>a.createdAt.localeCompare(b.createdAt)),due=cards.filter(c=>isReviewCard(c)&&isDue(c)).length;view.innerHTML=`<button class="back-link" type="button" data-tab="vocabulary">${icons.back}Vocabulary</button><section class="detail-header panel"><div><h1 class="detail-title">${esc(deck.name)}</h1><p class="detail-subtitle">${plural(cards.length,"word")} · ${due?plural(due,"review")+" due":"no reviews due"}</p>${sourceLinkHTML(deck.sourceUrl)}</div><div class="detail-actions">${cards.length?`<button class="button button-primary" type="button" data-action="study-deck" data-id="${esc(deck.id)}">Study this deck</button>`:""}<button class="button button-quiet" type="button" data-action="share-deck" data-id="${esc(deck.id)}">${deck.publication?"Share update":"Share deck"}</button><button class="button button-quiet" type="button" data-action="export-deck-txt" data-id="${esc(deck.id)}">Export TXT</button><button class="button button-quiet" type="button" data-action="export-deck-tsv" data-id="${esc(deck.id)}">Export TSV</button><button class="button button-quiet" type="button" data-action="rename-deck" data-id="${esc(deck.id)}">${icons.edit}Edit deck</button><button class="button button-quiet" type="button" data-action="reset-deck-progress" data-id="${esc(deck.id)}">Reset progress</button><button class="button button-quiet button-danger" type="button" data-action="delete-deck" data-id="${esc(deck.id)}">${icons.trash}Delete</button><button class="button" type="button" data-action="new-card" data-id="${esc(deck.id)}">${icons.plus}Add word</button></div></section><section class="panel deck-words"><div class="card-list-header"><h2>Words in this category</h2><span class="section-meta">Editing does not reset scheduling</span></div>${cards.length?cards.map(c=>`<article class="card-row"><div><h3 class="card-front-text">${esc(c.front)}</h3><span class="card-due">${dueLabel(c)}</span>${practiceWordButton(c)}</div><p class="card-back-text">${esc(c.back)}</p><div class="row-actions"><button class="icon-button" type="button" data-action="edit-card" data-id="${esc(c.id)}" aria-label="Edit ${esc(c.front)}">${icons.edit}</button></div></article>`).join(""):`<div class="empty-state"><h3>Start with one useful word.</h3><p>A definition and a personal example will make it easier to recall later.</p><button class="button button-primary" type="button" data-action="new-card" data-id="${esc(deck.id)}">${icons.plus}Add your first word</button></div>`}</section>`}
+      function vocabularyCategories(){if(!state.decks.length)return`<div class="empty-state"><h3>A fresh vocabulary.</h3><p>Create a category, then add the words you want to make your own.</p></div>`;return state.decks.map(d=>{const cards=deckCards(d.id),learned=cards.filter(c=>c.srs.firstLearnedAt).length,percent=cards.length?Math.round(learned/cards.length*100):0;return`<article class="category-item"><button class="category-open" type="button" data-action="open-deck" data-id="${esc(d.id)}">${deckIconHTML(d.icon)}<span><span class="category-name">${esc(d.name)}</span><span class="category-meta">${plural(cards.length,"word")} · ${learned} learned</span></span></button><span class="category-progress">${percent}%</span><span class="row-chevron">${icons.next}</span></article>`}).join("")}
+      function renderDeck(){const deck=state.decks.find(d=>d.id===route.deckId);if(!deck){navigate("vocabulary");return}const cards=deckCards(deck.id).sort((a,b)=>a.createdAt.localeCompare(b.createdAt)),due=cards.filter(c=>isReviewCard(c)&&isDue(c)).length;view.innerHTML=`<button class="back-link" type="button" data-tab="vocabulary">${icons.back}Vocabulary</button><section class="detail-header panel"><div><div class="deck-heading">${deckIconHTML(deck.icon)}<h1 class="detail-title">${esc(deck.name)}</h1></div><p class="detail-subtitle">${plural(cards.length,"word")} · ${due?plural(due,"review")+" due":"no reviews due"}</p>${sourceLinkHTML(deck.sourceUrl)}</div><div class="detail-actions">${cards.length?`<button class="button button-primary" type="button" data-action="study-deck" data-id="${esc(deck.id)}">Practice this deck</button>`:""}<button class="button button-quiet" type="button" data-action="share-deck" data-id="${esc(deck.id)}">${deck.publication?"Share update":"Share deck"}</button><button class="button button-quiet" type="button" data-action="export-deck-txt" data-id="${esc(deck.id)}">Export TXT</button><button class="button button-quiet" type="button" data-action="export-deck-tsv" data-id="${esc(deck.id)}">Export TSV</button><button class="button button-quiet" type="button" data-action="rename-deck" data-id="${esc(deck.id)}">${icons.edit}Edit deck</button><button class="button button-quiet" type="button" data-action="reset-deck-progress" data-id="${esc(deck.id)}">Reset progress</button><button class="button button-quiet button-danger" type="button" data-action="delete-deck" data-id="${esc(deck.id)}">${icons.trash}Delete</button><button class="button" type="button" data-action="new-card" data-id="${esc(deck.id)}">${icons.plus}Add word</button></div></section>${speakingDeckPanel(deck)}<section class="panel deck-words"><div class="card-list-header"><h2>Words in this category</h2><span class="section-meta">Editing does not reset scheduling</span></div>${cards.length?cards.map(c=>`<article class="card-row"><div><h3 class="card-front-text">${esc(c.front)}</h3><span class="card-due">${dueLabel(c)}</span>${practiceWordButton(c)}</div><p class="card-back-text">${esc(c.back)}</p><div class="row-actions"><button class="icon-button" type="button" data-action="edit-card" data-id="${esc(c.id)}" aria-label="Edit ${esc(c.front)}">${icons.edit}</button></div></article>`).join(""):`<div class="empty-state"><h3>Start with one useful word.</h3><p>A definition and a personal example will make it easier to recall later.</p><button class="button button-primary" type="button" data-action="new-card" data-id="${esc(deck.id)}">${icons.plus}Add your first word</button></div>`}</section>`}
+      function speakingButton(deck,label="Speaking practice"){
+        return `<button class="button" type="button" data-action="start-speaking" data-id="${esc(deck.id)}">${label}</button>`
+      }
+      function speakingDeckPanel(deck){
+        const count=deck.speakingPrompts?.length||0;
+        return `<section class="deck-speaking panel" aria-labelledby="deckSpeakingTitle">
+          <div><h2 id="deckSpeakingTitle">Speaking practice</h2><p>${count?plural(count,"prompt"):"Use words from this deck to talk about your own life."}</p></div>
+          ${count?speakingButton(deck,"Start speaking"):`<button class="button" type="button" data-action="edit-deck-prompts" data-id="${esc(deck.id)}">Add a prompt</button>`}
+        </section>`
+      }
+      function startSpeaking(deckId){
+        const deck=state.decks.find(item=>item.id===deckId);
+        if(!deck?.speakingPrompts?.length)return;
+        clearUndo();stopHandsfree();session=null;
+        route={name:"speaking",deckId,index:0};render();focusSpeakingPrompt()
+      }
+      function focusSpeakingPrompt(){
+        $("#speakingPromptText")?.focus({preventScroll:true});
+        window.scrollTo({top:0,behavior:"instant"})
+      }
+      function renderSpeaking(){
+        const deck=state.decks.find(item=>item.id===route.deckId);
+        if(!deck?.speakingPrompts?.length){navigate("vocabulary");return}
+        const prompts=deck.speakingPrompts,index=route.index,{text,words}=prompts[index];
+        const cues=words?words.split("\n").map(word=>`<li>${esc(word)}</li>`).join(""):"";
+        view.innerHTML=`<section class="speaking-session" aria-labelledby="speakingPromptText">
+          <button class="back-link" type="button" data-action="open-deck" data-id="${esc(deck.id)}">${icons.back}Back to deck</button>
+          <div class="panel speaking-card">
+            <p class="speaking-kicker">${esc(deck.name)} · Speaking practice${prompts.length>1?` · ${index+1} of ${prompts.length}`:""}</p>
+            <h1 id="speakingPromptText" tabindex="-1">${esc(text)}</h1>
+            ${cues?`<div class="speaking-cues"><h2 class="speaking-kicker">Words to use</h2><ul>${cues}</ul></div>`:""}
+          </div>
+          <div class="speaking-controls">
+            ${index?`<button class="button" type="button" data-action="speaking-prev">Previous prompt</button>`:""}
+            ${index+1<prompts.length?`<button class="button button-primary" type="button" data-action="speaking-next">Next prompt</button>`:
+              `<button class="button button-primary" type="button" data-action="open-deck" data-id="${esc(deck.id)}">Done</button>`}
+          </div>
+        </section>`
+      }
+      function moveSpeaking(offset){
+        const deck=state.decks.find(item=>item.id===route.deckId),index=route.index+offset;
+        if(route.name!=="speaking"||!deck?.speakingPrompts?.[index])return;
+        route.index=index;renderSpeaking();focusSpeakingPrompt()
+      }
       function practiceWordButton(card){
         if(card.srs.status!=="excluded"&&!needsPractice(card))return "";
         return `<button class="button button-quiet practice-word-button" type="button" data-action="practice-word" data-id="${esc(card.id)}" aria-label="Practice this word: ${esc(card.front)}">Practice this word</button>`
@@ -675,7 +736,8 @@
       function openStudy(options){
         session={flipped:false,typing:false,ignoreWait:false,typedAnswer:"",typedResult:null,alternateClue:false,
           completed:0,total:options.queue.length,missedIds:[],...options};
-        route={name:"study"};render();view.focus({preventScroll:true})
+        route={name:"study"};render();view.focus({preventScroll:true});
+        if(options.deckId)window.scrollTo({top:0,behavior:"instant"})
       }
       function practiceWord(id){
         const card=state.cards.find(c=>c.id===id);
@@ -709,8 +771,13 @@
         return session.missedIds?.length||session.retryRemainingIds?.length
           ?`<button class="button" type="button" data-action="retry-missed">Retry missed words</button>`:""
       }
+      function studyLeaveButton(){
+        return session.deckId
+          ? `<button class="back-link" type="button" data-action="open-deck" data-id="${esc(session.deckId)}">${icons.back}Back to deck</button>`
+          : `<button class="back-link" type="button" data-tab="learn">${icons.back}Leave</button>`
+      }
       function studyHeader(title,remaining="",showLeave=true){
-        return `<div class="study-top">${showLeave?`<button class="back-link" type="button" data-tab="learn">${icons.back}Leave</button>`:"<span></span>"}<div class="study-title"><span class="study-deck-name">${title}</span>${remaining?`<span class="study-remaining">${remaining}</span>`:""}</div><button class="button button-quiet study-undo" id="studyUndo" type="button" data-action="undo-review" ${lastUndo?"":"hidden"}>Undo</button></div>`
+        return `<div class="study-top">${showLeave?studyLeaveButton():"<span></span>"}<div class="study-title"><span class="study-deck-name">${title}</span>${remaining?`<span class="study-remaining">${remaining}</span>`:""}</div><button class="button button-quiet study-undo" id="studyUndo" type="button" data-action="undo-review" ${lastUndo?"":"hidden"}>Undo</button></div>`
       }
       function renderReviewWaiting(card){view.innerHTML=`<div class="study-shell review-layout">${studyHeader("Review words")}<section class="pause-card"><h1>Let the words settle.</h1><p>Next review in <strong id="pauseCountdown">${formatInterval(new Date(card.dueAt)-Date.now())}</strong>.</p>${selectedCards().some(c=>isReviewCard(c)&&!isDue(c)&&canStudyEarly(c))?`<button class="button button-primary" type="button" data-action="study-early">Study early</button>`:""}</section></div>`;pauseTimer=setInterval(()=>{const el=$("#pauseCountdown");if(el)el.textContent=formatInterval(Math.max(0,new Date(card.dueAt)-Date.now()));if(isDue(card))startSession("review")},1000)}
       function renderStudy(){
@@ -825,7 +892,8 @@
       function renderCompletion(){
         const today=dateKey(new Date()),singleWord=session.mode==="word",isReview=session.mode==="review";
         const goalComplete=!singleWord&&!isReview&&goalMet(today);
-        const cards=singleWord?state.cards.filter(card=>card.id===session.wordId):session.deckId?deckCards(session.deckId):selectedCards();
+        const deck=state.decks.find(item=>item.id===session.deckId);
+        const cards=singleWord?state.cards.filter(card=>card.id===session.wordId):deck?deckCards(deck.id):selectedCards();
         const reviewCards=cards.filter(isReviewCard);
         const nextDue=reviewCards.reduce((next,card)=>Math.min(next,Date.parse(card.dueAt)),Infinity);
         const nextReview=nextDue<=Date.now()?"Next review due now":Number.isFinite(nextDue)?
@@ -834,7 +902,9 @@
           `${alreadyKnownOn(today)} already known · ${learnedToday()} learned`;
         const heading=singleWord?"Practice complete.":session.reviewLimit?"Quick review complete.":session.deckId?"Deck session complete.":session.finishedEarly?"Review session complete.":goalComplete?"Daily goal complete.":"All caught up for today.";
         view.innerHTML=`<div class="study-shell${isReview?" review-layout":""}">${studyHeader(studyTitle(),"",false)}<section class="completion"><div class="completion-mark">${icons.check}</div><h1>${heading}</h1>
-          <p><strong>${esc(recap)}</strong> · ${esc(nextReview)}</p><div class="completion-actions">${retryMissedButton()}<button class="button button-primary" type="button" data-tab="learn">Back to Learn</button><button class="button" type="button" data-tab="vocabulary">Browse vocabulary</button></div>
+          <p><strong>${esc(recap)}</strong> · ${esc(nextReview)}</p><div class="completion-actions">${retryMissedButton()}${deck?.speakingPrompts?.length?speakingButton(deck):""}
+          ${deck?`<button class="button button-primary" type="button" data-action="open-deck" data-id="${esc(deck.id)}">Back to deck</button>`:
+          `<button class="button button-primary" type="button" data-tab="learn">Back to Learn</button><button class="button" type="button" data-tab="vocabulary">Browse vocabulary</button>`}</div>
         </section></div>`
       }
       // Spaced repetition: short checks use exact timers; day intervals use the local 4 AM study-day boundary.
@@ -969,8 +1039,8 @@
         session.result=null;
         renderContextPractice();($("#typedAnswer")||$("#contextTitle")).focus()
       }
-      function startBrowse(deckId){if(!deckId&&!requireSelection())return;const cards=(deckId?deckCards(deckId):selectedCards()).sort((a,b)=>a.front.localeCompare(b.front));session={queue:cards.map(c=>c.id),index:0,flipped:false,typing:false,typedAnswer:"",typedResult:null};route={name:"browse"};render()}
-      function renderBrowse(){if(!session){navigate("learn");return}if(!session.queue.length){view.innerHTML=`<section class="completion"><h1>No words to browse.</h1><p>Add a word to your chosen categories first.</p><div class="completion-actions"><button class="button button-primary" type="button" data-tab="vocabulary">Open Vocabulary</button><button class="button" type="button" data-tab="learn">Back</button></div></section>`;return}session.index=(session.index+session.queue.length)%session.queue.length;const card=state.cards.find(c=>c.id===session.queue[session.index]);if(!card){session.queue.splice(session.index,1);renderBrowse();return}const typing=session.typing===true,hint=`<p class="flip-hint"><span class="touch-hint">Tap to flip. Swipe to browse.</span><span class="key-hint">Click or press <kbd>Space</kbd> to flip.</span></p>`,controls=session.flipped?(typing?answerFeedbackHTML():hint):typing?typingFormHTML():hint;view.innerHTML=`<div class="study-shell"><div class="study-top"><button class="back-link" type="button" data-tab="learn">${icons.back}Leave</button><span class="study-deck-name">Browse flashcards</span><span class="study-remaining">No stats</span></div><div class="progress-track"><div class="progress-value" style="width:${(session.index+1)/session.queue.length*100}%"></div></div>${flashcardHTML(card,session.flipped,typing?"definition":state.preferences.studyDirection)}${typingToggleHTML()}${controls}<div class="browse-controls"><button class="button" type="button" data-action="browse-prev">${icons.back}Previous</button><span class="browse-position">${session.index+1} / ${session.queue.length}</span><button class="button button-primary" type="button" data-action="browse-next">Next${icons.next}</button></div></div>`}
+      function startBrowse(deckId){if(!deckId&&!requireSelection())return;const cards=(deckId?deckCards(deckId):selectedCards()).sort((a,b)=>a.front.localeCompare(b.front));session={deckId,queue:cards.map(c=>c.id),index:0,flipped:false,typing:false,typedAnswer:"",typedResult:null};route={name:"browse"};render();if(deckId)window.scrollTo({top:0,behavior:"instant"})}
+      function renderBrowse(){if(!session){navigate("learn");return}if(!session.queue.length){view.innerHTML=`<section class="completion"><h1>No words to browse.</h1><p>Add a word to your chosen categories first.</p><div class="completion-actions"><button class="button button-primary" type="button" data-tab="vocabulary">Open Vocabulary</button><button class="button" type="button" data-tab="learn">Back</button></div></section>`;return}session.index=(session.index+session.queue.length)%session.queue.length;const card=state.cards.find(c=>c.id===session.queue[session.index]);if(!card){session.queue.splice(session.index,1);renderBrowse();return}const typing=session.typing===true,hint=`<p class="flip-hint"><span class="touch-hint">Tap to flip. Swipe to browse.</span><span class="key-hint">Click or press <kbd>Space</kbd> to flip.</span></p>`,controls=session.flipped?(typing?answerFeedbackHTML():hint):typing?typingFormHTML():hint;view.innerHTML=`<div class="study-shell"><div class="study-top">${studyLeaveButton()}<span class="study-deck-name">Browse flashcards</span><span class="study-remaining">No stats</span></div><div class="progress-track"><div class="progress-value" style="width:${(session.index+1)/session.queue.length*100}%"></div></div>${flashcardHTML(card,session.flipped,typing?"definition":state.preferences.studyDirection)}${typingToggleHTML()}${controls}<div class="browse-controls"><button class="button" type="button" data-action="browse-prev">${icons.back}Previous</button><span class="browse-position">${session.index+1} / ${session.queue.length}</span><button class="button button-primary" type="button" data-action="browse-next">Next${icons.next}</button></div></div>`}
       function startHandsfree(){if(!requireSelection())return;const cards=selectedCards().sort((a,b)=>a.front.localeCompare(b.front));handsfree={queue:cards.map(c=>c.id),index:0,flipped:false,playing:true,pace:4000,timer:null,phase:0};pendingFlip=null;route={name:"handsfree"};render();runHandsfreePhase()}
       function renderHandsfree(){if(!handsfree){navigate("learn");return}if(!handsfree.queue.length){view.innerHTML=`<section class="completion"><h1>No words to play.</h1><p>Add a word to your chosen categories first.</p><button class="button button-primary" type="button" data-tab="learn">Back to Learn</button></section>`;return}handsfree.index=(handsfree.index+handsfree.queue.length)%handsfree.queue.length;const card=state.cards.find(c=>c.id===handsfree.queue[handsfree.index]);if(!card)return;view.innerHTML=`<div class="study-shell"><div class="study-top"><button class="back-link" type="button" data-tab="learn">${icons.back}Leave</button><span class="study-deck-name">Hands-free</span><span class="study-remaining">${handsfree.index+1} / ${handsfree.queue.length}</span></div><div class="progress-track"><div class="progress-value" style="width:${(handsfree.index+1)/handsfree.queue.length*100}%"></div></div>${flashcardHTML(card,handsfree.flipped)}<div class="handsfree-status"><span class="playing-dot"></span>${handsfree.playing?"Playing · no stats recorded":"Paused"}</div><div class="handsfree-controls"><button class="button" type="button" data-action="handsfree-prev">${icons.back}Previous</button><label class="pace-control">Pace <input type="range" id="paceInput" min="2000" max="8000" step="500" value="${handsfree.pace}" aria-label="Hands-free pacing in milliseconds"><span id="paceLabel">${handsfree.pace/1000}s</span></label><button class="button button-primary" type="button" data-action="handsfree-toggle">${handsfree.playing?icons.pause+"Pause":icons.play+"Resume"}</button></div><div class="browse-controls"><span></span><button class="button button-quiet" type="button" data-action="handsfree-next">Skip next${icons.next}</button></div></div>`}
       const ONLINE_VOICES={"en-US":"US English","en-GB":"UK English"};
@@ -1133,7 +1203,61 @@
       }
       function moveHandsfree(direction){if(!handsfree)return;handsfree.index=(handsfree.index+direction+handsfree.queue.length)%handsfree.queue.length;handsfree.flipped=false;renderHandsfree();runHandsfreePhase()}
 
-      function openDeckDialog(id=null){const deck=state.decks.find(d=>d.id===id);$("#deckDialogTitle").textContent=deck?"Edit deck":"New category";$("#deckId").value=deck?.id||"";$("#deckName").value=deck?.name||"";$("#deckSourceUrl").value=deck?.sourceUrl||"";$("#deckError").textContent="";$("#deckDialog").showModal();setTimeout(()=>$("#deckName").focus(),30)}
+      function deckIconHTML(value){
+        const icon=normalizeDeckIcon(value);
+        return icon?`<span class="deck-icon" data-icon="${icon}" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="${deckSymbolsUrl}#still-${icon}"></use></svg></span>`:""
+      }
+      function renderDeckIconPicker(selected){
+        $("#deckIconSection").open=false;
+        $("#deckIconSelection").textContent=DECK_ICONS[selected]||"No icon";
+        $("#deckIconOptions").innerHTML=[["","No icon"],...Object.entries(DECK_ICONS)].map(([icon,label])=>
+          `<label class="deck-icon-option"><input class="sr-only" type="radio" name="deckIcon" value="${icon}" ${icon===selected?"checked":""}><span>${deckIconHTML(icon)}${label}</span></label>`).join("")
+      }
+      function promptEditorRow({text="",words=""}={}){
+        return `<fieldset class="prompt-editor-row"><legend>Speaking prompt</legend>
+          <label class="form-field">Prompt
+            <textarea name="promptText" rows="2" maxlength="${MAX_PROMPT_LENGTH}" placeholder="Describe a time you changed your mind. What happened?">${esc(text)}</textarea>
+          </label>
+          <label class="form-field">Words to use <span class="field-help">· Optional, one per line</span>
+            <textarea name="promptWords" rows="2" maxlength="${MAX_PROMPT_WORDS_LENGTH}" placeholder="take the long view&#10;play it safe">${esc(words)}</textarea>
+          </label>
+          <button class="button button-quiet" type="button" data-action="remove-deck-prompt">Remove prompt</button>
+        </fieldset>`
+      }
+      function updatePromptEditor(){
+        const rows=$("#deckPromptEditor").querySelectorAll(".prompt-editor-row");
+        const count=[...rows].filter(row=>row.elements.namedItem("promptText").value.trim()).length;
+        $("#deckPromptCount").textContent=count?plural(count,"prompt"):"Optional";
+        $("#addDeckPrompt").hidden=rows.length>=MAX_SPEAKING_PROMPTS
+      }
+      function addDeckPrompt(){
+        const editor=$("#deckPromptEditor");
+        if(editor.childElementCount>=MAX_SPEAKING_PROMPTS)return;
+        editor.insertAdjacentHTML("beforeend",promptEditorRow());updatePromptEditor();
+        editor.lastElementChild.elements.namedItem("promptText").focus()
+      }
+      function removeDeckPrompt(button){
+        const row=button.closest(".prompt-editor-row");
+        const next=row.nextElementSibling||row.previousElementSibling;
+        row.remove();updatePromptEditor();
+        (next?.elements.namedItem("promptText")||$("#addDeckPrompt")).focus()
+      }
+      function openDeckDialog(id=null,editPrompts=false){
+        const deck=state.decks.find(d=>d.id===id);
+        $("#deckDialogTitle").textContent=deck?"Edit deck":"New category";
+        $("#deckId").value=deck?.id||"";
+        $("#deckName").value=deck?.name||"";
+        $("#deckSourceUrl").value=deck?.sourceUrl||"";
+        $("#deckError").textContent="";
+        renderDeckIconPicker(normalizeDeckIcon(deck?.icon));
+        $("#deckPromptEditor").innerHTML=normalizeSpeakingPrompts(deck?.speakingPrompts).map(promptEditorRow).join("");
+        $("#deckPromptSection").open=editPrompts;
+        updatePromptEditor();
+        $("#deckDialog").showModal();
+        if(editPrompts&&!$("#deckPromptEditor").childElementCount)addDeckPrompt();
+        else if(editPrompts)$("#deckPromptEditor textarea")?.focus();
+        else $("#deckName").focus()
+      }
       function openCardDialog(deckId=null,cardId=null){if(!state.decks.length){openDeckDialog();toast("Create a category first.");return}const card=state.cards.find(c=>c.id===cardId);$("#cardDialogTitle").textContent=card?"Edit word":"Add a word";$("#cardId").value=card?.id||"";$("#cardDeckId").innerHTML=state.decks.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join("");$("#cardDeckId").value=card?.deckId||deckId||selectedIds()[0]||state.decks[0].id;$("#cardFront").value=card?.front||"";$("#cardBack").value=card?.back||"";$("#cardContext").value=card?.context||"";$("#cardCollocations").value=card?.collocations||"";$("#cardAlternatives").value=card?.alternatives||"";$("#cardError").textContent="";$("#deleteCardButton").classList.toggle("hidden",!card);$("#cardDialog").showModal();setTimeout(()=>$("#cardFront").focus(),30)}
       function openCategoryDialog(){const selected=new Set(selectedIds());$("#categoryChecks").innerHTML=state.decks.length?state.decks.map(d=>`<label class="category-check"><input type="checkbox" name="selectedDeck" value="${esc(d.id)}" ${selected.has(d.id)?"checked":""}><span>${esc(d.name)}</span><span style="margin-left:auto;color:var(--muted);font-size:12px">${plural(deckCards(d.id).length,"word")}</span></label>`).join(""):`<div class="empty-state"><p>Create a category in Vocabulary first.</p></div>`;$("#categoryDialog").showModal()}
       function openGoalDialog(){$("#goalInput").value=dailyGoal();$("#goalError").textContent="";$("#goalDialog").showModal();setTimeout(()=>$("#goalInput").focus(),30)}
@@ -1162,12 +1286,13 @@
         if(!url)return "";
         return `<p class="deck-source"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Read source</a> · ${esc(new URL(url).hostname)}</p>`
       }
-      function sharedDeckPreview(cards,sourceUrl){
+      function sharedDeckPreview({cards,sourceUrl,icon,speakingPrompts}){
         const samples=cards.slice(0,3).map(card=>{
           const definition=studyDefinition(card),excerpt=definition.length>200?definition.slice(0,197)+"…":definition;
           return `<div><dt>${esc(card.front)}</dt><dd>${esc(excerpt)}</dd></div>`
         }).join("");
-        return sourceLinkHTML(sourceUrl)+(samples?`<strong>Sample cards</strong><dl>${samples}</dl>`:"")
+        const details=deckIconHTML(icon)+(speakingPrompts?.length?`<span>${plural(speakingPrompts.length,"speaking prompt")}</span>`:"");
+        return (details?`<div class="shared-deck-details">${details}</div>`:"")+sourceLinkHTML(sourceUrl)+(samples?`<strong>Sample cards</strong><dl>${samples}</dl>`:"")
       }
       function askConfirm(title,description,label,action,preview=""){
         confirmAction=action;
@@ -1203,7 +1328,7 @@
       function installImportedDeck(oldDeck,sourceCards,sourceReviews=[],source=null){
         const newDeckId=uid(),cardIdMap=new Map(sourceCards.map(card=>[card.id,uid()]));
         const deck={...oldDeck,id:newDeckId,name:uniqueDeckName(oldDeck.name)};
-        if(source)deck.subscription={...source,name:oldDeck.name,...deckSourceFields(oldDeck.sourceUrl),bindings:sourceCards.map(card=>deckBinding(card,cardIdMap.get(card.id)))};
+        if(source)deck.subscription={...source,name:oldDeck.name,...deckSourceFields(oldDeck.sourceUrl),...deckMetadata(oldDeck),bindings:sourceCards.map(card=>deckBinding(card,cardIdMap.get(card.id)))};
         const cards=sourceCards.map(card=>({...card,id:cardIdMap.get(card.id),deckId:newDeckId}));
         const reviews=sourceReviews.map(review=>({...review,id:uid(),deckId:newDeckId,cardId:cardIdMap.get(review.cardId)}));
         const next={...state,decks:[...state.decks,deck],cards:[...state.cards,...cards],reviews:[...state.reviews,...reviews],
@@ -1223,7 +1348,7 @@
         askConfirm("Add the Speaking Club archive?",`Add ${plural(missing.length,"deck")} with ${plural(count,"word")}. Your existing decks and progress stay in place.`,"Add archive",()=>{
           const pending=missingClubDecks(archive), timestamp=nowISO();
           const cardIds=new Set(state.cards.map(card=>card.id));
-          const decks=pending.map(deck=>({id:deck.id,name:uniqueDeckName(deck.name),createdAt:timestamp,updatedAt:timestamp,...deckSourceFields(deck.sourceUrl)}));
+          const decks=pending.map(deck=>({id:deck.id,name:uniqueDeckName(deck.name),createdAt:timestamp,updatedAt:timestamp,...deckSourceFields(deck.sourceUrl),...deckMetadata(deck)}));
           const cards=pending.flatMap(deck=>deck.cards.map(({id,front,back,context,collocations,alternatives})=>({
             ...newSharedCard({id:cardIds.has(id)?uid():id,front,back,context,collocations,...alternativeFields(alternatives)},timestamp),deckId:deck.id
           })));
@@ -1263,7 +1388,7 @@
         let link;
         try{link=new URL(field.value.trim())}catch{}
         if(!link||link.origin!==base.origin||link.pathname!==base.pathname||link.hash.length>263000||
-          !/^#(?:deck=[gj][123]\.[A-Za-z0-9_-]+|club=[A-Za-z0-9_-]{43})$/.test(link.hash)){
+          !/^#(?:deck=[gj][1234]\.[A-Za-z0-9_-]+|club=[A-Za-z0-9_-]{43})$/.test(link.hash)){
           error.textContent="Paste the full link to a shared Still deck or club archive.";field.focus();return
         }
         $("#importLinkDialog").close();
@@ -1276,7 +1401,7 @@
         const imported=normalizeState(window.stillTransfer.importDeck(contents));
         const deck=installImportedDeck(imported.decks[0],imported.cards,imported.reviews);
         if(deck){
-          openSharedDeck(deck);toast(`Deck imported: ${plural(imported.cards.length,"word")} and ${plural(imported.reviews.length,"review record")}.`,5000)
+          openDeckPage(deck);toast(`Deck imported: ${plural(imported.cards.length,"word")} and ${plural(imported.reviews.length,"review record")}.`,5000)
         }
       }catch(e){console.warn("Deck import failed.",e);toast(e.message||"That TXT or TSV deck could not be imported.",5500)}finally{$("#importDeckFile").value=""}}
       async function shareDeck(id){
@@ -1317,7 +1442,7 @@
           (deck.name.startsWith(name)&&/^ \(imported(?: \d+)?\)$/.test(deck.name.slice(name.length))))&&
           deckContent(name,deckCards(deck.id))===content)
       }
-      function openSharedDeck(deck){
+      function openDeckPage(deck){
         clearUndo();stopHandsfree();session=null;route={name:"deck",deckId:deck.id};render();
         view.focus({preventScroll:true});window.scrollTo({top:0,behavior:"instant"})
       }
@@ -1326,8 +1451,9 @@
       }
       function attachSharedDeck(deck,shared){
         const {name,cards,source,sourceUrl}=shared,existingCards=deckCards(deck.id);
-        const subscription={...source,name,...deckSourceFields(sourceUrl),bindings:cards.map((card,index)=>deckBinding(card,existingCards[index].id))};
-        const linked={...deck,...deckSourceFields(deck.sourceUrl||sourceUrl),subscription};
+        const details=deckMetadata(shared);
+        const subscription={...source,name,...deckSourceFields(sourceUrl),...details,bindings:cards.map((card,index)=>deckBinding(card,existingCards[index].id))};
+        const linked={...details,...deck,...deckSourceFields(deck.sourceUrl||sourceUrl),subscription};
         if(commitState({...state,decks:state.decks.map(item=>item.id===deck.id?linked:item)}))return linked;
         return null
       }
@@ -1337,7 +1463,9 @@
         const bindings=[...plan.bindings,...plan.added.map((card,index)=>deckBinding(card,added[index].id))];
         const name=deck.name===deck.subscription.name?uniqueDeckName(shared.name,deck.id):deck.name;
         const publisherSource=deckSourceFields(shared.sourceUrl);
-        const updated={...deck,name,updatedAt:timestamp,subscription:{...shared.source,name:shared.name,...publisherSource,bindings}};
+        const {icon,speakingPrompts,...current}=deck;
+        const updated={...current,...mergePublishedDeckMetadata(deck,shared),name,updatedAt:timestamp,
+          subscription:{...shared.source,name:shared.name,...publisherSource,...deckMetadata(shared),bindings}};
         if((deck.sourceUrl||"")===(deck.subscription.sourceUrl||"")){
           if(publisherSource.sourceUrl)updated.sourceUrl=publisherSource.sourceUrl;
           else delete updated.sourceUrl
@@ -1356,7 +1484,7 @@
           askConfirm(title,description,label,()=>{
             if(location.hash!==hash)return;
             const deck=apply();
-            if(deck){openSharedDeck(deck);toast(label==="Update deck"?"Deck updated.":"Deck is ready in Vocabulary.")}
+            if(deck){openDeckPage(deck);toast(label==="Update deck"?"Deck updated.":"Deck is ready in Vocabulary.")}
           },preview);
           $("#confirmDialog").addEventListener("close",clearLink,{once:true})
         };
@@ -1367,7 +1495,7 @@
           const own=source&&state.decks.find(deck=>deck.publication?.key===source.key);
           const linked=source&&state.decks.find(deck=>deck.subscription?.key===source.key);
           if(own||(linked&&linked.subscription.revision>=source.revision)){
-            clearLink();openSharedDeck(own||linked);
+            clearLink();openDeckPage(own||linked);
             toast(own?"This is your published deck.":linked.subscription.revision===source.revision?
               "You already have this version.":"You already have a newer version.");
             return
@@ -1375,21 +1503,23 @@
           if(linked){
             const plan=planDeckUpdate(linked,deckCards(linked.id),shared);
             const removal=plan.removed.size?" Progress for removed words will be removed.":"";
-            confirmLink("Update shared deck?",`“${name}” · ${plan.added.length} added, ${plan.matched.size} changed, ${plan.removed.size} removed. Your edits and progress for retained words are kept.${removal}`,
-              "Update deck",()=>applySharedUpdate(linked,shared),sharedDeckPreview(cards,sourceUrl));
+            const detailsChanged=JSON.stringify(deckMetadata(linked.subscription))!==JSON.stringify(deckMetadata(shared));
+            const details=detailsChanged?" The icon or speaking prompts have changed.":"";
+            confirmLink("Update shared deck?",`“${name}” · ${plan.added.length} added, ${plan.matched.size} changed, ${plan.removed.size} removed. Your edits and progress for retained words are kept.${details}${removal}`,
+              "Update deck",()=>applySharedUpdate(linked,shared),sharedDeckPreview(shared));
             return
           }
           const existing=findSharedDeck(name,cards,deck=>!source||(!deck.subscription&&!deck.publication));
           if(existing){
             if(source)confirmLink("Link this shared deck?",`“${existing.name}” matches this version. Link your copy to receive future updates and keep your progress?`,
-              "Link deck",()=>attachSharedDeck(existing,shared),sharedDeckPreview(cards,sourceUrl));
-            else{clearLink();openSharedDeck(existing);toast("This deck is already in your vocabulary.")}
+              "Link deck",()=>attachSharedDeck(existing,shared),sharedDeckPreview(shared));
+            else{clearLink();openDeckPage(existing);toast("This deck is already in your vocabulary.")}
             return
           }
           confirmLink("Add shared deck?",`“${name}” · ${plural(cards.length,"word")}. Add a copy to your vocabulary?`,"Add deck",()=>{
             const timestamp=nowISO();
-            return installImportedDeck({name,createdAt:timestamp,updatedAt:timestamp,...deckSourceFields(sourceUrl)},cards.map(card=>newSharedCard(card,timestamp)),[],source)
-          },sharedDeckPreview(cards,sourceUrl));
+            return installImportedDeck({name,createdAt:timestamp,updatedAt:timestamp,...deckSourceFields(sourceUrl),...deckMetadata(shared)},cards.map(card=>newSharedCard(card,timestamp)),[],source)
+          },sharedDeckPreview(shared));
         }catch(error){
           if(location.hash===hash){clearLink();toast(error.message,6500)}
         }
@@ -1416,8 +1546,17 @@
         if(action==="finish-review"){session.finishedEarly=true;renderStudy();return}
         if(action==="retry-missed"){retryMissedWords();return}
         if(action==="study-deck"){startSession("mixed",false,{deckId:id});return}
-        if(action==="import-link")showLinkImport();else if(action==="clear-vocab-filters")clearVocabularyFilters();else if(action==="new-deck")openDeckDialog();else if(action==="rename-deck")openDeckDialog(id);else if(action==="open-deck"){stopHandsfree();route={name:"deck",deckId:id};session=null;render();view.focus({preventScroll:true})}else if(action==="new-card")openCardDialog(id);else if(action==="new-word")openCardDialog();else if(action==="practice-word")practiceWord(id);else if(action==="edit-card"){const c=state.cards.find(c=>c.id===id);if(c)openCardDialog(c.deckId,c.id)}else if(action==="choose-categories")openCategoryDialog();else if(action==="select-all")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=true);else if(action==="select-none")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=false);else if(action==="start-mode"){const mode=b.dataset.mode;if(["learn","review","mixed"].includes(mode))startSession(mode);else if(mode==="context")startContextPractice();else if(mode==="browse")startBrowse();else startHandsfree()}else if(action==="context-reveal")answerContextQuestion();else if(action==="context-next")nextContextQuestion();else if(action==="pronounce")pronounceCard(id);else if(action==="flip"){if(session){if(session.typing===true){$("#typedAnswer")?.focus({preventScroll:true});return}session.flipped=!session.flipped;pendingFlip=session.flipped?"forward":"reverse";route.name==="study"?renderStudy():renderBrowse();$("#flashcard")?.focus({preventScroll:true})}else if(handsfree){handsfree.flipped=!handsfree.flipped;pendingFlip=handsfree.flipped?"forward":"reverse";renderHandsfree();runHandsfreePhase()}}else if(action==="toggle-typing"){session.typing=!session.typing;session.flipped=false;session.typedAnswer="";session.typedResult=null;pendingFlip=null;route.name==="study"?renderStudy():renderBrowse();if(session.typing)setTimeout(()=>$("#typedAnswer")?.focus({preventScroll:true}),0)}else if(action==="rate")rateCard(b.dataset.rating);else if(action==="undo-review")undoLastReview();else if(action==="review-now"){session.ignoreWait=true;renderStudy()}else if(action==="study-early")startSession("review",true);else if(action==="browse-prev"||action==="browse-next"){stopSpeech();session.index+=action==="browse-next"?1:-1;session.flipped=false;session.typedAnswer="";session.typedResult=null;renderBrowse()}else if(action==="handsfree-toggle"){handsfree.playing=!handsfree.playing;renderHandsfree();runHandsfreePhase()}else if(action==="handsfree-prev")moveHandsfree(-1);else if(action==="handsfree-next")moveHandsfree(1);else if(action==="edit-goal")openGoalDialog();else if(action==="stats-range"){state.preferences.statsRange=b.dataset.range;saveState();renderLearn()}else if(action==="direction"){state.preferences.studyDirection=b.dataset.direction;saveState();renderMenu()}else if(action==="shuffle"){state.preferences.shuffleCards=b.dataset.enabled==="true";saveState();renderMenu()}else if(action==="flip-animation"){state.preferences.flipAnimation=b.dataset.enabled==="true";saveState();renderMenu()}else if(action==="download-voice")downloadOfflineVoice();else if(action==="test-voice")speakText("This is how Still sounds.",true);else if(action==="cancel-speech")cancelSpeech();else if(action==="review-notifications")setReminderEnabled("review",b.dataset.enabled==="true");else if(action==="streak-notifications")setReminderEnabled("streak",b.dataset.enabled==="true");else if(action==="test-notification")testNotification();else if(action==="theme"){state.preferences.theme=b.dataset.theme;state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences()}else if(action==="font"){state.preferences.handwriting=b.dataset.font;saveState();applyPreferences();$("#fontOptions [aria-pressed='true']")?.focus({preventScroll:true})}else if(action==="reset-colors"){state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences();toast("Custom colors reset.")}else if(action==="install")installApp();else if(action==="share")shareApp();else if(action==="export-recovery")exportRecoveryData();else if(action==="restore-backup")$("#importFile").click();else if(action==="export-txt")exportData("txt");else if(action==="export-tsv")exportData("tsv");else if(action==="share-deck")shareDeck(id);else if(action==="copy-deck-link")copySharedDeck();else if(action==="send-deck-link")sendSharedDeck();else if(action==="export-deck-txt")exportDeck(id,"txt");else if(action==="export-deck-tsv")exportDeck(id,"tsv");else if(action==="confirm"){const callback=confirmAction;confirmAction=null;$("#confirmDialog").close();callback?.()}else if(action==="reset-all-progress")resetAllProgress();else if(action==="reset-deck-progress"){const deck=state.decks.find(d=>d.id===id);if(deck)askConfirm("Reset progress in this category?",`All ${plural(deckCards(id).length,"word")} in “${deck.name}” will become new again. The cards and their content will stay, but this category’s review history and schedules will be erased.`,"Reset progress",()=>{const timestamp=nowISO();for(const card of state.cards)if(card.deckId===id){card.dueAt=timestamp;card.updatedAt=timestamp;card.srs={easeFactor:2.5,repetitions:0,intervalDays:0,lapses:0,lastReviewedAt:null,firstLearnedAt:null,status:"new",learningAttempts:0}}state.reviews=state.reviews.filter(r=>r.deckId!==id);saveState();render();toast("Progress reset for this category only.")})}else if(action==="delete-deck"){const deck=state.decks.find(d=>d.id===id);if(deck)askConfirm("Delete this category?",`“${deck.name}” and its ${plural(deckCards(id).length,"word")} will be permanently removed. Their review history will also be removed.`,"Delete category",()=>{const removed=new Set(deckCards(id).map(c=>c.id));state.decks=state.decks.filter(d=>d.id!==id);state.cards=state.cards.filter(c=>c.deckId!==id);state.reviews=state.reviews.filter(r=>!removed.has(r.cardId));state.preferences.selectedDeckIds=selectedIds().filter(x=>x!==id);saveState();navigate("vocabulary");toast("Category deleted.")})}else if(action==="delete-card"){const card=state.cards.find(c=>c.id===$("#cardId").value);if(card){$("#cardDialog").close();askConfirm("Delete this word?",`“${card.front}” and its scheduling history will be removed.`,"Delete word",()=>{state.cards=state.cards.filter(c=>c.id!==card.id);state.reviews=state.reviews.filter(r=>r.cardId!==card.id);saveState();render();toast("Word deleted.")})}}});
+        if(action==="start-speaking"){startSpeaking(id);return}
+        if(action==="speaking-prev"||action==="speaking-next"){moveSpeaking(action==="speaking-next"?1:-1);return}
+        if(action==="edit-deck-prompts"){openDeckDialog(id,true);return}
+        if(action==="add-deck-prompt"){addDeckPrompt();return}
+        if(action==="remove-deck-prompt"){removeDeckPrompt(b);return}
+        if(action==="import-link")showLinkImport();else if(action==="clear-vocab-filters")clearVocabularyFilters();else if(action==="new-deck")openDeckDialog();else if(action==="rename-deck")openDeckDialog(id);else if(action==="open-deck"){const deck=state.decks.find(item=>item.id===id);if(deck)openDeckPage(deck)}else if(action==="new-card")openCardDialog(id);else if(action==="new-word")openCardDialog();else if(action==="practice-word")practiceWord(id);else if(action==="edit-card"){const c=state.cards.find(c=>c.id===id);if(c)openCardDialog(c.deckId,c.id)}else if(action==="choose-categories")openCategoryDialog();else if(action==="select-all")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=true);else if(action==="select-none")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=false);else if(action==="start-mode"){const mode=b.dataset.mode;if(["learn","review","mixed"].includes(mode))startSession(mode);else if(mode==="context")startContextPractice();else if(mode==="browse")startBrowse();else startHandsfree()}else if(action==="context-reveal")answerContextQuestion();else if(action==="context-next")nextContextQuestion();else if(action==="pronounce")pronounceCard(id);else if(action==="flip"){if(session){if(session.typing===true){$("#typedAnswer")?.focus({preventScroll:true});return}session.flipped=!session.flipped;pendingFlip=session.flipped?"forward":"reverse";route.name==="study"?renderStudy():renderBrowse();$("#flashcard")?.focus({preventScroll:true})}else if(handsfree){handsfree.flipped=!handsfree.flipped;pendingFlip=handsfree.flipped?"forward":"reverse";renderHandsfree();runHandsfreePhase()}}else if(action==="toggle-typing"){session.typing=!session.typing;session.flipped=false;session.typedAnswer="";session.typedResult=null;pendingFlip=null;route.name==="study"?renderStudy():renderBrowse();if(session.typing)setTimeout(()=>$("#typedAnswer")?.focus({preventScroll:true}),0)}else if(action==="rate")rateCard(b.dataset.rating);else if(action==="undo-review")undoLastReview();else if(action==="review-now"){session.ignoreWait=true;renderStudy()}else if(action==="study-early")startSession("review",true);else if(action==="browse-prev"||action==="browse-next"){stopSpeech();session.index+=action==="browse-next"?1:-1;session.flipped=false;session.typedAnswer="";session.typedResult=null;renderBrowse()}else if(action==="handsfree-toggle"){handsfree.playing=!handsfree.playing;renderHandsfree();runHandsfreePhase()}else if(action==="handsfree-prev")moveHandsfree(-1);else if(action==="handsfree-next")moveHandsfree(1);else if(action==="edit-goal")openGoalDialog();else if(action==="stats-range"){state.preferences.statsRange=b.dataset.range;saveState();renderLearn()}else if(action==="direction"){state.preferences.studyDirection=b.dataset.direction;saveState();renderMenu()}else if(action==="shuffle"){state.preferences.shuffleCards=b.dataset.enabled==="true";saveState();renderMenu()}else if(action==="flip-animation"){state.preferences.flipAnimation=b.dataset.enabled==="true";saveState();renderMenu()}else if(action==="download-voice")downloadOfflineVoice();else if(action==="test-voice")speakText("This is how Still sounds.",true);else if(action==="cancel-speech")cancelSpeech();else if(action==="review-notifications")setReminderEnabled("review",b.dataset.enabled==="true");else if(action==="streak-notifications")setReminderEnabled("streak",b.dataset.enabled==="true");else if(action==="test-notification")testNotification();else if(action==="theme"){state.preferences.theme=b.dataset.theme;state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences()}else if(action==="font"){state.preferences.handwriting=b.dataset.font;saveState();applyPreferences();$("#fontOptions [aria-pressed='true']")?.focus({preventScroll:true})}else if(action==="reset-colors"){state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences();toast("Custom colors reset.")}else if(action==="install")installApp();else if(action==="share")shareApp();else if(action==="export-recovery")exportRecoveryData();else if(action==="restore-backup")$("#importFile").click();else if(action==="export-txt")exportData("txt");else if(action==="export-tsv")exportData("tsv");else if(action==="share-deck")shareDeck(id);else if(action==="copy-deck-link")copySharedDeck();else if(action==="send-deck-link")sendSharedDeck();else if(action==="export-deck-txt")exportDeck(id,"txt");else if(action==="export-deck-tsv")exportDeck(id,"tsv");else if(action==="confirm"){const callback=confirmAction;confirmAction=null;$("#confirmDialog").close();callback?.()}else if(action==="reset-all-progress")resetAllProgress();else if(action==="reset-deck-progress"){const deck=state.decks.find(d=>d.id===id);if(deck)askConfirm("Reset progress in this category?",`All ${plural(deckCards(id).length,"word")} in “${deck.name}” will become new again. The cards and their content will stay, but this category’s review history and schedules will be erased.`,"Reset progress",()=>{const timestamp=nowISO();for(const card of state.cards)if(card.deckId===id){card.dueAt=timestamp;card.updatedAt=timestamp;card.srs={easeFactor:2.5,repetitions:0,intervalDays:0,lapses:0,lastReviewedAt:null,firstLearnedAt:null,status:"new",learningAttempts:0}}state.reviews=state.reviews.filter(r=>r.deckId!==id);saveState();render();toast("Progress reset for this category only.")})}else if(action==="delete-deck"){const deck=state.decks.find(d=>d.id===id);if(deck)askConfirm("Delete this category?",`“${deck.name}” and its ${plural(deckCards(id).length,"word")} will be permanently removed. Their review history will also be removed.`,"Delete category",()=>{const removed=new Set(deckCards(id).map(c=>c.id));state.decks=state.decks.filter(d=>d.id!==id);state.cards=state.cards.filter(c=>c.deckId!==id);state.reviews=state.reviews.filter(r=>!removed.has(r.cardId));state.preferences.selectedDeckIds=selectedIds().filter(x=>x!==id);saveState();navigate("vocabulary");toast("Category deleted.")})}else if(action==="delete-card"){const card=state.cards.find(c=>c.id===$("#cardId").value);if(card){$("#cardDialog").close();askConfirm("Delete this word?",`“${card.front}” and its scheduling history will be removed.`,"Delete word",()=>{state.cards=state.cards.filter(c=>c.id!==card.id);state.reviews=state.reviews.filter(r=>r.cardId!==card.id);saveState();render();toast("Word deleted.")})}}});
 
+      $("#deckIconOptions").addEventListener("change",event=>{
+        $("#deckIconSelection").textContent=DECK_ICONS[event.target.value]||"No icon"
+      });
+      $("#deckPromptEditor").addEventListener("input",updatePromptEditor);
       $("#deckForm").addEventListener("submit",e=>{
         e.preventDefault();
         const name=$("#deckName").value.trim(),link=$("#deckSourceUrl").value.trim(),sourceUrl=normalizeSourceUrl(link);
@@ -1425,17 +1564,24 @@
           $("#deckError").textContent=!name?"Give your category a name.":"Enter a full source link beginning with http:// or https://.";
           $(!name?"#deckName":"#deckSourceUrl").focus();return
         }
-        const id=$("#deckId").value,timestamp=nowISO();
-        if(id){
-          const deck=state.decks.find(d=>d.id===id);if(!deck)return;
-          Object.assign(deck,{name,updatedAt:timestamp});
-          if(sourceUrl)deck.sourceUrl=sourceUrl;else delete deck.sourceUrl
-        }else{
-          const newId=uid();
-          state.decks.push({id:newId,name,createdAt:timestamp,updatedAt:timestamp,...deckSourceFields(sourceUrl)});
-          state.preferences.selectedDeckIds=[...selectedIds(),newId]
+        const rows=[...$("#deckPromptEditor").querySelectorAll(".prompt-editor-row")];
+        const prompts=rows.map(row=>({text:row.elements.namedItem("promptText").value,words:row.elements.namedItem("promptWords").value}));
+        const incomplete=prompts.findIndex(prompt=>!prompt.text.trim()&&prompt.words.trim());
+        if(incomplete>=0){
+          $("#deckPromptSection").open=true;
+          $("#deckError").textContent="Write a prompt for the words you added.";
+          rows[incomplete].elements.namedItem("promptText").focus();return
         }
-        saveState();$("#deckDialog").close();render();toast(id?"Deck updated.":"Category created.")
+        const id=$("#deckId").value,timestamp=nowISO(),icon=new FormData(e.currentTarget).get("deckIcon");
+        const metadata={...deckSourceFields(sourceUrl),...deckMetadata({icon,speakingPrompts:prompts})};
+        const current=id?state.decks.find(deck=>deck.id===id):null;
+        if(id&&!current)return;
+        const {sourceUrl:oldSource,icon:oldIcon,speakingPrompts:oldPrompts,...rest}=current||{id:uid(),createdAt:timestamp};
+        const deck={...rest,name,updatedAt:timestamp,...metadata};
+        const decks=current?state.decks.map(item=>item.id===id?deck:item):[...state.decks,deck];
+        const preferences=current?state.preferences:{...state.preferences,selectedDeckIds:[...selectedIds(),deck.id]};
+        if(!commitState({...state,decks,preferences}))return;
+        $("#deckDialog").close();render();toast(current?"Deck updated.":"Category created.")
       });
       $("#cardForm").addEventListener("submit",e=>{
         e.preventDefault();const front=$("#cardFront").value.trim(),back=$("#cardBack").value.trim(),context=$("#cardContext").value.trim(),collocations=$("#cardCollocations").value.split("\n").map(s=>s.trim()).filter(Boolean).join("\n"),deckId=$("#cardDeckId").value;

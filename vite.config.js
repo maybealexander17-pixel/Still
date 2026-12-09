@@ -8,7 +8,7 @@ function generateServiceWorker() {
     apply: "build",
     writeBundle(options, bundle) {
       const appAssets = Object.values(bundle)
-        .filter(file => file.type === "chunk" && file.isEntry || file.type === "asset" && /\.(?:css|woff2)$/.test(file.fileName))
+        .filter(file => file.type === "chunk" && file.isEntry || file.type === "asset" && /\.(?:css|woff2|svg)$/.test(file.fileName))
         .map(file => `./${file.fileName}`);
       const speechAssets = Object.keys(bundle)
         .filter(name => /^assets\/(?:speech-worker-.*\.js|ort-wasm-.*\.(?:wasm|mjs))$/.test(name))

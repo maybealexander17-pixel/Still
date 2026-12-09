@@ -1,4 +1,5 @@
 import { normalizeAlternatives } from "./answer-grading.js";
+import { deckMetadata } from "./deck-metadata.js";
 
 const MAX_LINK_LENGTH = 256 * 1024;
 const MAX_DECK_BYTES = 1024 * 1024;
@@ -99,7 +100,7 @@ export function deckSharingMetadata(deck) {
     const sourceUrl = normalizeSourceUrl(subscription.sourceUrl);
     sharing.subscription = {
       key: subscription.key, revision: subscription.revision, name: subscription.name, bindings: subscription.bindings,
-      ...(sourceUrl ? { sourceUrl } : {})
+      ...(sourceUrl ? { sourceUrl } : {}), ...deckMetadata(subscription)
     };
   }
   return sharing;
@@ -108,9 +109,12 @@ export function deckSharingMetadata(deck) {
 export async function publishDeckLink(deck, cards) {
   if (!cards.length && !deck.publication) throw new Error("Add at least one word before sharing this deck.");
   const sourceUrl = normalizeSourceUrl(deck.sourceUrl);
-  const expanded = Boolean(sourceUrl) || cards.some(card => normalizeAlternatives(card.alternatives));
+  const details = deckMetadata(deck);
+  const hasDetails = Object.keys(details).length > 0;
+  const expanded = hasDetails || Boolean(sourceUrl) || cards.some(card => normalizeAlternatives(card.alternatives));
   const rows = cards.map(card => [card.id, ...cardContent(card, expanded)]);
-  const content = JSON.stringify(expanded ? [deck.name, rows, sourceUrl] : [deck.name, rows]);
+  const extra = hasDetails ? [sourceUrl, details] : expanded ? [sourceUrl] : [];
+  const content = JSON.stringify([deck.name, rows, ...extra]);
   const digest = toBase64(new Uint8Array(await crypto.subtle.digest("SHA-256", utf8(content))));
   let publication = deck.publication;
   let privateKey;
@@ -128,9 +132,9 @@ export async function publishDeckLink(deck, cards) {
     };
   }
   const metadata = [publication.key, publication.revision];
-  const body = expanded ? [deck.name, rows, metadata, sourceUrl] : [deck.name, rows, metadata];
+  const body = [deck.name, rows, metadata, ...extra];
   const signature = toBase64(new Uint8Array(await crypto.subtle.sign(signAlgorithm, privateKey, utf8(JSON.stringify(body)))));
-  return { payload: await encodePayload(JSON.stringify([...body, signature]), expanded ? 3 : 2), publication };
+  return { payload: await encodePayload(JSON.stringify([...body, signature]), hasDetails ? 4 : expanded ? 3 : 2), publication };
 }
 
 function parseCard(row, versioned, expanded) {
@@ -144,9 +148,9 @@ function parseCard(row, versioned, expanded) {
 
 export async function decodeDeckLink(payload) {
   if (payload.length > MAX_LINK_LENGTH) throw new Error("This shared deck link is too large.");
-  const match = /^([gj])([123])\.([A-Za-z0-9_-]+)$/.exec(payload);
+  const match = /^([gj])([1234])\.([A-Za-z0-9_-]+)$/.exec(payload);
   if (!match) throw new Error("This deck link is incomplete or uses an unsupported format.");
-  const compressed = match[1] === "g", versioned = match[2] !== "1", expanded = match[2] === "3";
+  const version = Number(match[2]), compressed = match[1] === "g", versioned = version >= 2, expanded = version >= 3;
   if (compressed && typeof DecompressionStream !== "function") {
     throw new Error("This browser cannot open compressed deck links. Try an up-to-date browser or ask for a TXT export.");
   }
@@ -154,7 +158,7 @@ export async function decodeDeckLink(payload) {
     const input = new Blob([fromBase64(match[3])]).stream();
     const text = await readDeckText(compressed ? input.pipeThrough(new DecompressionStream("gzip")) : input);
     const data = JSON.parse(text);
-    if (!Array.isArray(data) || data.length !== (expanded ? 5 : versioned ? 4 : 2)) throw new Error();
+    if (!Array.isArray(data) || data.length !== (versioned ? version + 2 : 2)) throw new Error();
     const [name, rows, metadata] = data;
     const signature = data.at(-1), sourceUrl = expanded ? normalizeSourceUrl(data[3]) : "";
     if (expanded && (typeof data[3] !== "string" || (data[3] && !sourceUrl))) throw new Error();
@@ -169,7 +173,8 @@ export async function decodeDeckLink(payload) {
     if (!await crypto.subtle.verify(signAlgorithm, publicKey, fromBase64(signature), utf8(JSON.stringify(data.slice(0, -1))))) {
       throw new Error();
     }
-    return { name: name.trim(), cards, source: { key, revision }, ...(sourceUrl ? { sourceUrl } : {}) };
+    const details = version >= 4 ? deckMetadata(data[4]) : {};
+    return { name: name.trim(), cards, source: { key, revision }, ...(sourceUrl ? { sourceUrl } : {}), ...details };
   } catch {
     throw new Error("This deck link is damaged or could not be opened.");
   }

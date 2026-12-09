@@ -1,5 +1,6 @@
 import { normalizeAlternatives } from "./answer-grading.js";
 import { normalizeSourceUrl } from "./deck-link.js";
+import { deckMetadata } from "./deck-metadata.js";
 
 const NOW = () => new Date().toISOString();
 const uid = () => globalThis.crypto?.randomUUID?.() || `still-${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -9,7 +10,7 @@ const FIELDS = [
   "definition", "example", "collocations", "created_at", "updated_at", "due_at",
   "ease_factor", "repetitions", "interval_days", "lapses", "state", "learning_attempts", "last_reviewed_at",
   "first_learned_at", "rating", "reviewed_at", "next_due_at", "activity",
-  "learned", "mode", "value", "introduced_at", "sharing", "alternatives", "source_url"
+  "learned", "mode", "value", "introduced_at", "sharing", "alternatives", "source_url", "icon", "speaking_prompts"
 ];
 
 const LABELS = {
@@ -23,7 +24,8 @@ const LABELS = {
   first_learned: "first_learned_at", first_learned_at: "first_learned_at",
   rating: "rating", reviewed: "reviewed_at", reviewed_at: "reviewed_at",
   next_due: "next_due_at", next_due_at: "next_due_at", activity: "activity",
-  learned: "learned", mode: "mode", value: "value", introduced_at: "introduced_at", sharing: "sharing", alternatives: "alternatives", source_url: "source_url"
+  learned: "learned", mode: "mode", value: "value", introduced_at: "introduced_at", sharing: "sharing", alternatives: "alternatives", source_url: "source_url",
+  icon: "icon", speaking_prompts: "speaking_prompts"
 };
 
 function textField(label, value) {
@@ -34,7 +36,7 @@ function textField(label, value) {
 
 function deckRecords(deck, cards, reviews) {
   return [
-    { type: "deck", id: deck.id, name: deck.name, createdAt: deck.createdAt, updatedAt: deck.updatedAt, sourceUrl: deck.sourceUrl },
+    { type: "deck", id: deck.id, name: deck.name, createdAt: deck.createdAt, updatedAt: deck.updatedAt, sourceUrl: deck.sourceUrl, ...deckMetadata(deck) },
     ...cards.map(card => ({ type: "card", ...card })),
     ...reviews.map(review => ({ type: "review", ...review }))
   ];
@@ -61,6 +63,8 @@ function recordLines(record) {
       textField("Created", record.createdAt), textField("Updated", record.updatedAt));
     if (record.sharing) lines.push(textField("Sharing", record.sharing));
     if (record.sourceUrl) lines.push(textField("Source URL", record.sourceUrl));
+    if (record.icon) lines.push(textField("Icon", record.icon));
+    if (record.speakingPrompts?.length) lines.push(textField("Speaking prompts", JSON.stringify(record.speakingPrompts)));
   } else if (record.type === "card") {
     const srs = record.srs || {};
     lines.push(textField("ID", record.id), textField("Deck ID", record.deckId),
@@ -121,7 +125,8 @@ function rowFor(record) {
     state: cardSRS.status, learning_attempts: cardSRS.learningAttempts,
     last_reviewed_at: cardSRS.lastReviewedAt, first_learned_at: cardSRS.firstLearnedAt,
     rating: record.rating, reviewed_at: record.reviewedAt, next_due_at: record.nextDueAt, introduced_at: cardSRS.introducedAt,
-    activity: record.activity, learned: record.learned, mode: record.mode, value: record.value, sharing: record.sharing, alternatives: record.alternatives, source_url: record.sourceUrl
+    activity: record.activity, learned: record.learned, mode: record.mode, value: record.value, sharing: record.sharing, alternatives: record.alternatives, source_url: record.sourceUrl,
+    icon: record.icon, speaking_prompts: record.speakingPrompts?.length ? JSON.stringify(record.speakingPrompts) : ""
   };
   return FIELDS.map(field => tsvEscape(values[field])).join("\t");
 }
@@ -240,9 +245,11 @@ function recordsToState(records, singleDeck) {
     deckIdMap.set(deck.id || id, id);
     const sharing = !singleDeck && deck.sharing ? JSON.parse(deck.sharing) : {};
     const sourceUrl = normalizeSourceUrl(deck.source_url);
+    const details = deckMetadata({ icon: deck.icon, speakingPrompts: deck.speaking_prompts ? JSON.parse(deck.speaking_prompts) : [] });
     return {
       id, name: (deck.name || "Imported deck").trim(), createdAt: deck.created_at || timestamp, updatedAt: deck.updated_at || timestamp,
       ...(sourceUrl ? { sourceUrl } : {}),
+      ...details,
       ...(sharing?.publication ? { publication: sharing.publication } : {}),
       ...(sharing?.subscription ? { subscription: sharing.subscription } : {})
     };
