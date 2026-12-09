@@ -1,0 +1,239 @@
+:root {
+  --panel-padding: clamp(16px, 3vw, 26px);
+  --panel-radius: clamp(16px, 3vw, 24px);
+  --panel-shade: color-mix(in srgb, var(--ink) 5%, var(--surface));
+}
+
+.panel {
+  background: var(--surface);
+  border-radius: var(--panel-radius);
+}
+
+.site-header,
+.vocabulary-list,
+.category-item,
+.card-list-header,
+.card-row,
+.category-checks,
+.category-check,
+.menu-section,
+.today-reviews,
+.today-settings,
+.stats-panel,
+.streak-grid,
+.streak-item:first-child,
+.stats-totals,
+.pause-card,
+.context-card,
+.study-context {
+  border: 0;
+}
+
+.today-plan {
+  align-items: start;
+  gap: 18px 26px;
+  padding: var(--panel-padding);
+}
+
+.today-plan h1 {
+  font-size: clamp(38px, 7vw, 56px);
+}
+
+.today-main-action {
+  margin-top: 16px;
+}
+
+.today-reviews {
+  padding: 0;
+  display: grid;
+  gap: 3px 8px;
+  align-content: start;
+}
+
+.today-reviews h2,
+.today-review-details {
+  grid-column: 1;
+}
+
+.today-review-count {
+  margin-top: 0;
+}
+
+.today-settings {
+  grid-column: 1 / -1;
+  gap: 6px;
+  padding: 0;
+}
+
+.today-settings button {
+  background: var(--panel-shade);
+  border-radius: 12px;
+  padding-inline: 12px;
+}
+
+.today-modes h2,
+.today-stats h2 {
+  margin-inline: 4px;
+}
+
+.mode-group {
+  padding: 6px 10px;
+}
+
+.today-modes .mode-row {
+  border: 0;
+  border-radius: 12px;
+  padding: 10px;
+  grid-template-columns: 35px minmax(0, 1fr) auto;
+}
+
+.today-modes .mode-row:hover {
+  background: var(--panel-shade);
+}
+
+.today-modes .mode-icon {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--accent);
+}
+
+.stats-panel,
+.vocab-tools,
+.vocab-library,
+.detail-header,
+.deck-words,
+.menu-panels .menu-section {
+  padding: var(--panel-padding);
+}
+
+.stats-panel {
+  margin-top: 0;
+}
+
+.streak-grid {
+  gap: 8px;
+  padding: 0;
+}
+
+.streak-grid .streak-item {
+  min-width: 0;
+  padding: 10px 12px;
+  background: var(--panel-shade);
+  border-radius: 12px;
+}
+
+.stats-totals {
+  margin-top: 16px;
+  padding: 0;
+}
+
+.vocab-tools {
+  margin-bottom: 12px;
+}
+
+.vocab-tools .search-box {
+  margin-bottom: 12px;
+}
+
+.vocab-tools .search-box input,
+.vocab-tools .voice-select {
+  background: var(--panel-shade);
+}
+
+.vocab-tools .vocab-filters {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 0;
+}
+
+.vocab-add-category {
+  margin-bottom: 4px;
+  padding-inline: 0;
+}
+
+.category-item {
+  padding-block: 6px;
+}
+
+.deck-words .card-list-header {
+  padding-bottom: 2px;
+}
+
+.menu-panels {
+  display: grid;
+  gap: 12px;
+}
+
+.menu-panels .storage-note {
+  grid-column: 1 / -1;
+}
+
+.flash-face {
+  background-image: none;
+}
+
+.study-context {
+  padding-top: 0;
+}
+
+.pause-card,
+.context-card {
+  background: var(--surface);
+  border-radius: var(--panel-radius);
+  padding-inline: var(--panel-padding);
+}
+
+.review-layout .pause-card {
+  padding-inline: var(--panel-padding);
+}
+
+.bottom-nav {
+  border: 0;
+  box-shadow: 0 3px 14px rgb(0 0 0 / 8%);
+}
+
+@media (min-width: 541px) {
+  .today-reviews {
+    justify-self: stretch;
+    padding: 10px 0;
+  }
+
+  .today-reviews .today-inline-action {
+    justify-self: start;
+  }
+}
+
+@media (min-width: 521px) {
+  .vocab-tools .vocab-filters:has(button:not(.hidden)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  }
+}
+
+@media (min-width: 761px) {
+  .menu-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@media (max-width: 680px) {
+  .bottom-dock {
+    width: calc(100% - 24px);
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .bottom-nav {
+    border-radius: 16px;
+    padding: 4px;
+  }
+}
+
+@media (max-width: 540px) {
+  .stats-panel .week-row {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+}

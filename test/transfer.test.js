@@ -72,6 +72,16 @@ for (const format of ["txt", "tsv"]) {
     assert.deepEqual(importDeck(file).cards, [card]);
     assert.deepEqual(importDeck(exportDeck(deck, [], [], format)).decks, [deck]);
   });
+
+  test(`${format.toUpperCase()} keeps source links and alternative answers in decks and backups`, () => {
+    const withSource = { ...deck, sourceUrl: "https://example.com/story" };
+    const withAlternatives = { ...card, alternatives: "work itself out\nend well" };
+    const library = { ...state, decks: [withSource], cards: [withAlternatives] };
+    assert.deepEqual(importBackup(exportBackup(library, format)), library);
+    const imported = importDeck(exportDeck(withSource, [withAlternatives], [review], format));
+    assert.deepEqual(imported.decks, [withSource]);
+    assert.deepEqual(imported.cards, [withAlternatives]);
+  });
 }
 
 test("Legacy exports distinguish a missing first-learned field from an explicit blank", () => {

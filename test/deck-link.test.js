@@ -72,3 +72,33 @@ test("An update changes publisher fields and keeps local edits and moved cards",
   assert.deepEqual(plan.added.map(card => card.id), ["source-5"]);
   assert.deepEqual(plan.bindings.map(binding => binding[1]), ["local-1", "local-4"]);
 });
+
+test("Published links sign the source URL and maintain alternative answers across updates", async () => {
+  const { deckBinding, deckSharingMetadata, planDeckUpdate, publishDeckLink } = await import("../src/deck-link.js");
+  const { gunzipSync } = await import("node:zlib");
+  const deck = { name: "Published words", sourceUrl: "https://example.com/article" };
+  const card = { id: "card-1", front: "make headway", back: "Make progress.", alternatives: "make progress" };
+  const first = await publishDeckLink(deck, [card]);
+  assert.match(first.payload, /^[gj]3\./);
+  const shared = await decodeDeckLink(first.payload);
+  assert.equal(shared.sourceUrl, deck.sourceUrl);
+  assert.equal(shared.cards[0].alternatives, card.alternatives);
+
+  const local = { ...shared.cards[0], id: "local-1" };
+  const subscription = deckSharingMetadata({ subscription: {
+    ...shared.source, name: deck.name, sourceUrl: shared.sourceUrl, bindings: [deckBinding(shared.cards[0], local.id)]
+  } }).subscription;
+  assert.equal(subscription.sourceUrl, deck.sourceUrl);
+
+  const revised = await publishDeckLink({ ...deck, publication: first.publication }, [{ ...card, alternatives: "gain ground" }]);
+  assert.equal(revised.publication.key, first.publication.key);
+  assert.ok(revised.publication.revision > first.publication.revision);
+  const update = await decodeDeckLink(revised.payload);
+  assert.deepEqual(planDeckUpdate({ subscription }, [local], update).matched.get(local.id), { alternatives: "gain ground" });
+  assert.equal(planDeckUpdate({ subscription }, [{ ...local, alternatives: "personal answer" }], update).matched.size, 0);
+
+  const bytes = Buffer.from(revised.payload.slice(3), "base64url");
+  const body = JSON.parse((revised.payload.startsWith("g") ? gunzipSync(bytes) : bytes).toString());
+  body[3] = "https://example.com/other";
+  await assert.rejects(decodeDeckLink("j3." + Buffer.from(JSON.stringify(body)).toString("base64url")), /damaged/);
+});

@@ -120,7 +120,16 @@
     .telegram-handle{position:relative}
     .telegram-hat{position:absolute;top:-11px;left:-3px;width:19px;pointer-events:none;transform:rotate(-12deg)}
     .telegram-hat svg{width:100%;height:auto;stroke:none}
+    .today-short-review{margin-inline-start:4px;vertical-align:bottom}
+    .deck-source{font-size:13px;margin-top:8px;color:var(--muted)}
+    .deck-source a{color:inherit;text-underline-offset:3px}
+    .shared-deck-preview{display:grid;gap:8px;margin:12px 0}
+    .shared-deck-preview dl{display:grid;gap:8px}
+    .shared-deck-preview dl div{padding:9px 12px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+    .shared-deck-preview dt{font-weight:750}
+    .shared-deck-preview dd{color:var(--muted);font-size:13px}
   </style>
+  <link rel="stylesheet" href="/src/panels.css">
 </head>
 <body>
   <header class="site-header shell">
@@ -155,15 +164,15 @@
     </nav>
   </div>
 
-  <dialog id="deckDialog" aria-labelledby="deckDialogTitle"><form id="deckForm" class="dialog-body" novalidate><div class="dialog-header"><h2 id="deckDialogTitle">New category</h2><button class="icon-button" type="button" data-close="deckDialog" aria-label="Close category form"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><input type="hidden" id="deckId"><div class="form-field"><label for="deckName">Category name</label><input id="deckName" maxlength="100" autocomplete="off" placeholder="e.g. Legal English" required></div><p class="form-error" id="deckError" role="alert"></p><div class="dialog-actions"><button class="button" type="button" data-close="deckDialog">Cancel</button><button class="button button-primary" type="submit">Save category</button></div></form></dialog>
+  <dialog id="deckDialog" aria-labelledby="deckDialogTitle"><form id="deckForm" class="dialog-body" novalidate><div class="dialog-header"><h2 id="deckDialogTitle">New category</h2><button class="icon-button" type="button" data-close="deckDialog" aria-label="Close category form"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><input type="hidden" id="deckId"><div class="form-field"><label for="deckName">Category name</label><input id="deckName" maxlength="100" autocomplete="off" placeholder="e.g. Legal English" required></div><div class="form-field"><label for="deckSourceUrl">Source link <span class="field-help">· optional</span></label><input id="deckSourceUrl" type="url" maxlength="2000" autocomplete="off" placeholder="https://…"></div><p class="form-error" id="deckError" role="alert"></p><div class="dialog-actions"><button class="button" type="button" data-close="deckDialog">Cancel</button><button class="button button-primary" type="submit">Save category</button></div></form></dialog>
 
-  <dialog id="cardDialog" aria-labelledby="cardDialogTitle"><form id="cardForm" class="dialog-body" novalidate><div class="dialog-header"><h2 id="cardDialogTitle">Add a word</h2><button class="icon-button" type="button" data-close="cardDialog" aria-label="Close card form"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><input type="hidden" id="cardId"><div class="form-field"><label for="cardDeckId">Category</label><select id="cardDeckId" required></select></div><div class="form-field"><label for="cardFront">Front · word or phrase</label><input id="cardFront" maxlength="300" autocomplete="off" placeholder="to read between the lines" required></div><div class="form-field"><label for="cardBack">Back · definition or translation</label><textarea id="cardBack" maxlength="2000" placeholder="to understand a meaning that is implied rather than stated directly" required></textarea></div><div class="form-field"><label for="cardContext">Context <span style="font-weight:400;color:var(--muted)">· optional</span></label><textarea id="cardContext" maxlength="3000" placeholder="Her message was short, but I could read between the lines."></textarea></div><div class="form-field"><label for="cardCollocations">Collocations <span style="font-weight:400;color:var(--muted)">· optional</span></label><span class="field-help" id="collocationsHelp">One per line. Use ~ where the target word or phrase belongs.</span><textarea id="cardCollocations" maxlength="3000" aria-describedby="collocationsHelp" placeholder="~ an idea&#10;come up with ~"></textarea></div><p class="form-error" id="cardError" role="alert"></p><div class="dialog-actions"><button class="button button-quiet button-danger delete-card-action hidden" id="deleteCardButton" type="button" data-action="delete-card">Delete word</button><button class="button" type="button" data-close="cardDialog">Cancel</button><button class="button button-primary" type="submit">Save word</button></div></form></dialog>
+  <dialog id="cardDialog" aria-labelledby="cardDialogTitle"><form id="cardForm" class="dialog-body" novalidate><div class="dialog-header"><h2 id="cardDialogTitle">Add a word</h2><button class="icon-button" type="button" data-close="cardDialog" aria-label="Close card form"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><input type="hidden" id="cardId"><div class="form-field"><label for="cardDeckId">Category</label><select id="cardDeckId" required></select></div><div class="form-field"><label for="cardFront">Front · word or phrase</label><input id="cardFront" maxlength="300" autocomplete="off" placeholder="to read between the lines" required></div><div class="form-field"><label for="cardBack">Back · definition or translation</label><textarea id="cardBack" maxlength="2000" placeholder="to understand a meaning that is implied rather than stated directly" required></textarea></div><div class="form-field"><label for="cardContext">Context <span style="font-weight:400;color:var(--muted)">· optional</span></label><textarea id="cardContext" maxlength="3000" placeholder="Her message was short, but I could read between the lines."></textarea></div><div class="form-field"><label for="cardCollocations">Collocations <span style="font-weight:400;color:var(--muted)">· optional</span></label><span class="field-help" id="collocationsHelp">One per line. Use ~ where the target word or phrase belongs.</span><textarea id="cardCollocations" maxlength="3000" aria-describedby="collocationsHelp" placeholder="~ an idea&#10;come up with ~"></textarea></div><div class="form-field"><label for="cardAlternatives">Accepted alternatives <span class="field-help">· optional</span></label><span class="field-help" id="alternativesHelp">Add one equivalent word or phrase per line.</span><textarea id="cardAlternatives" maxlength="3000" aria-describedby="alternativesHelp"></textarea></div><p class="form-error" id="cardError" role="alert"></p><div class="dialog-actions"><button class="button button-quiet button-danger delete-card-action hidden" id="deleteCardButton" type="button" data-action="delete-card">Delete word</button><button class="button" type="button" data-close="cardDialog">Cancel</button><button class="button button-primary" type="submit">Save word</button></div></form></dialog>
 
   <dialog id="categoryDialog" aria-labelledby="categoryDialogTitle"><form id="categoryForm" class="dialog-body"><div class="dialog-header"><div><h2 id="categoryDialogTitle">Choose categories</h2><p class="settings-description">Study and browse only the words you need.</p></div><button class="icon-button" type="button" data-close="categoryDialog" aria-label="Close category selection"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="category-checks" id="categoryChecks"></div><div class="selection-actions"><button class="button button-quiet" type="button" data-action="select-all">Select all</button><button class="button button-quiet" type="button" data-action="select-none">Clear</button></div><div class="dialog-actions"><button class="button" type="button" data-close="categoryDialog">Cancel</button><button class="button button-primary" type="submit">Done</button></div></form></dialog>
 
   <dialog id="goalDialog" aria-labelledby="goalDialogTitle"><form id="goalForm" class="dialog-body" novalidate><div class="dialog-header"><h2 id="goalDialogTitle">Daily new-word goal</h2><button class="icon-button" type="button" data-close="goalDialog" aria-label="Close daily goal"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><p class="dialog-description">Choose a sustainable target. Your streak grows when you meet it.</p><div class="form-field"><label for="goalInput">New words per day</label><input class="number-input" type="number" id="goalInput" min="1" max="100" step="1" required></div><p class="form-error" id="goalError" role="alert"></p><div class="dialog-actions"><button class="button" type="button" data-close="goalDialog">Cancel</button><button class="button button-primary" type="submit">Save goal</button></div></form></dialog>
 
-  <dialog id="confirmDialog" aria-labelledby="confirmTitle"><div class="dialog-body"><div class="dialog-header"><h2 id="confirmTitle">Are you sure?</h2><button class="icon-button" type="button" data-close="confirmDialog" aria-label="Close confirmation"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><p class="dialog-description" id="confirmDescription"></p><div class="dialog-actions"><button class="button" type="button" data-close="confirmDialog">Cancel</button><button class="button button-primary" id="confirmButton" type="button" data-action="confirm">Confirm</button></div></div></dialog>
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle"><div class="dialog-body"><div class="dialog-header"><h2 id="confirmTitle">Are you sure?</h2><button class="icon-button" type="button" data-close="confirmDialog" aria-label="Close confirmation"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><p class="dialog-description" id="confirmDescription"></p><div class="shared-deck-preview hidden" id="confirmPreview"></div><div class="dialog-actions"><button class="button" type="button" data-close="confirmDialog">Cancel</button><button class="button button-primary" id="confirmButton" type="button" data-action="confirm">Confirm</button></div></div></dialog>
   <dialog id="shareDeckDialog" aria-labelledby="shareDeckTitle">
     <div class="dialog-body">
       <div class="dialog-header"><h2 id="shareDeckTitle">Share deck</h2><button class="icon-button" type="button" data-close="shareDeckDialog" aria-label="Close deck sharing"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div>
@@ -189,12 +198,13 @@
   <script type="module" src="/src/speech-engine.js"></script>
   <script type="module" src="/src/transfer.js"></script>
   <script type="module">
+    import { gradeAnswer, isAcceptedAnswer, normalizeAlternatives } from "/src/answer-grading.js";
     import { enableClubAudio, prepareClubAudio, clubClip } from "/src/club-audio.js";
     import { fetchClubArchive, isClubArchive, parseClubArchive } from "/src/club-archive.js";
-    import { deckBinding, deckContent, decodeDeckLink, deckSharingMetadata, planDeckUpdate, publishDeckLink } from "/src/deck-link.js";
+    import { deckBinding, deckContent, decodeDeckLink, deckSharingMetadata, normalizeSourceUrl, planDeckUpdate, publishDeckLink } from "/src/deck-link.js";
     (()=>{
       "use strict";
-      const STORAGE_KEY="still.app.v1",SCHEMA_VERSION=1,DAY=86400000;
+      const STORAGE_KEY="still.app.v1",SCHEMA_VERSION=1,DAY=86400000,QUICK_REVIEW_LIMIT=10;
       const $=s=>document.querySelector(s),view=$("#view");
       const icons={plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>',back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>',next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>',edit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"></path><path d="m14 7 3 3"></path></svg>',trash:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 14H7L6 7m4 4v6m4-6v6"></path></svg>',check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>',play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"></path></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"></path></svg>'};
       const themes={warm:{name:"Warm Paper",bg:"#f5f2eb",surface:"#fbfaf6",ink:"#272521",muted:"#615d55",accent:"#95591f",line:"#d8d1c5",onAccent:"#fffaf0"},sage:{name:"Soft Sage",bg:"#b0c6b3",surface:"#e1e8de",ink:"#20251f",muted:"#455247",accent:"#8f3047",line:"#91a995",onAccent:"#fff8f4"},lavender:{name:"Dusty Lavender",bg:"#d9d3dc",surface:"#efebef",ink:"#2c282e",muted:"#5c5360",accent:"#76516f",line:"#bcb2c0",onAccent:"#fff9ff"},midnight:{name:"Midnight Ink",bg:"#0b0c0c",surface:"#191b1a",ink:"#f9fafa",muted:"#b5bab6",accent:"#ee9833",line:"#383c39",onAccent:"#20170d"},espresso:{name:"Espresso Cream",bg:"#302a25",surface:"#443b33",ink:"#f4ecdd",muted:"#c9bca9",accent:"#e7b47e",line:"#62554a",onAccent:"#302218"},
@@ -360,8 +370,8 @@
         if(!data||data.schemaVersion!==1||!Array.isArray(data.decks)||!Array.isArray(data.cards)||!Array.isArray(data.reviews))throw new Error("This file is not a valid Still backup.");
         const deckIds=new Set(),cardDeckIds=new Map(),reviewIds=new Set();
         const iso=(v,label)=>{if(typeof v!=="string"||!Number.isFinite(Date.parse(v)))throw new Error(`A ${label} timestamp is invalid.`);return new Date(v).toISOString()};
-        const decks=data.decks.map(d=>{if(!d||typeof d.id!=="string"||!d.id||deckIds.has(d.id)||typeof d.name!=="string"||!d.name.trim())throw new Error("The backup contains an invalid category.");deckIds.add(d.id);return{id:d.id,name:d.name.trim(),createdAt:iso(d.createdAt,"category"),updatedAt:iso(d.updatedAt,"category"),...deckSharingMetadata(d)}});
-        const cards=data.cards.map(c=>{if(!c||typeof c.id!=="string"||!c.id||cardDeckIds.has(c.id)||!deckIds.has(c.deckId)||typeof c.front!=="string"||!c.front.trim()||typeof c.back!=="string"||!c.back.trim())throw new Error("The backup contains an invalid card.");cardDeckIds.set(c.id,c.deckId);const s=c.srs||{};const last=s.lastReviewedAt?iso(s.lastReviewedAt,"review"):null;const first=s.firstLearnedAt===undefined?last:s.firstLearnedAt?iso(s.firstLearnedAt,"learning"):null;return{id:c.id,deckId:c.deckId,front:c.front.trim(),back:c.back.trim(),context:typeof c.context==="string"?c.context:"",collocations:typeof c.collocations==="string"?c.collocations:"",createdAt:iso(c.createdAt,"card"),updatedAt:iso(c.updatedAt,"card"),dueAt:s.status==="excluded"?null:iso(c.dueAt,"due"),srs:migrateSRS({...s,lastReviewedAt:last,firstLearnedAt:first,introducedAt:s.introducedAt?iso(s.introducedAt,"first encounter"):null})}});
+        const decks=data.decks.map(d=>{if(!d||typeof d.id!=="string"||!d.id||deckIds.has(d.id)||typeof d.name!=="string"||!d.name.trim())throw new Error("The backup contains an invalid category.");deckIds.add(d.id);return{id:d.id,name:d.name.trim(),createdAt:iso(d.createdAt,"category"),updatedAt:iso(d.updatedAt,"category"),...deckSharingMetadata(d),...deckSourceFields(d.sourceUrl)}});
+        const cards=data.cards.map(c=>{if(!c||typeof c.id!=="string"||!c.id||cardDeckIds.has(c.id)||!deckIds.has(c.deckId)||typeof c.front!=="string"||!c.front.trim()||typeof c.back!=="string"||!c.back.trim())throw new Error("The backup contains an invalid card.");cardDeckIds.set(c.id,c.deckId);const s=c.srs||{};const last=s.lastReviewedAt?iso(s.lastReviewedAt,"review"):null;const first=s.firstLearnedAt===undefined?last:s.firstLearnedAt?iso(s.firstLearnedAt,"learning"):null;return{id:c.id,deckId:c.deckId,front:c.front.trim(),back:c.back.trim(),context:typeof c.context==="string"?c.context:"",collocations:typeof c.collocations==="string"?c.collocations:"",...alternativeFields(c.alternatives),createdAt:iso(c.createdAt,"card"),updatedAt:iso(c.updatedAt,"card"),dueAt:s.status==="excluded"?null:iso(c.dueAt,"due"),srs:migrateSRS({...s,lastReviewedAt:last,firstLearnedAt:first,introducedAt:s.introducedAt?iso(s.introducedAt,"first encounter"):null})}});
         const reviews=data.reviews.map(r=>{if(!r||!cardDeckIds.has(r.cardId)||!["Again","Hard","Good","Easy"].includes(r.rating))throw new Error("The backup contains an invalid review record.");const activity=r.activity==="learn"?"learn":"review",id=typeof r.id==="string"&&r.id&&!reviewIds.has(r.id)?r.id:uid();reviewIds.add(id);return{id,cardId:r.cardId,deckId:cardDeckIds.get(r.cardId),rating:r.rating,reviewedAt:iso(r.reviewedAt,"review"),nextDueAt:iso(r.nextDueAt,"next review"),activity,learned:r.learned===true,mode:typeof r.mode==="string"?r.mode:"mixed"}});
         // Older versions could copy a failed learning attempt into firstLearnedAt on reload.
         const learningCards=new Map(cards.filter(c=>c.srs.status==="learning"&&c.srs.firstLearnedAt&&c.srs.learningAttempts>0).map(c=>[c.id,c]));
@@ -424,7 +434,7 @@
       function renderLearn(){
         if(!state.decks.length){
           clearTimeout(dueTodayTimer);
-          view.innerHTML=`<div class="today-page"><section class="today-plan" aria-labelledby="todayTitle"><div>
+          view.innerHTML=`<div class="today-page"><section class="today-plan panel" aria-labelledby="todayTitle"><div>
             <h1 id="todayTitle">Today</h1><p class="today-progress">Add a deck to start practicing.</p>
             <button class="button button-primary today-main-action" type="button" data-tab="vocabulary">Open Vocabulary</button>
           </div></section></div>`;
@@ -432,7 +442,7 @@
         }
         const progressData=chartData(state.preferences.statsRange);
         view.innerHTML=`<div class="today-page">
-          <section class="today-plan" aria-labelledby="todayTitle">
+          <section class="today-plan panel" aria-labelledby="todayTitle">
             <div>
               <h1 id="todayTitle">Today</h1>
               <div class="today-progress">
@@ -440,6 +450,7 @@
                 <span class="progress-track" aria-hidden="true"><span id="todayProgressFill" class="progress-value"></span></span>
               </div>
               <button class="button button-primary today-main-action" id="todayAction" type="button"></button>
+              <button class="button button-quiet today-short-review hidden" type="button" id="todayQuickReview" data-action="quick-review">Review ${QUICK_REVIEW_LIMIT}</button>
               <p class="today-complete hidden" id="todayComplete"></p>
             </div>
             <div class="today-reviews">
@@ -451,17 +462,19 @@
               <button class="today-inline-action" id="todayReview" type="button">Open Review ${icons.next}</button>
               <button class="today-inline-action hidden" id="todayLearnInstead" type="button"></button>
             </div>
+            <div class="today-settings" aria-label="Study settings" role="group">
+              <button type="button" data-action="choose-categories">${modeIcon("categories")}<span id="todayCategories"></span></button>
+              <button type="button" data-action="edit-goal">${icons.edit}<span id="todayGoal"></span></button>
+            </div>
           </section>
-          <div class="today-settings" aria-label="Study settings" role="group">
-            <button type="button" data-action="choose-categories">${modeIcon("categories")}<span id="todayCategories"></span></button>
-            <button type="button" data-action="edit-goal">${icons.edit}<span id="todayGoal"></span></button>
-          </div>
           <section class="today-modes" aria-labelledby="todayModesTitle">
             <h2 id="todayModesTitle">Other ways to study</h2>
-            ${modeRow("mixed","Mixed mode","Review due words, then learn new ones","mixed")}
-            ${modeRow("context","Vocabulary in Action","Complete the sentence with the missing word","typing")}
-            ${modeRow("browse","Browse flashcards","Flip through your cards at your own pace","browse")}
-            ${modeRow("handsfree","Hands-free mode","Listen as the cards advance","handsfree")}
+            <div class="mode-group panel">
+              ${modeRow("mixed","Mixed mode","Review due words, then learn new ones","mixed")}
+              ${modeRow("context","Vocabulary in Action","Complete the sentence with the missing word","typing")}
+              ${modeRow("browse","Browse flashcards","Flip through your cards at your own pace","browse")}
+              ${modeRow("handsfree","Hands-free mode","Listen as the cards advance","handsfree")}
+            </div>
           </section>
           <section class="today-stats" aria-labelledby="todayStatsTitle"><h2 id="todayStatsTitle">Your progress</h2>${statsHTML(progressData)}</section>
         </div>`;
@@ -502,6 +515,7 @@
         const learnLabel=resume?"Resume practice":newCount?`Learn ${plural(newCount,"new word")}`:"";
         const primaryLabel=categories.length?(ready?`Review ${plural(ready,"word")}`:learnLabel):"Choose categories";
         setTodayAction(primary,primaryLabel,ready?"review":learnLabel?"learn":null);
+        $("#todayQuickReview").classList.toggle("hidden",ready<=QUICK_REVIEW_LIMIT);
         setTodayAction($("#todayLearnInstead"),ready?learnLabel:"",ready&&learnLabel?"learn":null);
         const review=$("#todayReview");
         review.classList.toggle("hidden",ready>0||!categories.length);
@@ -523,7 +537,7 @@
         if(laterLabel.textContent!==nextLabel)laterLabel.textContent=nextLabel;
         dueTodayTimer=setTimeout(updateDueToday,Math.max(1,Math.min(nextDue,endOfToday)-now));
       }
-      function statsHTML(data){const streak=streakStats(),goal=dailyGoal(),learned=learnedToday(),progress=Math.min(1,learned/goal),circumference=2*Math.PI*28,range=state.preferences.statsRange,totalNew=data.reduce((s,b)=>s+b.newCount,0),totalReviews=data.reduce((s,b)=>s+b.reviewCount,0);return`<section class="stats-panel" aria-label="Learning statistics"><div class="week-row">${weekHTML()}</div><div class="streak-grid"><div class="streak-item"><span class="streak-label">Current streak</span><strong class="streak-value">${streak.current} <small>${streak.current===1?"day":"days"}</small></strong></div><div class="streak-item"><span class="streak-label">Best streak</span><strong class="streak-value">${streak.best} <small>${streak.best===1?"day":"days"} in a row</small></strong></div></div><div class="goal-row"><svg class="goal-ring" viewBox="0 0 68 68" aria-hidden="true"><circle class="ring-base" cx="34" cy="34" r="28"></circle><circle class="ring-value" cx="34" cy="34" r="28" stroke-dasharray="${circumference}" stroke-dashoffset="${circumference*(1-progress)}"></circle></svg><div><span class="goal-title">New words learned today</span><div class="goal-number">${learned}<span> / ${goal}</span></div></div><button class="icon-button" type="button" data-action="edit-goal" aria-label="Edit daily new-word goal">${icons.edit}</button></div><div class="range-tabs" aria-label="Statistics period">${[["7","7 days"],["30","30 days"],["90","90 days"],["all","All time"]].map(([id,label])=>`<button class="range-tab" type="button" data-action="stats-range" data-range="${id}" aria-pressed="${range===id}">${label}</button>`).join("")}</div><div class="chart-wrap"></div><div class="chart-legend"><span class="legend-item"><span class="legend-dot"></span>New words learned</span><span class="legend-item"><span class="legend-dot review"></span>Reviews completed</span></div><div class="stats-totals"><div class="stat-total"><span>Total words</span><strong>${state.cards.length}</strong></div><div class="stat-total"><span>New in period</span><strong>${totalNew}</strong></div><div class="stat-total"><span>Reviews in period</span><strong>${totalReviews}</strong></div></div></section>`}
+      function statsHTML(data){const streak=streakStats(),goal=dailyGoal(),learned=learnedToday(),progress=Math.min(1,learned/goal),circumference=2*Math.PI*28,range=state.preferences.statsRange,totalNew=data.reduce((s,b)=>s+b.newCount,0),totalReviews=data.reduce((s,b)=>s+b.reviewCount,0);return`<section class="stats-panel panel" aria-label="Learning statistics"><div class="week-row">${weekHTML()}</div><div class="streak-grid"><div class="streak-item"><span class="streak-label">Current streak</span><strong class="streak-value">${streak.current} <small>${streak.current===1?"day":"days"}</small></strong></div><div class="streak-item"><span class="streak-label">Best streak</span><strong class="streak-value">${streak.best} <small>${streak.best===1?"day":"days"} in a row</small></strong></div></div><div class="goal-row"><svg class="goal-ring" viewBox="0 0 68 68" aria-hidden="true"><circle class="ring-base" cx="34" cy="34" r="28"></circle><circle class="ring-value" cx="34" cy="34" r="28" stroke-dasharray="${circumference}" stroke-dashoffset="${circumference*(1-progress)}"></circle></svg><div><span class="goal-title">New words learned today</span><div class="goal-number">${learned}<span> / ${goal}</span></div></div><button class="icon-button" type="button" data-action="edit-goal" aria-label="Edit daily new-word goal">${icons.edit}</button></div><div class="range-tabs" aria-label="Statistics period">${[["7","7 days"],["30","30 days"],["90","90 days"],["all","All time"]].map(([id,label])=>`<button class="range-tab" type="button" data-action="stats-range" data-range="${id}" aria-pressed="${range===id}">${label}</button>`).join("")}</div><div class="chart-wrap"></div><div class="chart-legend"><span class="legend-item"><span class="legend-dot"></span>New words learned</span><span class="legend-item"><span class="legend-dot review"></span>Reviews completed</span></div><div class="stats-totals"><div class="stat-total"><span>Total words</span><strong>${state.cards.length}</strong></div><div class="stat-total"><span>New in period</span><strong>${totalNew}</strong></div><div class="stat-total"><span>Reviews in period</span><strong>${totalReviews}</strong></div></div></section>`}
       function weekHTML(){const today=new Date(),monday=addDays(today,-((today.getDay()+6)%7));return Array.from({length:7},(_,i)=>{const d=addDays(monday,i),key=dateKey(d),met=goalMet(key),current=key===dateKey(today);return`<div class="week-day ${met?"is-met":""} ${current?"is-today":""}" title="${met?"Daily goal met":"Daily goal not met"}"><span>${d.toLocaleDateString("en",{weekday:"short"})}</span><span class="day-circle">${d.getDate()}</span></div>`}).join("")}
       function streakStats(){const met=new Set();const keys=[...new Set(learnedEvents().map(r=>dateKey(r.reviewedAt)))].sort();for(const key of keys)if(goalMet(key))met.add(key);let cursor=new Date();if(!met.has(dateKey(cursor)))cursor=addDays(cursor,-1);let current=0;while(met.has(dateKey(cursor))){current++;cursor=addDays(cursor,-1)}let best=0,run=0;if(keys.length){cursor=addDays(new Date(keys[0]+"T12:00:00"),0);const end=new Date();while(cursor<=end){if(met.has(dateKey(cursor))){run++;best=Math.max(best,run)}else run=0;cursor=addDays(cursor,1)}}return{current,best}}
       function chartData(range){const today=new Date();today.setHours(12,0,0,0);let buckets=[];const daily=(start,count)=>{for(let i=0;i<count;i++){const s=addDays(start,i);buckets.push({start:s,end:addDays(s,1),label:s.toLocaleDateString("en",{day:"numeric",month:"short"}),short:s.toLocaleDateString("en",{weekday:"short"})})}};if(range==="7")daily(addDays(today,-6),7);else if(range==="30")daily(addDays(today,-29),30);else if(range==="90"){const start=addDays(today,-89);for(let s=start;s<=today;s=addDays(s,7))buckets.push({start:s,end:addDays(s,7),label:s.toLocaleDateString("en",{day:"numeric",month:"short"}),short:s.toLocaleDateString("en",{day:"numeric",month:"short"})})}else{const dates=state.reviews.map(r=>new Date(r.reviewedAt));let start=dates.length?new Date(Math.min(...dates.map(d=>d.getTime()))):addDays(today,-6);start.setHours(12,0,0,0);const span=Math.max(1,Math.ceil((today-start)/DAY)+1);if(span<=31)daily(start,span);else if(span<=120){for(let s=start;s<=today;s=addDays(s,7))buckets.push({start:s,end:addDays(s,7),label:s.toLocaleDateString("en",{day:"numeric",month:"short"}),short:s.toLocaleDateString("en",{day:"numeric",month:"short"})})}else{let s=new Date(start.getFullYear(),start.getMonth(),1,12);while(s<=today){const end=new Date(s.getFullYear(),s.getMonth()+1,1,12);buckets.push({start:s,end,label:s.toLocaleDateString("en",{month:"short",year:"2-digit"}),short:s.toLocaleDateString("en",{month:"short"})});s=end}}}return buckets.map(b=>{let newCount=0,reviewCount=0;const ids=new Set();for(const r of state.reviews){const d=new Date(r.reviewedAt);if(d>=b.start&&d<b.end){if(r.learned&&!ids.has(r.cardId)){ids.add(r.cardId);newCount++}if(r.activity==="review")reviewCount++}}return{...b,newCount,reviewCount}})}
@@ -575,21 +589,26 @@
         if(!state.decks.some(deck=>deck.id===vocabularyFilters.category))vocabularyFilters.category="";
         const heading=`<div class="page-heading vocab-page-heading"><h1>Vocabulary</h1><div class="page-heading-actions"><button class="button" type="button" data-action="import-link">Import from link</button><label class="button" for="importDeckFile">Import deck</label></div></div>`;
         if(!state.decks.length){
-          view.innerHTML=`${heading}<section class="empty-state"><h3>Your library is empty.</h3>
+          view.innerHTML=`${heading}<section class="empty-state panel"><h3>Your library is empty.</h3>
             <p>Create a category, import a deck file, or open a shared deck link.</p>
             <button class="button button-primary" type="button" data-action="new-deck">${icons.plus}Add category</button>
           </section>`;
           return
         }
         view.innerHTML=`${heading}
-          <div class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><label class="sr-only" for="searchWords">Search for words</label><input id="searchWords" type="search" autocomplete="off" placeholder="Search for words…" value="${esc(vocabularyFilters.query)}"></div>
-          <div class="vocab-filters" role="group" aria-label="Vocabulary filters">
-            <label for="vocabCategory">Category<select class="voice-select" id="vocabCategory"><option value="">All categories</option>${state.decks.map(deck=>`<option value="${esc(deck.id)}">${esc(deck.name)}</option>`).join("")}</select></label>
-            <label for="vocabStatus">Status<select class="voice-select" id="vocabStatus">${vocabularyStatuses.map(([value,label])=>`<option value="${value}">${label}</option>`).join("")}</select></label>
-            <button class="button" type="button" data-action="clear-vocab-filters">Clear filters</button>
+          <div class="vocab-tools panel">
+            <div class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><label class="sr-only" for="searchWords">Search for words</label><input id="searchWords" type="search" autocomplete="off" placeholder="Search for words…" value="${esc(vocabularyFilters.query)}"></div>
+            <div class="vocab-filters" role="group" aria-label="Vocabulary filters">
+              <label for="vocabCategory">Category<select class="voice-select" id="vocabCategory"><option value="">All categories</option>${state.decks.map(deck=>`<option value="${esc(deck.id)}">${esc(deck.name)}</option>`).join("")}</select></label>
+              <label for="vocabStatus">Status<select class="voice-select" id="vocabStatus">${vocabularyStatuses.map(([value,label])=>`<option value="${value}">${label}</option>`).join("")}</select></label>
+              <button class="button" type="button" data-action="clear-vocab-filters">Clear filters</button>
+            </div>
           </div>
-          <button class="button button-quiet" type="button" data-action="new-deck" style="margin-bottom:12px;padding-left:0">${icons.plus}Add category</button>
-          <p class="vocab-count" id="vocabularyCount" role="status"></p><section class="vocabulary-list" id="vocabularyContent"></section>`;
+          <div class="vocab-library panel">
+            <button class="button button-quiet vocab-add-category" type="button" data-action="new-deck">${icons.plus}Add category</button>
+            <p class="vocab-count" id="vocabularyCount" role="status"></p>
+            <section class="vocabulary-list" id="vocabularyContent"></section>
+          </div>`;
         $("#vocabCategory").value=vocabularyFilters.category;
         $("#vocabStatus").value=vocabularyFilters.status;
         renderVocabularyResults()
@@ -605,6 +624,7 @@
         const filtering=Boolean(q||category||status);
         results.classList.toggle("vocab-result",filtering);
         count.classList.toggle("hidden",!filtering);
+        $('[data-action="clear-vocab-filters"]').classList.toggle("hidden",!filtering);
         if(!filtering){count.textContent="";results.innerHTML=vocabularyCategories();return}
         const cards=state.cards.filter(card=>(!category||card.deckId===category)&&(!status||vocabularyStatus(card)===status)&&
           (!q||`${card.front} ${card.back} ${card.context} ${card.collocations||""}`.toLowerCase().includes(q)));
@@ -622,35 +642,39 @@
         renderVocabularyResults()
       }
       function vocabularyCategories(){if(!state.decks.length)return`<div class="empty-state"><h3>A fresh vocabulary.</h3><p>Create a category, then add the words you want to make your own.</p></div>`;return state.decks.map(d=>{const cards=deckCards(d.id),learned=cards.filter(c=>c.srs.firstLearnedAt).length,percent=cards.length?Math.round(learned/cards.length*100):0;return`<article class="category-item"><button class="category-open" type="button" data-action="open-deck" data-id="${esc(d.id)}"><span class="category-name">${esc(d.name)}</span><span class="category-meta">${plural(cards.length,"word")} · ${learned} learned</span></button><span class="category-progress">${percent}%</span><span class="row-chevron">${icons.next}</span></article>`}).join("")}
-      function renderDeck(){const deck=state.decks.find(d=>d.id===route.deckId);if(!deck){navigate("vocabulary");return}const cards=deckCards(deck.id).sort((a,b)=>a.createdAt.localeCompare(b.createdAt)),due=cards.filter(c=>isReviewCard(c)&&isDue(c)).length;view.innerHTML=`<button class="back-link" type="button" data-tab="vocabulary">${icons.back}Vocabulary</button><section class="detail-header"><div><h1 class="detail-title">${esc(deck.name)}</h1><p class="detail-subtitle">${plural(cards.length,"word")} · ${due?plural(due,"review")+" due":"no reviews due"}</p></div><div class="detail-actions"><button class="button button-quiet" type="button" data-action="share-deck" data-id="${esc(deck.id)}">${deck.publication?"Share update":"Share deck"}</button><button class="button button-quiet" type="button" data-action="export-deck-txt" data-id="${esc(deck.id)}">Export TXT</button><button class="button button-quiet" type="button" data-action="export-deck-tsv" data-id="${esc(deck.id)}">Export TSV</button><button class="button button-quiet" type="button" data-action="rename-deck" data-id="${esc(deck.id)}">${icons.edit}Rename</button><button class="button button-quiet" type="button" data-action="reset-deck-progress" data-id="${esc(deck.id)}">Reset progress</button><button class="button button-quiet button-danger" type="button" data-action="delete-deck" data-id="${esc(deck.id)}">${icons.trash}Delete</button><button class="button button-primary" type="button" data-action="new-card" data-id="${esc(deck.id)}">${icons.plus}Add word</button></div></section><section><div class="card-list-header"><h2>Words in this category</h2><span class="section-meta">Editing does not reset scheduling</span></div>${cards.length?cards.map(c=>`<article class="card-row"><div><h3 class="card-front-text">${esc(c.front)}</h3><span class="card-due">${dueLabel(c)}</span>${practiceWordButton(c)}</div><p class="card-back-text">${esc(c.back)}</p><div class="row-actions"><button class="icon-button" type="button" data-action="edit-card" data-id="${esc(c.id)}" aria-label="Edit ${esc(c.front)}">${icons.edit}</button></div></article>`).join(""):`<div class="empty-state"><h3>Start with one useful word.</h3><p>A definition and a personal example will make it easier to recall later.</p><button class="button button-primary" type="button" data-action="new-card" data-id="${esc(deck.id)}">${icons.plus}Add your first word</button></div>`}</section>`}
+      function renderDeck(){const deck=state.decks.find(d=>d.id===route.deckId);if(!deck){navigate("vocabulary");return}const cards=deckCards(deck.id).sort((a,b)=>a.createdAt.localeCompare(b.createdAt)),due=cards.filter(c=>isReviewCard(c)&&isDue(c)).length;view.innerHTML=`<button class="back-link" type="button" data-tab="vocabulary">${icons.back}Vocabulary</button><section class="detail-header panel"><div><h1 class="detail-title">${esc(deck.name)}</h1><p class="detail-subtitle">${plural(cards.length,"word")} · ${due?plural(due,"review")+" due":"no reviews due"}</p>${sourceLinkHTML(deck.sourceUrl)}</div><div class="detail-actions">${cards.length?`<button class="button button-primary" type="button" data-action="study-deck" data-id="${esc(deck.id)}">Study this deck</button>`:""}<button class="button button-quiet" type="button" data-action="share-deck" data-id="${esc(deck.id)}">${deck.publication?"Share update":"Share deck"}</button><button class="button button-quiet" type="button" data-action="export-deck-txt" data-id="${esc(deck.id)}">Export TXT</button><button class="button button-quiet" type="button" data-action="export-deck-tsv" data-id="${esc(deck.id)}">Export TSV</button><button class="button button-quiet" type="button" data-action="rename-deck" data-id="${esc(deck.id)}">${icons.edit}Edit deck</button><button class="button button-quiet" type="button" data-action="reset-deck-progress" data-id="${esc(deck.id)}">Reset progress</button><button class="button button-quiet button-danger" type="button" data-action="delete-deck" data-id="${esc(deck.id)}">${icons.trash}Delete</button><button class="button" type="button" data-action="new-card" data-id="${esc(deck.id)}">${icons.plus}Add word</button></div></section><section class="panel deck-words"><div class="card-list-header"><h2>Words in this category</h2><span class="section-meta">Editing does not reset scheduling</span></div>${cards.length?cards.map(c=>`<article class="card-row"><div><h3 class="card-front-text">${esc(c.front)}</h3><span class="card-due">${dueLabel(c)}</span>${practiceWordButton(c)}</div><p class="card-back-text">${esc(c.back)}</p><div class="row-actions"><button class="icon-button" type="button" data-action="edit-card" data-id="${esc(c.id)}" aria-label="Edit ${esc(c.front)}">${icons.edit}</button></div></article>`).join(""):`<div class="empty-state"><h3>Start with one useful word.</h3><p>A definition and a personal example will make it easier to recall later.</p><button class="button button-primary" type="button" data-action="new-card" data-id="${esc(deck.id)}">${icons.plus}Add your first word</button></div>`}</section>`}
       function practiceWordButton(card){
         if(card.srs.status!=="excluded"&&!needsPractice(card))return "";
         return `<button class="button button-quiet practice-word-button" type="button" data-action="practice-word" data-id="${esc(card.id)}" aria-label="Practice this word: ${esc(card.front)}">Practice this word</button>`
       }
       function dueLabel(c){if(c.srs.status==="excluded")return "Already known · no reviews";if(!c.srs.firstLearnedAt)return c.srs.status==="learning"?"Still learning":"New word";return isDue(c)?"Ready for review":`Next review in ${formatInterval(new Date(c.dueAt)-Date.now())}`}
-      function renderMenu(){const p=state.preferences,theme=themes[activeThemeId()];view.innerHTML=`<div class="page-heading"><h1>Menu</h1></div><section class="menu-section"><h2>Daily goal</h2><p class="menu-description">Choose how many new words to learn each day. A word counts when you mark it Remembered in practice.</p><div class="goal-setting"><label for="menuGoal">New words per day</label><input class="number-input" id="menuGoal" type="number" min="1" max="100" step="1" value="${dailyGoal()}"></div></section><section class="menu-section"><h2>Study cards</h2><p class="menu-description">Choose which side opens first in Review and Browse.</p><div class="range-tabs direction-tabs" aria-label="First card side">${[["target","Target first"],["definition","Definition first"]].map(([id,label])=>`<button class="range-tab" type="button" data-action="direction" data-direction="${id}" aria-pressed="${p.studyDirection===id}">${label}</button>`).join("")}</div></section><section class="menu-section"><h2>Card order</h2><p class="menu-description">Mix new words across your selected categories, or keep the category order.</p><div class="range-tabs direction-tabs" aria-label="New card order">${[[true,"Shuffled"],[false,"Deck order"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="shuffle" data-enabled="${enabled}" aria-pressed="${p.shuffleCards===enabled}">${label}</button>`).join("")}</div></section><section class="menu-section"><h2>Card animation</h2><p class="menu-description">Turn the card flip animation on or off.</p><div class="range-tabs direction-tabs" aria-label="Card flip animation">${[[true,"On"],[false,"Off"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="flip-animation" data-enabled="${enabled}" aria-pressed="${p.flipAnimation===enabled}">${label}</button>`).join("")}</div></section><section class="menu-section"><h2>Pronunciation voice</h2><p class="menu-description">Use your device’s English voice or download the offline model (about 92 MB).</p><div class="voice-controls"><label class="sr-only" for="voiceSelect">Preferred pronunciation voice</label><select class="voice-select" id="voiceSelect"></select><button class="button" type="button" data-action="test-voice">Test voice</button></div><div class="backup-actions" style="margin-top:10px"><label for="voiceMode" class="sr-only">Pronunciation source</label><select class="voice-select" id="voiceMode"><option value="device">Device voice</option><option value="offline">Offline voice</option></select><button class="button" id="offlineVoiceDownload" type="button" data-action="download-voice">Download offline voice</button></div>${speechStatusHTML()}</section><section class="menu-section"><h2>Reminders</h2><p class="menu-description">Still checks for due words and missed goals when you switch away while it’s still running. Your phone may pause these checks in the background or when you lock it.</p><div class="goal-setting"><span id="reviewReminderLabel" style="font-weight:700">Review reminders</span><div class="range-tabs direction-tabs" role="group" aria-labelledby="reviewReminderLabel">${[[true,"On"],[false,"Off"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="review-notifications" data-enabled="${enabled}" aria-pressed="${p.reviewNotifications===enabled}">${label}</button>`).join("")}</div></div><div class="goal-setting"><label for="streakReminderTime">Daily streak reminder</label><input class="number-input reminder-time" id="streakReminderTime" type="time" value="${p.streakReminderTime}"></div><div class="goal-setting"><span id="streakReminderLabel" style="font-weight:700">Streak reminders</span><div class="range-tabs direction-tabs" role="group" aria-labelledby="streakReminderLabel">${[[true,"On"],[false,"Off"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="streak-notifications" data-enabled="${enabled}" aria-pressed="${p.streakNotifications===enabled}">${label}</button>`).join("")}</div></div><p class="menu-description" id="notificationPermission" role="status">${esc(notificationPermissionText())}</p><button class="button" type="button" data-action="test-notification">Send test notification</button></section><section class="menu-section"><h2>Paper &amp; ink</h2><p class="menu-description">Choose a palette, or tune the background and accent yourself.</p><div class="theme-list" id="themeList"></div><div class="color-controls"><label class="color-field">Background <input type="color" id="backgroundPicker" value="${theme.bg}" aria-label="Custom background color"></label><label class="color-field">Accent <input type="color" id="accentPicker" value="${theme.accent}" aria-label="Custom accent color"></label></div><button class="button button-quiet" type="button" data-action="reset-colors" style="margin-top:10px;padding-left:0">Reset custom colors</button></section><section class="menu-section"><h2>Card lettering</h2><p class="menu-description">Choose how the word on your flashcard looks.</p><div class="font-options" id="fontOptions"></div></section><section class="menu-section"><h2>Install Still</h2><p class="menu-description">Add Still to your Home Screen or install it on your computer.</p><div class="backup-actions"><button class="button button-primary" type="button" data-action="install">Install app</button><button class="button" type="button" data-action="share">Share Still</button></div></section><section class="menu-section"><h2>Your backup</h2><p class="menu-description">Export before clearing browser data or moving to another device.</p><div class="backup-actions"><button class="button" type="button" data-action="export-txt">Export TXT</button><button class="button" type="button" data-action="export-tsv">Export TSV</button><label class="button" for="importFile">Import TXT / TSV</label></div></section><section class="menu-section"><h2>Study progress</h2><p class="menu-description">Start learning your words from scratch while keeping your decks and cards.</p><button class="button button-danger" type="button" data-action="reset-all-progress">Reset all progress</button></section><section class="menu-section storage-note"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.9 8.1 7 10 4.1-1.9 7-5.4 7-10V6l-7-3Z"></path></svg><p>This browser stores your decks, progress, and settings.</p></section>`;applyPreferences()}
+      function renderMenu(){const p=state.preferences,theme=themes[activeThemeId()];view.innerHTML=`<div class="page-heading"><h1>Menu</h1></div><div class="menu-panels"><section class="menu-section panel"><h2>Daily goal</h2><p class="menu-description">Choose how many new words to learn each day. A word counts when you mark it Remembered in practice.</p><div class="goal-setting"><label for="menuGoal">New words per day</label><input class="number-input" id="menuGoal" type="number" min="1" max="100" step="1" value="${dailyGoal()}"></div></section><section class="menu-section panel"><h2>Study cards</h2><p class="menu-description">Choose which side opens first in Review and Browse.</p><div class="range-tabs direction-tabs" aria-label="First card side">${[["target","Target first"],["definition","Definition first"]].map(([id,label])=>`<button class="range-tab" type="button" data-action="direction" data-direction="${id}" aria-pressed="${p.studyDirection===id}">${label}</button>`).join("")}</div></section><section class="menu-section panel"><h2>Card order</h2><p class="menu-description">Mix new words across your selected categories, or keep the category order.</p><div class="range-tabs direction-tabs" aria-label="New card order">${[[true,"Shuffled"],[false,"Deck order"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="shuffle" data-enabled="${enabled}" aria-pressed="${p.shuffleCards===enabled}">${label}</button>`).join("")}</div></section><section class="menu-section panel"><h2>Card animation</h2><p class="menu-description">Turn the card flip animation on or off.</p><div class="range-tabs direction-tabs" aria-label="Card flip animation">${[[true,"On"],[false,"Off"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="flip-animation" data-enabled="${enabled}" aria-pressed="${p.flipAnimation===enabled}">${label}</button>`).join("")}</div></section><section class="menu-section panel"><h2>Pronunciation voice</h2><p class="menu-description">Use your device’s English voice or download the offline model (about 92 MB).</p><div class="voice-controls"><label class="sr-only" for="voiceSelect">Preferred pronunciation voice</label><select class="voice-select" id="voiceSelect"></select><button class="button" type="button" data-action="test-voice">Test voice</button></div><div class="backup-actions" style="margin-top:10px"><label for="voiceMode" class="sr-only">Pronunciation source</label><select class="voice-select" id="voiceMode"><option value="device">Device voice</option><option value="offline">Offline voice</option></select><button class="button" id="offlineVoiceDownload" type="button" data-action="download-voice">Download offline voice</button></div>${speechStatusHTML()}</section><section class="menu-section panel"><h2>Reminders</h2><p class="menu-description">Still checks for due words and missed goals when you switch away while it’s still running. Your phone may pause these checks in the background or when you lock it.</p><div class="goal-setting"><span id="reviewReminderLabel" style="font-weight:700">Review reminders</span><div class="range-tabs direction-tabs" role="group" aria-labelledby="reviewReminderLabel">${[[true,"On"],[false,"Off"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="review-notifications" data-enabled="${enabled}" aria-pressed="${p.reviewNotifications===enabled}">${label}</button>`).join("")}</div></div><div class="goal-setting"><label for="streakReminderTime">Daily streak reminder</label><input class="number-input reminder-time" id="streakReminderTime" type="time" value="${p.streakReminderTime}"></div><div class="goal-setting"><span id="streakReminderLabel" style="font-weight:700">Streak reminders</span><div class="range-tabs direction-tabs" role="group" aria-labelledby="streakReminderLabel">${[[true,"On"],[false,"Off"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="streak-notifications" data-enabled="${enabled}" aria-pressed="${p.streakNotifications===enabled}">${label}</button>`).join("")}</div></div><p class="menu-description" id="notificationPermission" role="status">${esc(notificationPermissionText())}</p><button class="button" type="button" data-action="test-notification">Send test notification</button></section><section class="menu-section panel"><h2>Paper &amp; ink</h2><p class="menu-description">Choose a palette, or tune the background and accent yourself.</p><div class="theme-list" id="themeList"></div><div class="color-controls"><label class="color-field">Background <input type="color" id="backgroundPicker" value="${theme.bg}" aria-label="Custom background color"></label><label class="color-field">Accent <input type="color" id="accentPicker" value="${theme.accent}" aria-label="Custom accent color"></label></div><button class="button button-quiet" type="button" data-action="reset-colors" style="margin-top:10px;padding-left:0">Reset custom colors</button></section><section class="menu-section panel"><h2>Card lettering</h2><p class="menu-description">Choose how the word on your flashcard looks.</p><div class="font-options" id="fontOptions"></div></section><section class="menu-section panel"><h2>Install Still</h2><p class="menu-description">Add Still to your Home Screen or install it on your computer.</p><div class="backup-actions"><button class="button button-primary" type="button" data-action="install">Install app</button><button class="button" type="button" data-action="share">Share Still</button></div></section><section class="menu-section panel"><h2>Your backup</h2><p class="menu-description">Export before clearing browser data or moving to another device.</p><p class="menu-description" id="lastBackupExport" role="status">${esc(lastBackupText())}</p><div class="backup-actions"><button class="button button-primary" type="button" data-action="export-txt">Back up now</button><button class="button" type="button" data-action="export-tsv">Export TSV</button><label class="button" for="importFile">Import TXT / TSV</label></div></section><section class="menu-section panel"><h2>Study progress</h2><p class="menu-description">Start learning your words from scratch while keeping your decks and cards.</p><button class="button button-danger" type="button" data-action="reset-all-progress">Reset all progress</button></section><section class="menu-section panel storage-note"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.9 8.1 7 10 4.1-1.9 7-5.4 7-10V6l-7-3Z"></path></svg><p>This browser stores your decks, progress, and settings.</p></section></div>`;applyPreferences()}
 
       function requireSelection(){if(!selectedIds().length){toast("Choose at least one category first.");openCategoryDialog();return false}return true}
       function nextWaitingReview(){return selectedCards().filter(c=>isReviewCard(c)&&["learning","relearning"].includes(c.srs.status)&&!isDue(c)).sort((a,b)=>new Date(a.dueAt)-new Date(b.dueAt))[0]||null}
       function canStudyEarly(card){
         return card.srs.status==="relearning"||(card.srs.status==="learning"&&!card.srs.introducedAt)
       }
-      function startSession(mode,studyEarly=false){
-        clearUndo();if(!requireSelection())return;
-        const cards=selectedCards(),key=dateKey(new Date()),includeNew=mode!=="review";
+      function startSession(mode,studyEarly=false,{deckId,reviewLimit}={}){
+        clearUndo();
+        if(!deckId&&!requireSelection())return;
+        const cards=deckId?deckCards(deckId):selectedCards(),key=dateKey(new Date()),includeNew=mode!=="review";
+        if(deckId&&!cards.length){toast("Add a word to this deck first.");return}
         const reviews=mode==="learn"?[]:cards.filter(c=>isReviewCard(c)&&(isDue(c)||(studyEarly&&canStudyEarly(c))))
-          .sort((a,b)=>new Date(a.dueAt)-new Date(b.dueAt)).map(c=>c.id);
-        const remaining=includeNew?Math.max(0,dailyGoal()-learningSlotsUsed(key,cards)):0;
+          .sort((a,b)=>new Date(a.dueAt)-new Date(b.dueAt)).slice(0,reviewLimit).map(c=>c.id);
+        const used=deckId?cards.filter(needsPractice).length:learningSlotsUsed(key,cards);
+        const remaining=includeNew?Math.max(0,dailyGoal()-used):0;
         const newCardIds=remaining?dailyOrder(cards.filter(c=>c.srs.status==="new"),key).map(c=>c.id):[];
         const sortQueue=newCardIds.slice(0,remaining),reserveQueue=newCardIds.slice(remaining);
         const practiceQueue=includeNew?cards.filter(needsPractice)
           .sort((a,b)=>(a.srs.lastReviewedAt||"").localeCompare(b.srs.lastReviewedAt||"")||
             (a.srs.introducedAt||"").localeCompare(b.srs.introducedAt||"")).map(c=>c.id):[];
-        openStudy({mode,phase:"review",queue:reviews,sortQueue,reserveQueue,practiceQueue,ignoreWait:studyEarly})
+        if(deckId&&!reviews.length&&!sortQueue.length&&!practiceQueue.length){startBrowse(deckId);return}
+        openStudy({mode,phase:"review",queue:reviews,sortQueue,reserveQueue,practiceQueue,ignoreWait:studyEarly,deckId,reviewLimit})
       }
       function openStudy(options){
         session={flipped:false,typing:false,ignoreWait:false,typedAnswer:"",typedResult:null,alternateClue:false,
-          completed:0,total:options.queue.length,...options};
+          completed:0,total:options.queue.length,missedIds:[],...options};
         route={name:"study"};render();view.focus({preventScroll:true})
       }
       function practiceWord(id){
@@ -672,20 +696,34 @@
       function studyTitle(){
         if(session.phase==="sort")return "First encounter";
         if(session.phase==="practice")return session.mode==="word"?"Practice this word":"Practice new words";
-        return session.mode==="mixed"?"Mixed · Review":"Review words"
+        return session.reviewLimit?"Quick review":session.mode==="mixed"?"Mixed · Review":"Review words"
       }
       function typingToggleHTML(){return`<div class="study-tools"><button class="button button-quiet typing-toggle" type="button" data-action="toggle-typing" aria-pressed="${session.typing===true}">${modeIcon("typing")}${session.typing?"Flip freely":"Type answer"}</button></div>`}
-      function typingFormHTML(){return`<form class="typing-panel" id="typingForm"><label class="sr-only" for="typedAnswer">Type the target word or phrase</label><input class="typing-input" id="typedAnswer" name="typedAnswer" type="text" maxlength="300" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type the word or phrase…" required><button class="button button-primary" type="submit">Check answer</button></form><p class="flip-hint">Small typos, optional “to,” and common word forms are accepted</p>`}
-      function answerFeedbackHTML(){return`<p class="answer-feedback" role="status">${session.typedResult?"Correct.":"Not quite."}<span>Your answer: ${esc(session.typedAnswer)}</span></p>`}
+      function typingFormHTML(){return`<form class="typing-panel" id="typingForm"><label class="sr-only" for="typedAnswer">Type the target word or phrase</label><input class="typing-input" id="typedAnswer" name="typedAnswer" type="text" maxlength="300" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type the word or phrase…" required><button class="button button-primary" type="submit">Check answer</button></form><p class="flip-hint">Small typos, common word forms, and accepted alternatives count</p>`}
+      function answerFeedbackHTML(answer=session.typedAnswer,result=session.typedResult){
+        const feedback=result?.kind==="typo"?"Correct · spelling accepted.":result?.kind==="almost"?"Almost.":isAcceptedAnswer(result)?"Correct.":answer?"Not quite.":"Answer shown.";
+        const detail=result?.kind==="almost"?`Missing: ${result.missing}`:answer?`Your answer: ${answer}`:"";
+        return `<p class="answer-feedback" role="status">${feedback}${detail?`<span>${esc(detail)}</span>`:""}</p>`
+      }
+      function retryMissedButton(){
+        return session.missedIds?.length||session.retryRemainingIds?.length
+          ?`<button class="button" type="button" data-action="retry-missed">Retry missed words</button>`:""
+      }
       function studyHeader(title,remaining="",showLeave=true){
         return `<div class="study-top">${showLeave?`<button class="back-link" type="button" data-tab="learn">${icons.back}Leave</button>`:"<span></span>"}<div class="study-title"><span class="study-deck-name">${title}</span>${remaining?`<span class="study-remaining">${remaining}</span>`:""}</div><button class="button button-quiet study-undo" id="studyUndo" type="button" data-action="undo-review" ${lastUndo?"":"hidden"}>Undo</button></div>`
       }
       function renderReviewWaiting(card){view.innerHTML=`<div class="study-shell review-layout">${studyHeader("Review words")}<section class="pause-card"><h1>Let the words settle.</h1><p>Next review in <strong id="pauseCountdown">${formatInterval(new Date(card.dueAt)-Date.now())}</strong>.</p>${selectedCards().some(c=>isReviewCard(c)&&!isDue(c)&&canStudyEarly(c))?`<button class="button button-primary" type="button" data-action="study-early">Study early</button>`:""}</section></div>`;pauseTimer=setInterval(()=>{const el=$("#pauseCountdown");if(el)el.textContent=formatInterval(Math.max(0,new Date(card.dueAt)-Date.now()));if(isDue(card))startSession("review")},1000)}
       function renderStudy(){
-        clearInterval(pauseTimer);if(!session){navigate("learn");return}if(!session.queue.length&&!advanceLearningPhase()){const waiting=session.mode==="review"?nextWaitingReview():null;if(waiting)renderReviewWaiting(waiting);else renderCompletion();return}
+        clearInterval(pauseTimer);if(!session){navigate("learn");return}
+        if(session.finishedEarly){renderCompletion();return}
+        if(!session.queue.length&&!advanceLearningPhase()){
+          const waiting=session.mode==="review"&&!session.reviewLimit&&!session.missedIds.length?nextWaitingReview():null;
+          if(waiting)renderReviewWaiting(waiting);else renderCompletion();
+          return
+        }
         const card=state.cards.find(c=>c.id===session.queue[0]);if(!card){session.queue.shift();renderStudy();return}
         const remaining=session.queue.length,progress=session.total?session.completed/session.total*100:100;
-        if(session.phase==="review"&&!isDue(card)&&!session.ignoreWait){view.innerHTML=`<div class="study-shell review-layout">${studyHeader(studyTitle(),plural(remaining,"card")+" left")}<div class="progress-track"><div class="progress-value" style="width:${progress}%"></div></div><section class="pause-card"><h1>A short pause.</h1><p>Your Again card will be ready in <strong id="pauseCountdown">${formatInterval(new Date(card.dueAt)-Date.now())}</strong>.<br>You can wait a moment or review it now.</p><button class="button button-primary" type="button" data-action="review-now">Review now</button></section></div>`;pauseTimer=setInterval(()=>{const el=$("#pauseCountdown");if(el)el.textContent=formatInterval(Math.max(0,new Date(card.dueAt)-Date.now()));if(isDue(card)){session.ignoreWait=true;renderStudy()}},1000);return}
+        if(session.phase==="review"&&!isDue(card)&&!session.ignoreWait){view.innerHTML=`<div class="study-shell review-layout">${studyHeader(studyTitle(),plural(remaining,"card")+" left")}<div class="progress-track"><div class="progress-value" style="width:${progress}%"></div></div><section class="pause-card"><h1>A short pause.</h1><p>Your Again card will be ready in <strong id="pauseCountdown">${formatInterval(new Date(card.dueAt)-Date.now())}</strong>.<br>You can wait a moment or review it now.</p><div class="completion-actions"><button class="button button-primary" type="button" data-action="review-now">Review now</button>${session.missedIds.length?`<button class="button" type="button" data-action="finish-review">Finish session</button>`:""}</div></section></div>`;pauseTimer=setInterval(()=>{const el=$("#pauseCountdown");if(el)el.textContent=formatInterval(Math.max(0,new Date(card.dueAt)-Date.now()));if(isDue(card)){session.ignoreWait=true;renderStudy()}},1000);return}
         const sorting=session.phase==="sort",practicing=session.phase==="practice",isLearning=sorting||practicing;
         const typing=session.typing===true,direction=sorting?"target":practicing||typing?"definition":state.preferences.studyDirection;
         const clue=practicing?practiceClue(card,session.alternateClue):null;
@@ -735,10 +773,6 @@
         return collocations.split("\n").map(line=>maskTarget(cleanStudyText(line),target,"~"))
           .filter(line=>line.includes("~")&&/[\p{L}\p{N}]/u.test(line)).join("\n")
       }
-      function normalizeAnswer(value){return value.toLocaleLowerCase().normalize("NFKD").replace(/[’‘]/g,"'").replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/^to\s+/,"")}
-      function wordForms(word){const forms=new Set([word]);if(word.length>3){if(word.endsWith("e"))forms.add(word.slice(0,-1));if(word.endsWith("ies"))forms.add(word.slice(0,-3)+"y");if(word.endsWith("ied"))forms.add(word.slice(0,-3)+"y");if(/(ing|ed)$/.test(word)){const base=word.replace(/(ing|ed)$/,"");forms.add(base);forms.add(base+"e");if(/(.)\1$/.test(base))forms.add(base.slice(0,-1))}if(word.endsWith("es")){forms.add(word.slice(0,-2));forms.add(word.slice(0,-1))}else if(word.endsWith("s"))forms.add(word.slice(0,-1))}return forms}
-      function editDistance(a,b){const dp=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));for(let i=0;i<=a.length;i++)dp[i][0]=i;for(let j=0;j<=b.length;j++)dp[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])dp[i][j]=Math.min(dp[i][j],dp[i-2][j-2]+1)}return dp[a.length][b.length]}
-      function answersMatch(answer,target){const a=normalizeAnswer(answer),b=normalizeAnswer(target);if(!a||!b)return false;if(a===b)return true;const aw=a.split(" "),bw=b.split(" ");if(aw.length===bw.length&&aw.every((word,i)=>{const forms=wordForms(word);return[...wordForms(bw[i])].some(form=>forms.has(form))}))return true;const letters=b.replace(/\s/g,"").length,allowance=letters>=12?2:letters>=5?1:0;return editDistance(a,b)<=allowance}
       function contextGap(card){
         const example=maskTarget(cleanStudyText(card.context||"").replace(/(?<!\p{L})~(?!\p{L})/gu,"_____"),card.front);
         return example.split(/(?<=[.!?])\s+/).filter(sentence=>/_{2,}/.test(sentence)&&/\p{L}/u.test(sentence)).join(" ")
@@ -791,15 +825,16 @@
       function renderCompletion(){
         const today=dateKey(new Date()),singleWord=session.mode==="word",isReview=session.mode==="review";
         const goalComplete=!singleWord&&!isReview&&goalMet(today);
-        const reviewCards=(singleWord?state.cards.filter(card=>card.id===session.wordId):selectedCards()).filter(isReviewCard);
+        const cards=singleWord?state.cards.filter(card=>card.id===session.wordId):session.deckId?deckCards(session.deckId):selectedCards();
+        const reviewCards=cards.filter(isReviewCard);
         const nextDue=reviewCards.reduce((next,card)=>Math.min(next,Date.parse(card.dueAt)),Infinity);
         const nextReview=nextDue<=Date.now()?"Next review due now":Number.isFinite(nextDue)?
           `Next review at ${new Intl.DateTimeFormat(undefined,{hour:"numeric",minute:"2-digit",...(isToday(nextDue)?{}:{weekday:"short",day:"numeric",month:"short"})}).format(nextDue)}`:"No reviews scheduled";
-        const recap=singleWord?"Word ready for Review":isReview?plural(reviewsToday(),"review")+" completed today":
+        const recap=singleWord?"Word ready for Review":session.reviewLimit?plural(session.completed,"word")+" reviewed":isReview?plural(reviewsToday(),"review")+" completed today":
           `${alreadyKnownOn(today)} already known · ${learnedToday()} learned`;
-        const heading=singleWord?"Practice complete.":goalComplete?"Daily goal complete.":"All caught up for today.";
+        const heading=singleWord?"Practice complete.":session.reviewLimit?"Quick review complete.":session.deckId?"Deck session complete.":session.finishedEarly?"Review session complete.":goalComplete?"Daily goal complete.":"All caught up for today.";
         view.innerHTML=`<div class="study-shell${isReview?" review-layout":""}">${studyHeader(studyTitle(),"",false)}<section class="completion"><div class="completion-mark">${icons.check}</div><h1>${heading}</h1>
-          <p><strong>${esc(recap)}</strong> · ${esc(nextReview)}</p><div class="completion-actions"><button class="button button-primary" type="button" data-tab="learn">Back to Learn</button><button class="button" type="button" data-tab="vocabulary">Browse vocabulary</button></div>
+          <p><strong>${esc(recap)}</strong> · ${esc(nextReview)}</p><div class="completion-actions">${retryMissedButton()}<button class="button button-primary" type="button" data-tab="learn">Back to Learn</button><button class="button" type="button" data-tab="vocabulary">Browse vocabulary</button></div>
         </section></div>`
       }
       // Spaced repetition: short checks use exact timers; day intervals use the local 4 AM study-day boundary.
@@ -852,11 +887,12 @@
         }
         if(!commitState({...state,cards:state.cards.map(c=>c.id===card.id?updatedCard:c),reviews}))return;
         stopSpeech();
+        if(!sorting&&!practicing&&repeat&&!session.missedIds.includes(card.id))session.missedIds.push(card.id);
         session.alternateClue=practicing&&repeat&&session.queue.length===1&&!session.alternateClue;
         session.queue.shift();
         if(sorting&&!repeat){
           if(session.reserveQueue.length)session.queue.push(session.reserveQueue.shift());
-        }else if(!sorting&&repeat){
+        }else if(!sorting&&repeat&&!session.reviewLimit){
           session.queue.push(card.id);
         }else{
           if(sorting)session.practiceQueue.push(card.id);
@@ -875,45 +911,57 @@
 
       function startContextPractice(){
         if(!requireSelection())return;
-        const questions=selectedCards().flatMap(card=>{
-          const clue=contextGap(card);
-          return clue?[{clue,target:card.front}]:[]
+        beginContextPractice(selectedCards())
+      }
+      function retryMissedWords(){
+        const ids=[...new Set([...(session?.retryRemainingIds||[]),...(session?.missedIds||[])])];
+        const cards=ids.map(id=>state.cards.find(card=>card.id===id)).filter(Boolean);
+        if(!cards.length)return;
+        clearUndo();
+        stopSpeech();
+        beginContextPractice(cards,true)
+      }
+      function beginContextPractice(cards,retry=false){
+        const questions=cards.flatMap(card=>{
+          const clue=contextGap(card)||(retry?studyDefinition(card):"");
+          return clue?[{clue,card}]:[]
         });
-        const limit=Math.min(10,questions.length);
-        if(questions.length>limit){
+        const limit=Math.min(retry?5:10,questions.length);
+        if(!retry&&questions.length>limit){
           for(let index=0;index<limit;index++){
             const picked=index+Math.floor(Math.random()*(questions.length-index));
             [questions[index],questions[picked]]=[questions[picked],questions[index]]
           }
         }
-        session={questions:questions.slice(0,limit),index:0,correct:0,result:null};
+        const retryRemainingIds=retry?questions.slice(limit).map(question=>question.card.id):[];
+        session={questions:questions.slice(0,limit),index:0,correct:0,result:null,missedIds:[],retry,retryRemainingIds};
         route={name:"context"};render();$("#contextTitle")?.focus()
       }
       function renderContextPractice(){
-        const total=session.questions.length;
+        const total=session.questions.length,mode=session.retry?"Retry missed words":"Vocabulary in Action";
         if(!total||session.index===total){
           const title=total?"Practice complete.":"No sentence gaps yet.";
           const message=total?`${session.correct} of ${total} correct`:
             "Choose categories with example sentences. An example can contain the target word or a blank.";
           view.innerHTML=`<section class="completion"><h1 id="contextTitle" tabindex="-1">${title}</h1><p>${message}</p>
-            <div class="completion-actions"><button class="button button-primary" type="button" data-tab="learn">Back to Learn</button></div></section>`;
+            <div class="completion-actions">${retryMissedButton()}<button class="button button-primary" type="button" data-tab="learn">Back to Learn</button></div></section>`;
           return
         }
-        const {clue,target}=session.questions[session.index],result=session.result;
-        const feedback=result?`<div id="contextAnswer" tabindex="-1"><p class="answer-feedback">${result.correct?"Correct.":result.answer?"Not quite.":"Answer shown."}
-          ${result.answer&&!result.correct?`<span>Your answer: ${esc(result.answer)}</span>`:""}</p><p class="study-word">${esc(target)}</p></div>
+        const {clue,card}=session.questions[session.index],result=session.result;
+        const feedback=result?`<div id="contextAnswer" tabindex="-1">${answerFeedbackHTML(result.answer,result.grade)}<p class="study-word">${esc(card.front)}</p></div>
           <div class="context-actions"><button class="button button-primary" type="button" data-action="context-next">${session.index+1===total?"Finish":"Next sentence"}</button></div>`:
           `${typingFormHTML()}<div class="context-actions"><button class="button button-quiet" type="button" data-action="context-reveal">Show answer</button></div>`;
         view.innerHTML=`<div class="study-shell"><div class="study-top"><button class="back-link" type="button" data-tab="learn">${icons.back}Leave</button>
-          <span class="study-deck-name">Vocabulary in Action</span><span class="study-remaining">${session.index+1} / ${total}</span></div>
-          <section class="context-card"><h1 id="contextTitle" tabindex="-1">Complete the sentence</h1><p class="study-definition" id="contextClue">${esc(clue)}</p>${feedback}</section></div>`;
+          <span class="study-deck-name">${mode}</span><span class="study-remaining">${session.index+1} / ${total}</span></div>
+          <section class="context-card"><h1 id="contextTitle" tabindex="-1">${session.retry?"Recall the word":"Complete the sentence"}</h1><p class="study-definition" id="contextClue">${esc(clue)}</p>${feedback}</section></div>`;
         $("#typedAnswer")?.setAttribute("aria-describedby","contextClue")
       }
       function answerContextQuestion(answer=""){
         if(session.result)return;
-        const correct=Boolean(answer)&&answersMatch(answer,session.questions[session.index].target);
-        session.result={answer,correct};
-        if(correct)session.correct++;
+        const {card}=session.questions[session.index],grade=gradeAnswer(answer,card);
+        session.result={answer,grade};
+        if(isAcceptedAnswer(grade))session.correct++;
+        else if(!session.missedIds.includes(card.id))session.missedIds.push(card.id);
         renderContextPractice();$("#contextAnswer").focus()
       }
       function nextContextQuestion(){
@@ -921,7 +969,7 @@
         session.result=null;
         renderContextPractice();($("#typedAnswer")||$("#contextTitle")).focus()
       }
-      function startBrowse(){if(!requireSelection())return;const cards=selectedCards().sort((a,b)=>a.front.localeCompare(b.front));session={queue:cards.map(c=>c.id),index:0,flipped:false,typing:false,typedAnswer:"",typedResult:null};route={name:"browse"};render()}
+      function startBrowse(deckId){if(!deckId&&!requireSelection())return;const cards=(deckId?deckCards(deckId):selectedCards()).sort((a,b)=>a.front.localeCompare(b.front));session={queue:cards.map(c=>c.id),index:0,flipped:false,typing:false,typedAnswer:"",typedResult:null};route={name:"browse"};render()}
       function renderBrowse(){if(!session){navigate("learn");return}if(!session.queue.length){view.innerHTML=`<section class="completion"><h1>No words to browse.</h1><p>Add a word to your chosen categories first.</p><div class="completion-actions"><button class="button button-primary" type="button" data-tab="vocabulary">Open Vocabulary</button><button class="button" type="button" data-tab="learn">Back</button></div></section>`;return}session.index=(session.index+session.queue.length)%session.queue.length;const card=state.cards.find(c=>c.id===session.queue[session.index]);if(!card){session.queue.splice(session.index,1);renderBrowse();return}const typing=session.typing===true,hint=`<p class="flip-hint"><span class="touch-hint">Tap to flip. Swipe to browse.</span><span class="key-hint">Click or press <kbd>Space</kbd> to flip.</span></p>`,controls=session.flipped?(typing?answerFeedbackHTML():hint):typing?typingFormHTML():hint;view.innerHTML=`<div class="study-shell"><div class="study-top"><button class="back-link" type="button" data-tab="learn">${icons.back}Leave</button><span class="study-deck-name">Browse flashcards</span><span class="study-remaining">No stats</span></div><div class="progress-track"><div class="progress-value" style="width:${(session.index+1)/session.queue.length*100}%"></div></div>${flashcardHTML(card,session.flipped,typing?"definition":state.preferences.studyDirection)}${typingToggleHTML()}${controls}<div class="browse-controls"><button class="button" type="button" data-action="browse-prev">${icons.back}Previous</button><span class="browse-position">${session.index+1} / ${session.queue.length}</span><button class="button button-primary" type="button" data-action="browse-next">Next${icons.next}</button></div></div>`}
       function startHandsfree(){if(!requireSelection())return;const cards=selectedCards().sort((a,b)=>a.front.localeCompare(b.front));handsfree={queue:cards.map(c=>c.id),index:0,flipped:false,playing:true,pace:4000,timer:null,phase:0};pendingFlip=null;route={name:"handsfree"};render();runHandsfreePhase()}
       function renderHandsfree(){if(!handsfree){navigate("learn");return}if(!handsfree.queue.length){view.innerHTML=`<section class="completion"><h1>No words to play.</h1><p>Add a word to your chosen categories first.</p><button class="button button-primary" type="button" data-tab="learn">Back to Learn</button></section>`;return}handsfree.index=(handsfree.index+handsfree.queue.length)%handsfree.queue.length;const card=state.cards.find(c=>c.id===handsfree.queue[handsfree.index]);if(!card)return;view.innerHTML=`<div class="study-shell"><div class="study-top"><button class="back-link" type="button" data-tab="learn">${icons.back}Leave</button><span class="study-deck-name">Hands-free</span><span class="study-remaining">${handsfree.index+1} / ${handsfree.queue.length}</span></div><div class="progress-track"><div class="progress-value" style="width:${(handsfree.index+1)/handsfree.queue.length*100}%"></div></div>${flashcardHTML(card,handsfree.flipped)}<div class="handsfree-status"><span class="playing-dot"></span>${handsfree.playing?"Playing · no stats recorded":"Paused"}</div><div class="handsfree-controls"><button class="button" type="button" data-action="handsfree-prev">${icons.back}Previous</button><label class="pace-control">Pace <input type="range" id="paceInput" min="2000" max="8000" step="500" value="${handsfree.pace}" aria-label="Hands-free pacing in milliseconds"><span id="paceLabel">${handsfree.pace/1000}s</span></label><button class="button button-primary" type="button" data-action="handsfree-toggle">${handsfree.playing?icons.pause+"Pause":icons.play+"Resume"}</button></div><div class="browse-controls"><span></span><button class="button button-quiet" type="button" data-action="handsfree-next">Skip next${icons.next}</button></div></div>`}
@@ -1085,8 +1133,8 @@
       }
       function moveHandsfree(direction){if(!handsfree)return;handsfree.index=(handsfree.index+direction+handsfree.queue.length)%handsfree.queue.length;handsfree.flipped=false;renderHandsfree();runHandsfreePhase()}
 
-      function openDeckDialog(id=null){const deck=state.decks.find(d=>d.id===id);$("#deckDialogTitle").textContent=deck?"Rename category":"New category";$("#deckId").value=deck?.id||"";$("#deckName").value=deck?.name||"";$("#deckError").textContent="";$("#deckDialog").showModal();setTimeout(()=>$("#deckName").focus(),30)}
-      function openCardDialog(deckId=null,cardId=null){if(!state.decks.length){openDeckDialog();toast("Create a category first.");return}const card=state.cards.find(c=>c.id===cardId);$("#cardDialogTitle").textContent=card?"Edit word":"Add a word";$("#cardId").value=card?.id||"";$("#cardDeckId").innerHTML=state.decks.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join("");$("#cardDeckId").value=card?.deckId||deckId||selectedIds()[0]||state.decks[0].id;$("#cardFront").value=card?.front||"";$("#cardBack").value=card?.back||"";$("#cardContext").value=card?.context||"";$("#cardCollocations").value=card?.collocations||"";$("#cardError").textContent="";$("#deleteCardButton").classList.toggle("hidden",!card);$("#cardDialog").showModal();setTimeout(()=>$("#cardFront").focus(),30)}
+      function openDeckDialog(id=null){const deck=state.decks.find(d=>d.id===id);$("#deckDialogTitle").textContent=deck?"Edit deck":"New category";$("#deckId").value=deck?.id||"";$("#deckName").value=deck?.name||"";$("#deckSourceUrl").value=deck?.sourceUrl||"";$("#deckError").textContent="";$("#deckDialog").showModal();setTimeout(()=>$("#deckName").focus(),30)}
+      function openCardDialog(deckId=null,cardId=null){if(!state.decks.length){openDeckDialog();toast("Create a category first.");return}const card=state.cards.find(c=>c.id===cardId);$("#cardDialogTitle").textContent=card?"Edit word":"Add a word";$("#cardId").value=card?.id||"";$("#cardDeckId").innerHTML=state.decks.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join("");$("#cardDeckId").value=card?.deckId||deckId||selectedIds()[0]||state.decks[0].id;$("#cardFront").value=card?.front||"";$("#cardBack").value=card?.back||"";$("#cardContext").value=card?.context||"";$("#cardCollocations").value=card?.collocations||"";$("#cardAlternatives").value=card?.alternatives||"";$("#cardError").textContent="";$("#deleteCardButton").classList.toggle("hidden",!card);$("#cardDialog").showModal();setTimeout(()=>$("#cardFront").focus(),30)}
       function openCategoryDialog(){const selected=new Set(selectedIds());$("#categoryChecks").innerHTML=state.decks.length?state.decks.map(d=>`<label class="category-check"><input type="checkbox" name="selectedDeck" value="${esc(d.id)}" ${selected.has(d.id)?"checked":""}><span>${esc(d.name)}</span><span style="margin-left:auto;color:var(--muted);font-size:12px">${plural(deckCards(d.id).length,"word")}</span></label>`).join(""):`<div class="empty-state"><p>Create a category in Vocabulary first.</p></div>`;$("#categoryDialog").showModal()}
       function openGoalDialog(){$("#goalInput").value=dailyGoal();$("#goalError").textContent="";$("#goalDialog").showModal();setTimeout(()=>$("#goalInput").focus(),30)}
       function resetAllProgress(){
@@ -1101,9 +1149,51 @@
             }
           })
       }
-      function askConfirm(title,description,label,action){confirmAction=action;$("#confirmTitle").textContent=title;$("#confirmDescription").textContent=description;$("#confirmButton").textContent=label;$("#confirmDialog").showModal()}
+      function deckSourceFields(value){
+        const sourceUrl=normalizeSourceUrl(value);
+        return sourceUrl?{sourceUrl}:{}
+      }
+      function alternativeFields(value){
+        const alternatives=normalizeAlternatives(value);
+        return alternatives?{alternatives}:{}
+      }
+      function sourceLinkHTML(value){
+        const url=normalizeSourceUrl(value);
+        if(!url)return "";
+        return `<p class="deck-source"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Read source</a> · ${esc(new URL(url).hostname)}</p>`
+      }
+      function sharedDeckPreview(cards,sourceUrl){
+        const samples=cards.slice(0,3).map(card=>{
+          const definition=studyDefinition(card),excerpt=definition.length>200?definition.slice(0,197)+"…":definition;
+          return `<div><dt>${esc(card.front)}</dt><dd>${esc(excerpt)}</dd></div>`
+        }).join("");
+        return sourceLinkHTML(sourceUrl)+(samples?`<strong>Sample cards</strong><dl>${samples}</dl>`:"")
+      }
+      function askConfirm(title,description,label,action,preview=""){
+        confirmAction=action;
+        $("#confirmTitle").textContent=title;
+        $("#confirmDescription").textContent=description;
+        $("#confirmButton").textContent=label;
+        $("#confirmPreview").innerHTML=preview;
+        $("#confirmPreview").classList.toggle("hidden",!preview);
+        $("#confirmDialog").showModal()
+      }
       function downloadText(text,filename,format){const mime=format==="tsv"?"text/tab-separated-values":"text/plain",blob=new Blob([text],{type:`${mime};charset=utf-8`}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-      function exportData(format){downloadText(window.stillTransfer.exportBackup(state,format),`still-backup-${dateKey(new Date())}.${format}`,format);toast(`${format.toUpperCase()} backup exported with cards, settings, and progress.`)}
+      const BACKUP_EXPORT_KEY="still.lastBackupExport";
+      function lastBackupText(){
+        let last;
+        try{last=localStorage.getItem(BACKUP_EXPORT_KEY)}catch{}
+        return last&&Number.isFinite(Date.parse(last))
+          ?`Last export started · ${new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(new Date(last))}`
+          :"No backup exported on this device yet."
+      }
+      function exportData(format){
+        downloadText(window.stillTransfer.exportBackup(state,format),`still-backup-${dateKey(new Date())}.${format}`,format);
+        try{localStorage.setItem(BACKUP_EXPORT_KEY,nowISO())}catch{}
+        const label=$("#lastBackupExport");
+        if(label)label.textContent=lastBackupText();
+        toast("Backup download started.")
+      }
       function exportDeck(id,format){const deck=state.decks.find(d=>d.id===id);if(!deck)return;const cards=deckCards(id),cardIds=new Set(cards.map(c=>c.id)),reviews=state.reviews.filter(r=>cardIds.has(r.cardId)),slug=deck.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)||"deck";downloadText(window.stillTransfer.exportDeck(deck,cards,reviews,format),`still-deck-${slug}-${dateKey(new Date())}.${format}`,format);toast(`${format.toUpperCase()} deck exported with its cards and progress.`)}
       function uniqueDeckName(base,exceptId){
         let name=base,suffix=1;
@@ -1113,7 +1203,7 @@
       function installImportedDeck(oldDeck,sourceCards,sourceReviews=[],source=null){
         const newDeckId=uid(),cardIdMap=new Map(sourceCards.map(card=>[card.id,uid()]));
         const deck={...oldDeck,id:newDeckId,name:uniqueDeckName(oldDeck.name)};
-        if(source)deck.subscription={...source,name:oldDeck.name,bindings:sourceCards.map(card=>deckBinding(card,cardIdMap.get(card.id)))};
+        if(source)deck.subscription={...source,name:oldDeck.name,...deckSourceFields(oldDeck.sourceUrl),bindings:sourceCards.map(card=>deckBinding(card,cardIdMap.get(card.id)))};
         const cards=sourceCards.map(card=>({...card,id:cardIdMap.get(card.id),deckId:newDeckId}));
         const reviews=sourceReviews.map(review=>({...review,id:uid(),deckId:newDeckId,cardId:cardIdMap.get(review.cardId)}));
         const next={...state,decks:[...state.decks,deck],cards:[...state.cards,...cards],reviews:[...state.reviews,...reviews],
@@ -1133,9 +1223,9 @@
         askConfirm("Add the Speaking Club archive?",`Add ${plural(missing.length,"deck")} with ${plural(count,"word")}. Your existing decks and progress stay in place.`,"Add archive",()=>{
           const pending=missingClubDecks(archive), timestamp=nowISO();
           const cardIds=new Set(state.cards.map(card=>card.id));
-          const decks=pending.map(deck=>({id:deck.id,name:uniqueDeckName(deck.name),createdAt:timestamp,updatedAt:timestamp}));
-          const cards=pending.flatMap(deck=>deck.cards.map(({id,front,back,context,collocations})=>({
-            ...newSharedCard({id:cardIds.has(id)?uid():id,front,back,context,collocations},timestamp),deckId:deck.id
+          const decks=pending.map(deck=>({id:deck.id,name:uniqueDeckName(deck.name),createdAt:timestamp,updatedAt:timestamp,...deckSourceFields(deck.sourceUrl)}));
+          const cards=pending.flatMap(deck=>deck.cards.map(({id,front,back,context,collocations,alternatives})=>({
+            ...newSharedCard({id:cardIds.has(id)?uid():id,front,back,context,collocations,...alternativeFields(alternatives)},timestamp),deckId:deck.id
           })));
           const selectedDeckIds=state.decks.length?selectedIds():decks.map(deck=>deck.id);
           if(commitState({...state,decks:[...state.decks,...decks],cards:[...state.cards,...cards],
@@ -1173,7 +1263,7 @@
         let link;
         try{link=new URL(field.value.trim())}catch{}
         if(!link||link.origin!==base.origin||link.pathname!==base.pathname||link.hash.length>263000||
-          !/^#(?:deck=[gj][12]\.[A-Za-z0-9_-]+|club=[A-Za-z0-9_-]{43})$/.test(link.hash)){
+          !/^#(?:deck=[gj][123]\.[A-Za-z0-9_-]+|club=[A-Za-z0-9_-]{43})$/.test(link.hash)){
           error.textContent="Paste the full link to a shared Still deck or club archive.";field.focus();return
         }
         $("#importLinkDialog").close();
@@ -1184,8 +1274,9 @@
         const contents=await file.text();
         if(isClubArchive(contents)){confirmClubArchive(parseClubArchive(contents));return}
         const imported=normalizeState(window.stillTransfer.importDeck(contents));
-        if(installImportedDeck(imported.decks[0],imported.cards,imported.reviews)){
-          navigate("vocabulary");toast(`Deck imported: ${plural(imported.cards.length,"word")} and ${plural(imported.reviews.length,"review record")}.`,5000)
+        const deck=installImportedDeck(imported.decks[0],imported.cards,imported.reviews);
+        if(deck){
+          openSharedDeck(deck);toast(`Deck imported: ${plural(imported.cards.length,"word")} and ${plural(imported.reviews.length,"review record")}.`,5000)
         }
       }catch(e){console.warn("Deck import failed.",e);toast(e.message||"That TXT or TSV deck could not be imported.",5500)}finally{$("#importDeckFile").value=""}}
       async function shareDeck(id){
@@ -1196,7 +1287,7 @@
         $("#shareDeckTitle").textContent=deck.publication?"Share update":"Share deck";
         $("#shareDeckDescription").textContent=deck.publication?
           "Send this link so learners can apply this version to the deck they already have.":
-          "Anyone with the link can add a copy of these words, examples, and collocations.";
+          "Anyone with the link can preview and add a copy of this deck.";
         $("#shareDeckDialog").showModal();
         try{
           const {payload,publication}=await publishDeckLink(deck,deckCards(id));
@@ -1234,9 +1325,9 @@
         return {...card,id:card.id||uid(),createdAt:timestamp,updatedAt:timestamp,dueAt:timestamp,srs:migrateSRS({firstLearnedAt:null})}
       }
       function attachSharedDeck(deck,shared){
-        const {name,cards,source}=shared,existingCards=deckCards(deck.id);
-        const subscription={...source,name,bindings:cards.map((card,index)=>deckBinding(card,existingCards[index].id))};
-        const linked={...deck,subscription};
+        const {name,cards,source,sourceUrl}=shared,existingCards=deckCards(deck.id);
+        const subscription={...source,name,...deckSourceFields(sourceUrl),bindings:cards.map((card,index)=>deckBinding(card,existingCards[index].id))};
+        const linked={...deck,...deckSourceFields(deck.sourceUrl||sourceUrl),subscription};
         if(commitState({...state,decks:state.decks.map(item=>item.id===deck.id?linked:item)}))return linked;
         return null
       }
@@ -1245,7 +1336,12 @@
         const added=plan.added.map(card=>({...newSharedCard(card,timestamp),id:uid(),deckId:deck.id}));
         const bindings=[...plan.bindings,...plan.added.map((card,index)=>deckBinding(card,added[index].id))];
         const name=deck.name===deck.subscription.name?uniqueDeckName(shared.name,deck.id):deck.name;
-        const updated={...deck,name,updatedAt:timestamp,subscription:{...shared.source,name:shared.name,bindings}};
+        const publisherSource=deckSourceFields(shared.sourceUrl);
+        const updated={...deck,name,updatedAt:timestamp,subscription:{...shared.source,name:shared.name,...publisherSource,bindings}};
+        if((deck.sourceUrl||"")===(deck.subscription.sourceUrl||"")){
+          if(publisherSource.sourceUrl)updated.sourceUrl=publisherSource.sourceUrl;
+          else delete updated.sourceUrl
+        }
         const cards=state.cards.filter(card=>!plan.removed.has(card.id)).map(card=>
           plan.matched.has(card.id)?{...card,...plan.matched.get(card.id),updatedAt:timestamp}:card);
         const next={...state,decks:state.decks.map(item=>item.id===deck.id?updated:item),
@@ -1256,18 +1352,18 @@
         const hash=location.hash;
         if(!state||!hash.startsWith("#deck="))return;
         const clearLink=()=>{if(location.hash===hash)history.replaceState(history.state,"",location.pathname+location.search)};
-        const confirmLink=(title,description,label,apply)=>{
+        const confirmLink=(title,description,label,apply,preview="")=>{
           askConfirm(title,description,label,()=>{
             if(location.hash!==hash)return;
             const deck=apply();
             if(deck){openSharedDeck(deck);toast(label==="Update deck"?"Deck updated.":"Deck is ready in Vocabulary.")}
-          });
+          },preview);
           $("#confirmDialog").addEventListener("close",clearLink,{once:true})
         };
         try{
           const shared=await decodeDeckLink(hash.slice(6));
           if(location.hash!==hash)return;
-          const {name,cards,source}=shared;
+          const {name,cards,source,sourceUrl}=shared;
           const own=source&&state.decks.find(deck=>deck.publication?.key===source.key);
           const linked=source&&state.decks.find(deck=>deck.subscription?.key===source.key);
           if(own||(linked&&linked.subscription.revision>=source.revision)){
@@ -1280,20 +1376,20 @@
             const plan=planDeckUpdate(linked,deckCards(linked.id),shared);
             const removal=plan.removed.size?" Progress for removed words will be removed.":"";
             confirmLink("Update shared deck?",`“${name}” · ${plan.added.length} added, ${plan.matched.size} changed, ${plan.removed.size} removed. Your edits and progress for retained words are kept.${removal}`,
-              "Update deck",()=>applySharedUpdate(linked,shared));
+              "Update deck",()=>applySharedUpdate(linked,shared),sharedDeckPreview(cards,sourceUrl));
             return
           }
           const existing=findSharedDeck(name,cards,deck=>!source||(!deck.subscription&&!deck.publication));
           if(existing){
             if(source)confirmLink("Link this shared deck?",`“${existing.name}” matches this version. Link your copy to receive future updates and keep your progress?`,
-              "Link deck",()=>attachSharedDeck(existing,shared));
+              "Link deck",()=>attachSharedDeck(existing,shared),sharedDeckPreview(cards,sourceUrl));
             else{clearLink();openSharedDeck(existing);toast("This deck is already in your vocabulary.")}
             return
           }
           confirmLink("Add shared deck?",`“${name}” · ${plural(cards.length,"word")}. Add a copy to your vocabulary?`,"Add deck",()=>{
             const timestamp=nowISO();
-            return installImportedDeck({name,createdAt:timestamp,updatedAt:timestamp},cards.map(card=>newSharedCard(card,timestamp)),[],source)
-          });
+            return installImportedDeck({name,createdAt:timestamp,updatedAt:timestamp,...deckSourceFields(sourceUrl)},cards.map(card=>newSharedCard(card,timestamp)),[],source)
+          },sharedDeckPreview(cards,sourceUrl));
         }catch(error){
           if(location.hash===hash){clearLink();toast(error.message,6500)}
         }
@@ -1316,15 +1412,37 @@
       async function restoreRecovery(file){try{const next=migrateState(window.stillTransfer.importBackup(await file.text()));if(commitState(next)){storageLoadError=null;applyPreferences();navigate("learn");startReminders();openIncomingLink();toast("Backup restored successfully.")}}catch(e){toast(e.message||"That backup could not be restored. The original data remains untouched.",6500)}finally{$("#importFile").value=""}}
 
       document.addEventListener("click",event=>{if(suppressedCard&&event.target.closest("#flashcard")===suppressedCard&&Date.now()<suppressClickUntil){event.preventDefault();event.stopImmediatePropagation();return}const close=event.target.closest("[data-close]");if(close){$("#"+close.dataset.close).close();return}const tab=event.target.closest("[data-tab]");if(tab){navigate(tab.dataset.tab);return}const b=event.target.closest("[data-action]");if(!b)return;const action=b.dataset.action,id=b.dataset.id;
+        if(action==="quick-review"){startSession("review",false,{reviewLimit:QUICK_REVIEW_LIMIT});return}
+        if(action==="finish-review"){session.finishedEarly=true;renderStudy();return}
+        if(action==="retry-missed"){retryMissedWords();return}
+        if(action==="study-deck"){startSession("mixed",false,{deckId:id});return}
         if(action==="import-link")showLinkImport();else if(action==="clear-vocab-filters")clearVocabularyFilters();else if(action==="new-deck")openDeckDialog();else if(action==="rename-deck")openDeckDialog(id);else if(action==="open-deck"){stopHandsfree();route={name:"deck",deckId:id};session=null;render();view.focus({preventScroll:true})}else if(action==="new-card")openCardDialog(id);else if(action==="new-word")openCardDialog();else if(action==="practice-word")practiceWord(id);else if(action==="edit-card"){const c=state.cards.find(c=>c.id===id);if(c)openCardDialog(c.deckId,c.id)}else if(action==="choose-categories")openCategoryDialog();else if(action==="select-all")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=true);else if(action==="select-none")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=false);else if(action==="start-mode"){const mode=b.dataset.mode;if(["learn","review","mixed"].includes(mode))startSession(mode);else if(mode==="context")startContextPractice();else if(mode==="browse")startBrowse();else startHandsfree()}else if(action==="context-reveal")answerContextQuestion();else if(action==="context-next")nextContextQuestion();else if(action==="pronounce")pronounceCard(id);else if(action==="flip"){if(session){if(session.typing===true){$("#typedAnswer")?.focus({preventScroll:true});return}session.flipped=!session.flipped;pendingFlip=session.flipped?"forward":"reverse";route.name==="study"?renderStudy():renderBrowse();$("#flashcard")?.focus({preventScroll:true})}else if(handsfree){handsfree.flipped=!handsfree.flipped;pendingFlip=handsfree.flipped?"forward":"reverse";renderHandsfree();runHandsfreePhase()}}else if(action==="toggle-typing"){session.typing=!session.typing;session.flipped=false;session.typedAnswer="";session.typedResult=null;pendingFlip=null;route.name==="study"?renderStudy():renderBrowse();if(session.typing)setTimeout(()=>$("#typedAnswer")?.focus({preventScroll:true}),0)}else if(action==="rate")rateCard(b.dataset.rating);else if(action==="undo-review")undoLastReview();else if(action==="review-now"){session.ignoreWait=true;renderStudy()}else if(action==="study-early")startSession("review",true);else if(action==="browse-prev"||action==="browse-next"){stopSpeech();session.index+=action==="browse-next"?1:-1;session.flipped=false;session.typedAnswer="";session.typedResult=null;renderBrowse()}else if(action==="handsfree-toggle"){handsfree.playing=!handsfree.playing;renderHandsfree();runHandsfreePhase()}else if(action==="handsfree-prev")moveHandsfree(-1);else if(action==="handsfree-next")moveHandsfree(1);else if(action==="edit-goal")openGoalDialog();else if(action==="stats-range"){state.preferences.statsRange=b.dataset.range;saveState();renderLearn()}else if(action==="direction"){state.preferences.studyDirection=b.dataset.direction;saveState();renderMenu()}else if(action==="shuffle"){state.preferences.shuffleCards=b.dataset.enabled==="true";saveState();renderMenu()}else if(action==="flip-animation"){state.preferences.flipAnimation=b.dataset.enabled==="true";saveState();renderMenu()}else if(action==="download-voice")downloadOfflineVoice();else if(action==="test-voice")speakText("This is how Still sounds.",true);else if(action==="cancel-speech")cancelSpeech();else if(action==="review-notifications")setReminderEnabled("review",b.dataset.enabled==="true");else if(action==="streak-notifications")setReminderEnabled("streak",b.dataset.enabled==="true");else if(action==="test-notification")testNotification();else if(action==="theme"){state.preferences.theme=b.dataset.theme;state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences()}else if(action==="font"){state.preferences.handwriting=b.dataset.font;saveState();applyPreferences();$("#fontOptions [aria-pressed='true']")?.focus({preventScroll:true})}else if(action==="reset-colors"){state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences();toast("Custom colors reset.")}else if(action==="install")installApp();else if(action==="share")shareApp();else if(action==="export-recovery")exportRecoveryData();else if(action==="restore-backup")$("#importFile").click();else if(action==="export-txt")exportData("txt");else if(action==="export-tsv")exportData("tsv");else if(action==="share-deck")shareDeck(id);else if(action==="copy-deck-link")copySharedDeck();else if(action==="send-deck-link")sendSharedDeck();else if(action==="export-deck-txt")exportDeck(id,"txt");else if(action==="export-deck-tsv")exportDeck(id,"tsv");else if(action==="confirm"){const callback=confirmAction;confirmAction=null;$("#confirmDialog").close();callback?.()}else if(action==="reset-all-progress")resetAllProgress();else if(action==="reset-deck-progress"){const deck=state.decks.find(d=>d.id===id);if(deck)askConfirm("Reset progress in this category?",`All ${plural(deckCards(id).length,"word")} in “${deck.name}” will become new again. The cards and their content will stay, but this category’s review history and schedules will be erased.`,"Reset progress",()=>{const timestamp=nowISO();for(const card of state.cards)if(card.deckId===id){card.dueAt=timestamp;card.updatedAt=timestamp;card.srs={easeFactor:2.5,repetitions:0,intervalDays:0,lapses:0,lastReviewedAt:null,firstLearnedAt:null,status:"new",learningAttempts:0}}state.reviews=state.reviews.filter(r=>r.deckId!==id);saveState();render();toast("Progress reset for this category only.")})}else if(action==="delete-deck"){const deck=state.decks.find(d=>d.id===id);if(deck)askConfirm("Delete this category?",`“${deck.name}” and its ${plural(deckCards(id).length,"word")} will be permanently removed. Their review history will also be removed.`,"Delete category",()=>{const removed=new Set(deckCards(id).map(c=>c.id));state.decks=state.decks.filter(d=>d.id!==id);state.cards=state.cards.filter(c=>c.deckId!==id);state.reviews=state.reviews.filter(r=>!removed.has(r.cardId));state.preferences.selectedDeckIds=selectedIds().filter(x=>x!==id);saveState();navigate("vocabulary");toast("Category deleted.")})}else if(action==="delete-card"){const card=state.cards.find(c=>c.id===$("#cardId").value);if(card){$("#cardDialog").close();askConfirm("Delete this word?",`“${card.front}” and its scheduling history will be removed.`,"Delete word",()=>{state.cards=state.cards.filter(c=>c.id!==card.id);state.reviews=state.reviews.filter(r=>r.cardId!==card.id);saveState();render();toast("Word deleted.")})}}});
 
-      $("#deckForm").addEventListener("submit",e=>{e.preventDefault();const name=$("#deckName").value.trim();if(!name){$("#deckError").textContent="Give your category a name.";$("#deckName").focus();return}const id=$("#deckId").value;if(id){const d=state.decks.find(d=>d.id===id);if(!d)return;d.name=name;d.updatedAt=nowISO()}else{const timestamp=nowISO(),newId=uid();state.decks.push({id:newId,name,createdAt:timestamp,updatedAt:timestamp});state.preferences.selectedDeckIds=[...selectedIds(),newId]}saveState();$("#deckDialog").close();render();toast(id?"Category renamed.":"Category created.")});
+      $("#deckForm").addEventListener("submit",e=>{
+        e.preventDefault();
+        const name=$("#deckName").value.trim(),link=$("#deckSourceUrl").value.trim(),sourceUrl=normalizeSourceUrl(link);
+        if(!name||link&&!sourceUrl){
+          $("#deckError").textContent=!name?"Give your category a name.":"Enter a full source link beginning with http:// or https://.";
+          $(!name?"#deckName":"#deckSourceUrl").focus();return
+        }
+        const id=$("#deckId").value,timestamp=nowISO();
+        if(id){
+          const deck=state.decks.find(d=>d.id===id);if(!deck)return;
+          Object.assign(deck,{name,updatedAt:timestamp});
+          if(sourceUrl)deck.sourceUrl=sourceUrl;else delete deck.sourceUrl
+        }else{
+          const newId=uid();
+          state.decks.push({id:newId,name,createdAt:timestamp,updatedAt:timestamp,...deckSourceFields(sourceUrl)});
+          state.preferences.selectedDeckIds=[...selectedIds(),newId]
+        }
+        saveState();$("#deckDialog").close();render();toast(id?"Deck updated.":"Category created.")
+      });
       $("#cardForm").addEventListener("submit",e=>{
         e.preventDefault();const front=$("#cardFront").value.trim(),back=$("#cardBack").value.trim(),context=$("#cardContext").value.trim(),collocations=$("#cardCollocations").value.split("\n").map(s=>s.trim()).filter(Boolean).join("\n"),deckId=$("#cardDeckId").value;
         if(!front||!back){$("#cardError").textContent=!front?"Add a word or phrase for the front.":"Add a definition or translation for the back.";$(!front?"#cardFront":"#cardBack").focus();return}
-        const id=$("#cardId").value;
-        if(id){const c=state.cards.find(c=>c.id===id);if(!c)return;if(c.deckId!==deckId)for(const review of state.reviews)if(review.cardId===id)review.deckId=deckId;Object.assign(c,{deckId,front,back,context,collocations,updatedAt:nowISO()})}
-        else{const t=nowISO();state.cards.push({id:uid(),deckId,front,back,context,collocations,createdAt:t,updatedAt:t,dueAt:t,srs:{easeFactor:2.5,repetitions:0,intervalDays:0,lapses:0,lastReviewedAt:null,firstLearnedAt:null,status:"new",learningAttempts:0}})}
+        const id=$("#cardId").value,alternatives=normalizeAlternatives($("#cardAlternatives").value);
+        if(id){const c=state.cards.find(c=>c.id===id);if(!c)return;if(c.deckId!==deckId)for(const review of state.reviews)if(review.cardId===id)review.deckId=deckId;Object.assign(c,{deckId,front,back,context,collocations,updatedAt:nowISO()});if(alternatives)c.alternatives=alternatives;else delete c.alternatives}
+        else{const t=nowISO();state.cards.push({id:uid(),deckId,front,back,context,collocations,...alternativeFields(alternatives),createdAt:t,updatedAt:t,dueAt:t,srs:{easeFactor:2.5,repetitions:0,intervalDays:0,lapses:0,lastReviewedAt:null,firstLearnedAt:null,status:"new",learningAttempts:0}})}
         saveState();$("#cardDialog").close();render();toast(id?"Word updated.":"Word added and ready to learn.")
       });
       $("#view").addEventListener("submit",e=>{
@@ -1333,7 +1451,7 @@
         if(route.name==="context"){answerContextQuestion(answer);return}
         if(session?.typing!==true||session.flipped)return;
         const cardIndex=route.name==="browse"?session.index:0,card=state.cards.find(c=>c.id===session.queue[cardIndex]);if(!card)return;
-        session.typedAnswer=answer;session.typedResult=answersMatch(answer,card.front);session.flipped=true;pendingFlip="forward";route.name==="study"?renderStudy():renderBrowse();$("#flashcard")?.focus({preventScroll:true})
+        session.typedAnswer=answer;session.typedResult=gradeAnswer(answer,card);session.flipped=true;pendingFlip="forward";route.name==="study"?renderStudy():renderBrowse();$("#flashcard")?.focus({preventScroll:true})
       });
       $("#categoryForm").addEventListener("submit",e=>{e.preventDefault();state.preferences.selectedDeckIds=[...document.querySelectorAll('[name="selectedDeck"]:checked')].map(c=>c.value);saveState();$("#categoryDialog").close();renderLearn();toast(plural(selectedIds().length,"category")+" selected.")});
       $("#goalForm").addEventListener("submit",e=>{e.preventDefault();const value=Number($("#goalInput").value);if(!Number.isInteger(value)||value<1||value>100){$("#goalError").textContent="Choose a whole number between 1 and 100.";return}state.preferences.dailyGoal=value;saveState();$("#goalDialog").close();render();toast("Daily goal updated.")});

@@ -1,14 +1,27 @@
+import { normalizeAlternatives } from "./answer-grading.js";
+
 const MAX_LINK_LENGTH = 256 * 1024;
 const MAX_DECK_BYTES = 1024 * 1024;
 
-function cardContent(card) {
+export function normalizeSourceUrl(value) {
+  if (typeof value !== "string" || !value.trim() || value.length > 2000) return "";
+  try {
+    const url = new URL(value.trim());
+    return (url.protocol === "http:" || url.protocol === "https:") && !url.username && !url.password ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function cardContent(card, expanded) {
   const values = [card.front, card.back, card.context || "", card.collocations || ""];
+  if (expanded) values.push(normalizeAlternatives(card.alternatives));
   while (values.length > 2 && values.at(-1) === "") values.pop();
   return values;
 }
 
 export function deckContent(name, cards) {
-  return JSON.stringify([name, cards.map(cardContent)]);
+  return JSON.stringify([name, cards.map(card => cardContent(card, true))]);
 }
 
 function toBase64(bytes) {
@@ -41,7 +54,7 @@ function tooBigToShare() {
 
 export async function encodeDeckLink(name, cards) {
   if (!cards.length) throw new Error("Add at least one word before sharing this deck.");
-  const text = deckContent(name, cards);
+  const text = JSON.stringify([name, cards.map(card => cardContent(card, false))]);
   return encodePayload(text, 1);
 }
 
@@ -80,11 +93,13 @@ export function deckSharingMetadata(deck) {
   if (subscription && validKey(subscription.key) && validRevision(subscription.revision) && typeof subscription.name === "string" &&
       Array.isArray(subscription.bindings) && subscription.bindings.every(pair =>
         Array.isArray(pair) && pair.length === 3 && validCardId(pair[0]) && validCardId(pair[1]) &&
-        Array.isArray(pair[2]) && pair[2].length >= 2 && pair[2].length <= 4 && pair[2].every(value => typeof value === "string")) &&
+        Array.isArray(pair[2]) && pair[2].length >= 2 && pair[2].length <= 5 && pair[2].every(value => typeof value === "string")) &&
       new Set(subscription.bindings.map(pair => pair[0])).size === subscription.bindings.length &&
       new Set(subscription.bindings.map(pair => pair[1])).size === subscription.bindings.length) {
+    const sourceUrl = normalizeSourceUrl(subscription.sourceUrl);
     sharing.subscription = {
-      key: subscription.key, revision: subscription.revision, name: subscription.name, bindings: subscription.bindings
+      key: subscription.key, revision: subscription.revision, name: subscription.name, bindings: subscription.bindings,
+      ...(sourceUrl ? { sourceUrl } : {})
     };
   }
   return sharing;
@@ -92,8 +107,10 @@ export function deckSharingMetadata(deck) {
 
 export async function publishDeckLink(deck, cards) {
   if (!cards.length && !deck.publication) throw new Error("Add at least one word before sharing this deck.");
-  const rows = cards.map(card => [card.id, ...cardContent(card)]);
-  const content = JSON.stringify([deck.name, rows]);
+  const sourceUrl = normalizeSourceUrl(deck.sourceUrl);
+  const expanded = Boolean(sourceUrl) || cards.some(card => normalizeAlternatives(card.alternatives));
+  const rows = cards.map(card => [card.id, ...cardContent(card, expanded)]);
+  const content = JSON.stringify(expanded ? [deck.name, rows, sourceUrl] : [deck.name, rows]);
   const digest = toBase64(new Uint8Array(await crypto.subtle.digest("SHA-256", utf8(content))));
   let publication = deck.publication;
   let privateKey;
@@ -111,25 +128,25 @@ export async function publishDeckLink(deck, cards) {
     };
   }
   const metadata = [publication.key, publication.revision];
-  const body = [deck.name, rows, metadata];
+  const body = expanded ? [deck.name, rows, metadata, sourceUrl] : [deck.name, rows, metadata];
   const signature = toBase64(new Uint8Array(await crypto.subtle.sign(signAlgorithm, privateKey, utf8(JSON.stringify(body)))));
-  return { payload: await encodePayload(JSON.stringify([...body, signature]), 2), publication };
+  return { payload: await encodePayload(JSON.stringify([...body, signature]), expanded ? 3 : 2), publication };
 }
 
-function parseCard(row, versioned) {
+function parseCard(row, versioned, expanded) {
   if (!Array.isArray(row) || row.some(value => typeof value !== "string")) throw new Error();
   const id = versioned ? row[0] : null, fields = versioned ? row.slice(1) : row;
-  if ((versioned && !validCardId(id)) || fields.length < 2 || fields.length > 4) throw new Error();
-  const [front, back, context = "", collocations = ""] = fields;
+  if ((versioned && !validCardId(id)) || fields.length < 2 || fields.length > (expanded ? 5 : 4)) throw new Error();
+  const [front, back, context = "", collocations = "", alternatives = ""] = fields;
   if (!front.trim() || !back.trim()) throw new Error();
-  return { ...(versioned ? { id } : {}), front: front.trim(), back: back.trim(), context, collocations };
+  return { ...(versioned ? { id } : {}), front: front.trim(), back: back.trim(), context, collocations, ...(alternatives ? { alternatives: normalizeAlternatives(alternatives) } : {}) };
 }
 
 export async function decodeDeckLink(payload) {
   if (payload.length > MAX_LINK_LENGTH) throw new Error("This shared deck link is too large.");
-  const match = /^([gj])([12])\.([A-Za-z0-9_-]+)$/.exec(payload);
+  const match = /^([gj])([123])\.([A-Za-z0-9_-]+)$/.exec(payload);
   if (!match) throw new Error("This deck link is incomplete or uses an unsupported format.");
-  const compressed = match[1] === "g", versioned = match[2] === "2";
+  const compressed = match[1] === "g", versioned = match[2] !== "1", expanded = match[2] === "3";
   if (compressed && typeof DecompressionStream !== "function") {
     throw new Error("This browser cannot open compressed deck links. Try an up-to-date browser or ask for a TXT export.");
   }
@@ -137,27 +154,29 @@ export async function decodeDeckLink(payload) {
     const input = new Blob([fromBase64(match[3])]).stream();
     const text = await readDeckText(compressed ? input.pipeThrough(new DecompressionStream("gzip")) : input);
     const data = JSON.parse(text);
-    if (!Array.isArray(data) || data.length !== (versioned ? 4 : 2)) throw new Error();
-    const [name, rows, metadata, signature] = data;
+    if (!Array.isArray(data) || data.length !== (expanded ? 5 : versioned ? 4 : 2)) throw new Error();
+    const [name, rows, metadata] = data;
+    const signature = data.at(-1), sourceUrl = expanded ? normalizeSourceUrl(data[3]) : "";
+    if (expanded && (typeof data[3] !== "string" || (data[3] && !sourceUrl))) throw new Error();
     if (typeof name !== "string" || !name.trim() || !Array.isArray(rows) || (!versioned && !rows.length)) throw new Error();
-    const cards = rows.map(row => parseCard(row, versioned));
+    const cards = rows.map(row => parseCard(row, versioned, expanded));
     if (!versioned) return { name: name.trim(), cards };
     if (!Array.isArray(metadata) || metadata.length !== 2 || typeof signature !== "string" ||
         new Set(cards.map(card => card.id)).size !== cards.length) throw new Error();
     const [key, revision] = metadata;
     if (!validKey(key) || !validRevision(revision)) throw new Error();
     const publicKey = await crypto.subtle.importKey("raw", fromBase64(key), keyAlgorithm, false, ["verify"]);
-    if (!await crypto.subtle.verify(signAlgorithm, publicKey, fromBase64(signature), utf8(JSON.stringify(data.slice(0, 3))))) {
+    if (!await crypto.subtle.verify(signAlgorithm, publicKey, fromBase64(signature), utf8(JSON.stringify(data.slice(0, -1))))) {
       throw new Error();
     }
-    return { name: name.trim(), cards, source: { key, revision } };
+    return { name: name.trim(), cards, source: { key, revision }, ...(sourceUrl ? { sourceUrl } : {}) };
   } catch {
     throw new Error("This deck link is damaged or could not be opened.");
   }
 }
 
 export function deckBinding(sourceCard, localId) {
-  return [sourceCard.id, localId, cardContent(sourceCard)];
+  return [sourceCard.id, localId, cardContent(sourceCard, true)];
 }
 
 export function planDeckUpdate(deck, localCards, shared) {
@@ -168,10 +187,10 @@ export function planDeckUpdate(deck, localCards, shared) {
   for (const [sourceId, { localId, content }] of bindings) {
     const local = localById.get(localId);
     // Keep a removed card as a personal copy if the learner edited it.
-    if (!remoteIds.has(sourceId) && local && JSON.stringify(cardContent(local)) === JSON.stringify(content)) removed.add(localId);
+    if (!remoteIds.has(sourceId) && local && JSON.stringify(cardContent(local, true)) === JSON.stringify(content)) removed.add(localId);
   }
   const matched = new Map(), added = [], retainedBindings = [];
-  const fields = ["front", "back", "context", "collocations"];
+  const fields = ["front", "back", "context", "collocations", "alternatives"];
   for (const card of shared.cards) {
     const binding = bindings.get(card.id);
     if (!binding) { added.push(card); continue; }
