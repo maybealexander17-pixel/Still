@@ -193,7 +193,25 @@
     <div class="dialog-body">
       <div class="dialog-header"><h2 id="shareDeckTitle">Share deck</h2><button class="icon-button" type="button" data-close="shareDeckDialog" aria-label="Close deck sharing"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div>
       <p class="dialog-description" id="shareDeckDescription">Anyone with the link can add a copy of these words, examples, and collocations.</p>
-      <div class="form-field"><label for="sharedDeckUrl">Deck link</label><input id="sharedDeckUrl" type="url" readonly></div>
+      <details class="deck-form-section" id="shortDeckSection">
+        <summary>Publish short link</summary>
+        <div class="short-deck-form">
+          <p class="field-help">Published decks are public. Upload the deck file to GitHub to make its short link live.</p>
+          <div class="form-field"><label for="shortDeckSlug">Link name</label>
+            <input id="shortDeckSlug" type="text" maxlength="64" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="e.g. buffett" aria-describedby="shortDeckHelp">
+            <span class="field-help" id="shortDeckHelp">Use lowercase letters, numbers, and hyphens.</span>
+          </div>
+          <div class="form-field"><label for="shortDeckUrl">Short link</label><input id="shortDeckUrl" type="url" readonly></div>
+          <p class="section-meta" id="shortDeckStatus" role="status"></p>
+          <div class="short-deck-actions">
+            <button type="button" class="button" data-action="check-short-deck">Check link</button>
+            <button type="button" class="button" data-action="download-published-deck" disabled>Download deck file</button>
+            <a class="button" href="https://github.com/maybealexander17-pixel/Still/upload/main/public/decks" target="_blank" rel="noopener noreferrer">Open GitHub upload</a>
+            <button type="button" class="button button-primary" data-action="copy-short-deck" disabled>Copy short link</button>
+          </div>
+        </div>
+      </details>
+      <div class="form-field"><label for="sharedDeckUrl">Self-contained link</label><input id="sharedDeckUrl" type="url" readonly></div>
       <p class="section-meta" id="shareDeckStatus" role="status"></p>
       <div class="dialog-actions"><button class="button hidden" type="button" data-action="send-deck-link">Share link</button><button class="button button-primary" type="button" data-action="copy-deck-link" disabled>Copy link</button></div>
     </div>
@@ -221,6 +239,7 @@
     import deckSymbolsUrl from "/src/deck-symbols.svg?url";
     import { DECK_ICONS, MAX_PROMPT_LENGTH, MAX_PROMPT_WORDS_LENGTH, MAX_SPEAKING_PROMPTS,
       deckMetadata, mergePublishedDeckMetadata, normalizeDeckIcon, normalizeSpeakingPrompts } from "/src/deck-metadata.js";
+    import { fetchPublishedDeckPayload, normalizePublishedSlug, publishedDeckSlugFromUrl, suggestPublishedSlug } from "/src/published-decks.js";
     import { deckBinding, deckContent, decodeDeckLink, deckSharingMetadata, normalizeSourceUrl, planDeckUpdate, publishDeckLink } from "/src/deck-link.js";
     (()=>{
       "use strict";
@@ -1400,12 +1419,13 @@
         const field=$("#importLinkValue"),error=$("#importLinkError"),base=new URL("./",location.href);
         let link;
         try{link=new URL(field.value.trim())}catch{}
-        if(!link||link.origin!==base.origin||link.pathname!==base.pathname||link.hash.length>263000||
-          !/^#(?:deck=[gj][1234]\.[A-Za-z0-9_-]+|club=[A-Za-z0-9_-]{43})$/.test(link.hash)){
+        const short=link?publishedDeckSlugFromUrl(link,base):"";
+        if(!short&&(!link||link.origin!==base.origin||link.pathname!==base.pathname||link.hash.length>263000||
+          !/^#(?:deck=[gj][1234]\.[A-Za-z0-9_-]+|club=[A-Za-z0-9_-]{43})$/.test(link.hash))){
           error.textContent="Paste the full link to a shared Still deck or club archive.";field.focus();return
         }
         $("#importLinkDialog").close();
-        history.replaceState(history.state,"",location.pathname+location.search+link.hash);
+        history.replaceState(history.state,"",location.pathname+location.search+(short?"#d="+short:link.hash));
         openIncomingLink()
       });
       async function importDeckData(file){try{
@@ -1417,11 +1437,71 @@
           openDeckPage(deck);toast(`Deck imported: ${plural(imported.cards.length,"word")} and ${plural(imported.reviews.length,"review record")}.`,5000)
         }
       }catch(e){console.warn("Deck import failed.",e);toast(e.message||"That TXT or TSV deck could not be imported.",5500)}finally{$("#importDeckFile").value=""}}
+      let shareFile=null,shortDeckCheck=0,shortDeckResult=null;
+
+      function resetShortDeckStatus(message=""){
+        shortDeckCheck++;
+        shortDeckResult=null;
+        const slug=normalizePublishedSlug($("#shortDeckSlug").value.trim());
+        $("#shortDeckUrl").value=slug?new URL("d/"+slug+"/",location.href).href:"";
+        $("#shortDeckStatus").textContent=message;
+        $('[data-action="download-published-deck"]').disabled=true;
+        $('[data-action="copy-short-deck"]').disabled=true;
+      }
+      async function checkShortDeck(){
+        const slug=normalizePublishedSlug($("#shortDeckSlug").value.trim()),file=shareFile;
+        if(!slug){resetShortDeckStatus("Enter a link name using lowercase letters, numbers, and hyphens.");return}
+        if(!file){resetShortDeckStatus("Prepare the self-contained link first.");return}
+        resetShortDeckStatus("Checking GitHub Pages…");
+        const check=shortDeckCheck,stillChecking=()=>check===shortDeckCheck&&$("#shareDeckDialog").open;
+        const status=$("#shortDeckStatus");
+        try{
+          const payload=await fetchPublishedDeckPayload(slug,new URL("./",location.href));
+          const live=payload?await decodeDeckLink(payload):null;
+          if(!stillChecking())return;
+          if(live&&live.source.key!==file.publication.key){status.textContent="This address already belongs to another published deck.";return}
+          const copy=Boolean(live),download=!live||live.source.revision<file.publication.revision;
+          shortDeckResult={slug,copy,download};
+          $('[data-action="download-published-deck"]').disabled=!download;
+          $('[data-action="copy-short-deck"]').disabled=!copy;
+          status.textContent=!live?"Download "+slug+".txt and commit it on GitHub. Then check the link here.":
+            download?"Your short link is live. Replace "+slug+".txt on GitHub to publish this revision.":
+            live.source.revision>file.publication.revision?"A newer revision is live at this address.":"Your short link is live.";
+        }catch(error){
+          if(stillChecking())status.textContent=error instanceof TypeError?"Could not reach GitHub Pages. Try checking again when you’re online.":error.message;
+        }
+      }
+      function rememberShortDeckSlug(slug){
+        const current=state.decks.find(deck=>deck.id===shareFile.id);
+        if(current?.publication?.key!==shareFile.publication.key)return false;
+        if(current.publication.shortSlug===slug)return true;
+        const decks=state.decks.map(deck=>deck.id===current.id?{...deck,publication:{...deck.publication,shortSlug:slug}}:deck);
+        return commitState({...state,decks})
+      }
+      function downloadPublishedDeck(){
+        if(!shareFile||!shortDeckResult?.download||!rememberShortDeckSlug(shortDeckResult.slug))return;
+        downloadText(shareFile.payload+"\n",shortDeckResult.slug+".txt","txt")
+      }
+      async function copyShortDeck(){
+        if(!shareFile||!shortDeckResult?.copy)return;
+        rememberShortDeckSlug(shortDeckResult.slug);
+        const input=$("#shortDeckUrl"),status=$("#shortDeckStatus");
+        try{await navigator.clipboard.writeText(input.value);status.textContent="Short link copied."}
+        catch{input.focus();input.select();status.textContent="The short link is selected. Copy it to share the deck."}
+      }
+      $("#shortDeckSlug").addEventListener("input",()=>resetShortDeckStatus());
+      $("#shortDeckSection").addEventListener("toggle",event=>{
+        if(event.currentTarget.open&&shareFile)void checkShortDeck()
+      });
       async function shareDeck(id){
         const deck=state.decks.find(item=>item.id===id);if(!deck)return;
         const draft=++shareDraft,input=$("#sharedDeckUrl"),status=$("#shareDeckStatus");
         const copy=$('[data-action="copy-deck-link"]'),send=$('[data-action="send-deck-link"]');
         input.value="";copy.disabled=true;send.classList.add("hidden");status.textContent="Preparing link…";
+        shareFile=null;
+        $("#shortDeckSlug").value=deck.publication?.shortSlug||suggestPublishedSlug(deck.name);
+        $("#shortDeckSection").open=Boolean(deck.publication?.shortSlug);
+        resetShortDeckStatus();
         $("#shareDeckTitle").textContent=deck.publication?"Share update":"Share deck";
         $("#shareDeckDescription").textContent=deck.publication?
           "Send this link so learners can apply this version to the deck they already have.":
@@ -1438,6 +1518,8 @@
           const url=new URL("./",location.href);url.hash="deck="+payload;
           input.value=url.href;copy.disabled=false;send.classList.toggle("hidden",!navigator.share);
           status.textContent="";
+          shareFile={id,payload,publication};
+          if($("#shortDeckSection").open)void checkShortDeck();
         }catch(error){if(draft===shareDraft)status.textContent=error.message}
       }
       async function copySharedDeck(){
@@ -1490,7 +1572,8 @@
       }
       async function openDeckLink(){
         const hash=location.hash;
-        if(!state||!hash.startsWith("#deck="))return;
+        const short=hash.startsWith("#d=");
+        if(!state||(!short&&!hash.startsWith("#deck=")))return;
         const clearLink=()=>{if(location.hash===hash)history.replaceState(history.state,"",location.pathname+location.search)};
         const confirmLink=(title,description,label,apply,preview="")=>{
           askConfirm(title,description,label,()=>{
@@ -1501,7 +1584,9 @@
           $("#confirmDialog").addEventListener("close",clearLink,{once:true})
         };
         try{
-          const shared=await decodeDeckLink(hash.slice(6));
+          const payload=short?await fetchPublishedDeckPayload(hash.slice(3),new URL("./",location.href)):hash.slice(6);
+          if(!payload)throw new Error("This short deck link is not live yet.");
+          const shared=await decodeDeckLink(payload);
           if(location.hash!==hash)return;
           const {name,cards,source,sourceUrl}=shared;
           const own=source&&state.decks.find(deck=>deck.publication?.key===source.key);
@@ -1554,6 +1639,9 @@
       async function restoreRecovery(file){try{const next=migrateState(window.stillTransfer.importBackup(await file.text()));if(commitState(next)){storageLoadError=null;applyPreferences();navigate("learn");startReminders();openIncomingLink();toast("Backup restored successfully.")}}catch(e){toast(e.message||"That backup could not be restored. The original data remains untouched.",6500)}finally{$("#importFile").value=""}}
 
       document.addEventListener("click",event=>{if(suppressedCard&&event.target.closest("#flashcard")===suppressedCard&&Date.now()<suppressClickUntil){event.preventDefault();event.stopImmediatePropagation();return}const close=event.target.closest("[data-close]");if(close){$("#"+close.dataset.close).close();return}const tab=event.target.closest("[data-tab]");if(tab){navigate(tab.dataset.tab);return}const b=event.target.closest("[data-action]");if(!b)return;const action=b.dataset.action,id=b.dataset.id;
+        if(action==="check-short-deck"){void checkShortDeck();return}
+        if(action==="download-published-deck"){downloadPublishedDeck();return}
+        if(action==="copy-short-deck"){void copyShortDeck();return}
         if(action==="quick-review"){startSession("review",false,{reviewLimit:QUICK_REVIEW_LIMIT});return}
         if(action==="finish-review"){session.finishedEarly=true;renderStudy();return}
         if(action==="retry-missed"){retryMissedWords();return}

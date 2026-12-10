@@ -59,15 +59,16 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   const scope = self.registration.scope;
+  const isLocalAsset = url.href.startsWith(scope);
+  if (isLocalAsset && /^(?:d|decks)\//.test(url.href.slice(scope.length))) return;
 
-  if (request.mode === "navigate" && url.href.startsWith(scope)) {
+  if (request.mode === "navigate" && isLocalAsset) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async cache => (await cache.match("./index.html")) || fetch(request))
     );
     return;
   }
 
-  const isLocalAsset = url.href.startsWith(scope);
   const isFontAsset = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
   if (!isLocalAsset && !isFontAsset) return;
 

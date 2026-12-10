@@ -1,5 +1,6 @@
 import { normalizeAlternatives } from "./answer-grading.js";
 import { deckMetadata } from "./deck-metadata.js";
+import { normalizePublishedSlug } from "./published-decks.js";
 
 const MAX_LINK_LENGTH = 256 * 1024;
 const MAX_DECK_BYTES = 1024 * 1024;
@@ -87,8 +88,10 @@ export function deckSharingMetadata(deck) {
   if (publication && validKey(publication.key) && validRevision(publication.revision) &&
       typeof publication.privateKey === "string" && /^[A-Za-z0-9_-]{80,220}$/.test(publication.privateKey) &&
       typeof publication.digest === "string" && /^[A-Za-z0-9_-]{43}$/.test(publication.digest)) {
+    const shortSlug = normalizePublishedSlug(publication.shortSlug);
     sharing.publication = {
-      key: publication.key, privateKey: publication.privateKey, revision: publication.revision, digest: publication.digest
+      key: publication.key, privateKey: publication.privateKey, revision: publication.revision, digest: publication.digest,
+      ...(shortSlug ? { shortSlug } : {})
     };
   }
   if (subscription && validKey(subscription.key) && validRevision(subscription.revision) && typeof subscription.name === "string" &&

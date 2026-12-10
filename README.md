@@ -17,6 +17,14 @@ Cards, settings, and review history are stored in the current browser. Decks and
 
 The US and UK Kokoro voices run on-device. The first pronunciation downloads a 92 MB model from Hugging Face and caches it for offline use. No account is required.
 
+## Publish a short deck link
+
+1. In Still, open a deck and choose **Share deck → Publish short link**. Choose a link name and check it.
+2. Select **Download deck file**, then **Open GitHub upload**. Commit the downloaded TXT file to `public/decks/` on `main`, keeping its filename. These published files are public and include the deck content.
+3. After the Pages deployment, select **Check link → Copy short link**. The address uses `/d/<link-name>/`. To publish an update, use the same link name and replace its TXT file.
+
+The downloaded file contains the signed deck, including its source, icon, accepted answers, and speaking prompts when present. Keep a Still backup to retain the signing key for future updates.
+
 ## Deployment
 
 The `main` branch deploys to GitHub Pages through `.github/workflows/deploy.yml`.

@@ -215,6 +215,21 @@
   font-weight: 500;
 }
 
+.short-deck-form {
+  padding: 0 12px 12px;
+}
+
+.short-deck-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.short-deck-actions a {
+  text-decoration: none;
+}
+
 .deck-icon-options {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));

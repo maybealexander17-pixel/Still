@@ -1,6 +1,9 @@
 import { defineConfig } from "vite";
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { decodeDeckLink } from "./src/deck-link.js";
+import { normalizePublishedSlug, publishedDeckPayload } from "./src/published-decks.js";
 
 function generateServiceWorker() {
   return {
@@ -36,9 +39,42 @@ function generateServiceWorker() {
   };
 }
 
+function generatePublishedDeckPages() {
+  const escape = value => value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+  return {
+    name: "still-published-deck-pages",
+    apply: "build",
+    async writeBundle(options) {
+      const source = new URL("./public/decks/", import.meta.url);
+      for (const filename of readdirSync(source).filter(name => name.endsWith(".txt")).sort()) {
+        const slug = normalizePublishedSlug(filename.slice(0, -4));
+        if (!slug) throw new Error(`Invalid Still deck filename: ${filename}`);
+        const deck = await decodeDeckLink(publishedDeckPayload(readFileSync(new URL(filename, source), "utf8")));
+        const target = `../../#d=${slug}`, title = escape(deck.name), folder = resolve(options.dir, "d", slug);
+        const description = `Practice ${deck.cards.length} vocabulary ${deck.cards.length === 1 ? "card" : "cards"} in Still.`;
+        mkdirSync(folder, { recursive: true });
+        writeFileSync(resolve(folder, "index.html"), `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${title} · Still</title>
+  <meta name="description" content="${description}">
+  <meta property="og:title" content="${title} · Still">
+  <meta property="og:description" content="${description}">
+  <meta http-equiv="refresh" content="0;url=${target}">
+</head>
+<body><a href="${target}">Open ${title} in Still</a></body>
+</html>
+`);
+      }
+    }
+  };
+}
+
 export default defineConfig({
   base: "./",
-  plugins: [generateServiceWorker()],
+  plugins: [generateServiceWorker(), generatePublishedDeckPages()],
   build: {
     rollupOptions: {
       output: {
