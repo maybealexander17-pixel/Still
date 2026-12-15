@@ -239,6 +239,7 @@
     import deckSymbolsUrl from "/src/deck-symbols.svg?url";
     import { DECK_ICONS, MAX_PROMPT_LENGTH, MAX_PROMPT_WORDS_LENGTH, MAX_SPEAKING_PROMPTS,
       deckMetadata, mergePublishedDeckMetadata, normalizeDeckIcon, normalizeSpeakingPrompts } from "/src/deck-metadata.js";
+    import { calendarReminderPath, dailyReminderAt, isReminderDue, reminderTimePattern } from "/src/reminders.js";
     import { fetchPublishedDeckPayload, normalizePublishedSlug, publishedDeckSlugFromUrl, suggestPublishedSlug } from "/src/published-decks.js";
     import { deckBinding, deckContent, decodeDeckLink, deckSharingMetadata, normalizeSourceUrl, planDeckUpdate, publishDeckLink } from "/src/deck-link.js";
     (()=>{
@@ -295,7 +296,8 @@
         for(const card of cards)if(needsPractice(card))used.add(card.id);
         return used.size
       }
-      let notificationTimer=null, notificationRegistration=null, checkingReminders=false;
+      let notificationTimer=null, notificationRegistration=null, checkingReminders=false, remindersStarted=false;
+      let reviewArmedAt=0, dailyArmedAt=0;
       function notificationStandalone(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
       function notificationUnavailable(){
         const iOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -359,40 +361,62 @@
           }
         }catch(error){console.warn(`Could not show the ${kind} reminder.`,error)}
       }
-      async function checkReminders(){
-        if(!state)return;
+      function rescheduleReminders(){
+        clearTimeout(notificationTimer);
+        if(!state||!remindersStarted)return;
         updateNotificationPermission();
         void updateDueBadge();
-        if(!document.hidden||checkingReminders||notificationUnavailable()||Notification.permission!=="granted")return;
+        if(notificationUnavailable()||Notification.permission!=="granted")return;
+        const p=state.preferences;
+        if(!p.reviewNotifications&&!p.streakNotifications)return;
+        const now=Date.now();
+        let wakeAt=now+30000;
+        const times=p.reviewNotifications?selectedCards().filter(isReviewCard).map(card=>Date.parse(card.dueAt)):[];
+        if(p.streakNotifications)times.push(dailyReminderAt(p.streakReminderTime,now));
+        for(const at of times)if(at>now&&at<wakeAt)wakeAt=at;
+        notificationTimer=setTimeout(checkReminders,wakeAt-now)
+      }
+      async function checkReminders(){
+        if(checkingReminders)return;
+        if(!state||notificationUnavailable()||Notification.permission!=="granted"||document.body.classList.contains("card-session")){
+          rescheduleReminders();return
+        }
         checkingReminders=true;
-        const p=state.preferences,pending=[];
+        const p=state.preferences,now=Date.now(),today=dateKey(new Date(now)),pending=[];
         try{
           if(p.reviewNotifications){
-            const due=selectedCards().filter(c=>isReviewCard(c)&&isDue(c));
-            const signature=due.map(c=>`${c.id}:${c.dueAt}`).sort().join("|")||null;
-            if(signature&&p.lastReviewNotification!==signature){
-              pending.push(sendReminder(p,"lastReviewNotification",signature,"review",
-                "Time for a gentle review",`${plural(due.length,"word")} ready in Still.`,"review"))
-            }else if(!signature&&p.lastReviewNotification){p.lastReviewNotification=null;saveState()}
+            const due=selectedCards().filter(c=>isReviewCard(c)&&Date.parse(c.dueAt)<=now);
+            const since=Math.max(reviewArmedAt,Date.parse(p.lastReviewNotification)||0);
+            let latest=since;
+            for(const card of due){
+              const at=Date.parse(card.dueAt);
+              if(isReminderDue(at,since,now))latest=Math.max(latest,at)
+            }
+            if(latest>since)pending.push(sendReminder(p,"lastReviewNotification",new Date(latest).toISOString(),"review",
+              "Time for a gentle review",`${plural(due.length,"word")} ready in Still.`,"review"))
           }
-          const now=new Date(),today=dateKey(now),time=`${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
-          if(p.streakNotifications&&time>=p.streakReminderTime&&p.lastStreakNotification!==today&&!goalMet(today)){
+          if(p.streakNotifications&&p.lastStreakNotification!==today&&!goalMet(today)&&
+            isReminderDue(dailyReminderAt(p.streakReminderTime,now),dailyArmedAt,now)){
             pending.push(sendReminder(p,"lastStreakNotification",today,"streak",
-              "Keep your Still streak",`A few new words today will keep your streak going. Your goal is ${plural(dailyGoal(),"new word")}.`,"learn"))
+              "Time to practice in Still",`Your daily goal is ${plural(dailyGoal(),"new word")}.`,"learn"))
           }
           await Promise.all(pending)
-        }finally{checkingReminders=false}
+        }finally{checkingReminders=false;rescheduleReminders()}
+      }
+      function calendarReminderLink(time){
+        return new URL(calendarReminderPath(time),location.href).href.replace(/^https?:/,"webcal:")
       }
       async function setReminderEnabled(kind,enabled){
         const key=kind==="review"?"reviewNotifications":"streakNotifications";
         if(enabled&&!await requestNotificationPermission())return;
         if(state.preferences[key]!==enabled){
           state.preferences[key]=enabled;
+          if(kind==="review")reviewArmedAt=Date.now();else dailyArmedAt=Date.now();
           saveState();
           renderMenu()
         }
-        await checkReminders();
-        if(enabled)toast("Reminder enabled on this device.")
+        rescheduleReminders();
+        if(enabled)toast("Reminder enabled while Still is running.")
       }
       async function testNotification(){
         if(!await requestNotificationPermission())return;
@@ -422,7 +446,7 @@
           if(card?.srs.firstLearnedAt===review.reviewedAt)card.srs.firstLearnedAt=null
         }
         const p=data.preferences||{},chosen=Array.isArray(p.selectedDeckIds)?[...new Set(p.selectedDeckIds.filter(id=>deckIds.has(id)))]:[...deckIds],installed=Array.isArray(p.installedBuiltinDeckIds)?[...new Set(p.installedBuiltinDeckIds.filter(id=>typeof id==="string"))]:[];
-        return{schemaVersion:1,themeDefaultsVersion:1,reminderDeliveryVersion:1,decks,cards,reviews,preferences:{theme:Object.hasOwn(themes,p.theme)?p.theme:null,customBackground:validHex(p.customBackground)?p.customBackground:null,customAccent:validHex(p.customAccent)?p.customAccent:null,handwriting:Object.hasOwn(letteringFonts,p.handwriting)?p.handwriting:"Caveat",selectedDeckIds:chosen,dailyGoal:Math.min(100,Math.max(1,Math.round(Number(p.dailyGoal)||5))),statsRange:["7","30","90","all"].includes(p.statsRange)?p.statsRange:"7",studyDirection:["target","definition"].includes(p.studyDirection)?p.studyDirection:"target",flipAnimation:p.flipAnimation!==false,shuffleCards:p.shuffleCards!==false,voice:["en-US","en-GB"].includes(p.voice)?p.voice:"en-US",voiceMode:p.voiceMode==="offline"?"offline":"device",reviewNotifications:p.reviewNotifications===true,streakNotifications:p.streakNotifications===true,streakReminderTime:/^([01]\d|2[0-3]):[0-5]\d$/.test(p.streakReminderTime||"")?p.streakReminderTime:"18:00",lastReviewNotification:typeof p.lastReviewNotification==="string"?p.lastReviewNotification:null,lastStreakNotification:typeof p.lastStreakNotification==="string"?p.lastStreakNotification:null,builtinReferenceVersion:Math.max(0,Math.floor(Number(p.builtinReferenceVersion)||0)),installedBuiltinDeckIds:installed,clubSpeakingPromptsVersion:Math.max(0,Number(p.clubSpeakingPromptsVersion)||0)}}
+        return{schemaVersion:1,themeDefaultsVersion:1,reminderDeliveryVersion:1,decks,cards,reviews,preferences:{theme:Object.hasOwn(themes,p.theme)?p.theme:null,customBackground:validHex(p.customBackground)?p.customBackground:null,customAccent:validHex(p.customAccent)?p.customAccent:null,handwriting:Object.hasOwn(letteringFonts,p.handwriting)?p.handwriting:"Caveat",selectedDeckIds:chosen,dailyGoal:Math.min(100,Math.max(1,Math.round(Number(p.dailyGoal)||5))),statsRange:["7","30","90","all"].includes(p.statsRange)?p.statsRange:"7",studyDirection:["target","definition"].includes(p.studyDirection)?p.studyDirection:"target",flipAnimation:p.flipAnimation!==false,shuffleCards:p.shuffleCards!==false,voice:["en-US","en-GB"].includes(p.voice)?p.voice:"en-US",voiceMode:p.voiceMode==="offline"?"offline":"device",reviewNotifications:p.reviewNotifications===true,streakNotifications:p.streakNotifications===true,streakReminderTime:reminderTimePattern.test(p.streakReminderTime||"")?p.streakReminderTime:"18:00",lastReviewNotification:typeof p.lastReviewNotification==="string"?p.lastReviewNotification:null,lastStreakNotification:typeof p.lastStreakNotification==="string"?p.lastStreakNotification:null,builtinReferenceVersion:Math.max(0,Math.floor(Number(p.builtinReferenceVersion)||0)),installedBuiltinDeckIds:installed,clubSpeakingPromptsVersion:Math.max(0,Number(p.clubSpeakingPromptsVersion)||0)}}
       }
       let storageLoadError=null;
       function migrateState(data){
@@ -738,7 +762,7 @@
         return `<button class="button button-quiet practice-word-button" type="button" data-action="practice-word" data-id="${esc(card.id)}" aria-label="Practice this word: ${esc(card.front)}">Practice this word</button>`
       }
       function dueLabel(c){if(c.srs.status==="excluded")return "Already known · no reviews";if(!c.srs.firstLearnedAt)return c.srs.status==="learning"?"Still learning":"New word";return isDue(c)?"Ready for review":`Next review in ${formatInterval(new Date(c.dueAt)-Date.now())}`}
-      function renderMenu(){const p=state.preferences,theme=themes[activeThemeId()];view.innerHTML=`<div class="page-heading"><h1>Menu</h1></div><div class="menu-panels"><section class="menu-section panel"><h2>Daily goal</h2><p class="menu-description">Choose how many new words to learn each day. A word counts when you mark it Remembered in practice.</p><div class="goal-setting"><label for="menuGoal">New words per day</label><input class="number-input" id="menuGoal" type="number" min="1" max="100" step="1" value="${dailyGoal()}"></div></section><section class="menu-section panel"><h2>Study cards</h2><p class="menu-description">Choose which side opens first in Review and Browse.</p><div class="range-tabs direction-tabs" aria-label="First card side">${[["target","Target first"],["definition","Definition first"]].map(([id,label])=>`<button class="range-tab" type="button" data-action="direction" data-direction="${id}" aria-pressed="${p.studyDirection===id}">${label}</button>`).join("")}</div></section><section class="menu-section panel"><h2>Card order</h2><p class="menu-description">Mix new words across your selected categories, or keep the category order.</p><div class="range-tabs direction-tabs" aria-label="New card order">${[[true,"Shuffled"],[false,"Deck order"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="shuffle" data-enabled="${enabled}" aria-pressed="${p.shuffleCards===enabled}">${label}</button>`).join("")}</div></section><section class="menu-section panel"><h2>Card animation</h2><p class="menu-description">Turn the card flip animation on or off.</p><div class="range-tabs direction-tabs" aria-label="Card flip animation">${[[true,"On"],[false,"Off"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="flip-animation" data-enabled="${enabled}" aria-pressed="${p.flipAnimation===enabled}">${label}</button>`).join("")}</div></section><section class="menu-section panel"><h2>Pronunciation voice</h2><p class="menu-description">Use your device’s English voice or download the offline model (about 92 MB).</p><div class="voice-controls"><label class="sr-only" for="voiceSelect">Preferred pronunciation voice</label><select class="voice-select" id="voiceSelect"></select><button class="button" type="button" data-action="test-voice">Test voice</button></div><div class="backup-actions" style="margin-top:10px"><label for="voiceMode" class="sr-only">Pronunciation source</label><select class="voice-select" id="voiceMode"><option value="device">Device voice</option><option value="offline">Offline voice</option></select><button class="button" id="offlineVoiceDownload" type="button" data-action="download-voice">Download offline voice</button></div>${speechStatusHTML()}</section><section class="menu-section panel"><h2>Reminders</h2><p class="menu-description">Still checks for due words and missed goals when you switch away while it’s still running. Your phone may pause these checks in the background or when you lock it.</p><div class="goal-setting"><span id="reviewReminderLabel" style="font-weight:700">Review reminders</span><div class="range-tabs direction-tabs" role="group" aria-labelledby="reviewReminderLabel">${[[true,"On"],[false,"Off"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="review-notifications" data-enabled="${enabled}" aria-pressed="${p.reviewNotifications===enabled}">${label}</button>`).join("")}</div></div><div class="goal-setting"><label for="streakReminderTime">Daily streak reminder</label><input class="number-input reminder-time" id="streakReminderTime" type="time" value="${p.streakReminderTime}"></div><div class="goal-setting"><span id="streakReminderLabel" style="font-weight:700">Streak reminders</span><div class="range-tabs direction-tabs" role="group" aria-labelledby="streakReminderLabel">${[[true,"On"],[false,"Off"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="streak-notifications" data-enabled="${enabled}" aria-pressed="${p.streakNotifications===enabled}">${label}</button>`).join("")}</div></div><p class="menu-description" id="notificationPermission" role="status">${esc(notificationPermissionText())}</p><button class="button" type="button" data-action="test-notification">Send test notification</button></section><section class="menu-section panel"><h2>Paper &amp; ink</h2><p class="menu-description">Choose a palette, or tune the background and accent yourself.</p><div class="theme-list" id="themeList"></div><div class="color-controls"><label class="color-field">Background <input type="color" id="backgroundPicker" value="${theme.bg}" aria-label="Custom background color"></label><label class="color-field">Accent <input type="color" id="accentPicker" value="${theme.accent}" aria-label="Custom accent color"></label></div><button class="button button-quiet" type="button" data-action="reset-colors" style="margin-top:10px;padding-left:0">Reset custom colors</button></section><section class="menu-section panel"><h2>Card lettering</h2><p class="menu-description">Choose how the word on your flashcard looks.</p><div class="font-options" id="fontOptions"></div></section><section class="menu-section panel"><h2>Install Still</h2><p class="menu-description">Add Still to your Home Screen or install it on your computer.</p><div class="backup-actions"><button class="button button-primary" type="button" data-action="install">Install app</button><button class="button" type="button" data-action="share">Share Still</button></div></section><section class="menu-section panel"><h2>Your backup</h2><p class="menu-description">Export before clearing browser data or moving to another device.</p><p class="menu-description" id="lastBackupExport" role="status">${esc(lastBackupText())}</p><div class="backup-actions"><button class="button button-primary" type="button" data-action="export-txt">Back up now</button><button class="button" type="button" data-action="export-tsv">Export TSV</button><label class="button" for="importFile">Import TXT / TSV</label></div></section><section class="menu-section panel"><h2>Study progress</h2><p class="menu-description">Start learning your words from scratch while keeping your decks and cards.</p><button class="button button-danger" type="button" data-action="reset-all-progress">Reset all progress</button></section><section class="menu-section panel storage-note"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.9 8.1 7 10 4.1-1.9 7-5.4 7-10V6l-7-3Z"></path></svg><p>This browser stores your decks, progress, and settings.</p></section></div>`;applyPreferences()}
+      function renderMenu(){const p=state.preferences,theme=themes[activeThemeId()];view.innerHTML=`<div class="page-heading"><h1>Menu</h1></div><div class="menu-panels"><section class="menu-section panel"><h2>Daily goal</h2><p class="menu-description">Choose how many new words to learn each day. A word counts when you mark it Remembered in practice.</p><div class="goal-setting"><label for="menuGoal">New words per day</label><input class="number-input" id="menuGoal" type="number" min="1" max="100" step="1" value="${dailyGoal()}"></div></section><section class="menu-section panel"><h2>Study cards</h2><p class="menu-description">Choose which side opens first in Review and Browse.</p><div class="range-tabs direction-tabs" aria-label="First card side">${[["target","Target first"],["definition","Definition first"]].map(([id,label])=>`<button class="range-tab" type="button" data-action="direction" data-direction="${id}" aria-pressed="${p.studyDirection===id}">${label}</button>`).join("")}</div></section><section class="menu-section panel"><h2>Card order</h2><p class="menu-description">Mix new words across your selected categories, or keep the category order.</p><div class="range-tabs direction-tabs" aria-label="New card order">${[[true,"Shuffled"],[false,"Deck order"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="shuffle" data-enabled="${enabled}" aria-pressed="${p.shuffleCards===enabled}">${label}</button>`).join("")}</div></section><section class="menu-section panel"><h2>Card animation</h2><p class="menu-description">Turn the card flip animation on or off.</p><div class="range-tabs direction-tabs" aria-label="Card flip animation">${[[true,"On"],[false,"Off"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="flip-animation" data-enabled="${enabled}" aria-pressed="${p.flipAnimation===enabled}">${label}</button>`).join("")}</div></section><section class="menu-section panel"><h2>Pronunciation voice</h2><p class="menu-description">Use your device’s English voice or download the offline model (about 92 MB).</p><div class="voice-controls"><label class="sr-only" for="voiceSelect">Preferred pronunciation voice</label><select class="voice-select" id="voiceSelect"></select><button class="button" type="button" data-action="test-voice">Test voice</button></div><div class="backup-actions" style="margin-top:10px"><label for="voiceMode" class="sr-only">Pronunciation source</label><select class="voice-select" id="voiceMode"><option value="device">Device voice</option><option value="offline">Offline voice</option></select><button class="button" id="offlineVoiceDownload" type="button" data-action="download-voice">Download offline voice</button></div>${speechStatusHTML()}</section><section class="menu-section panel"><h2>Reminders</h2><p class="menu-description">Still reminders run while the app is active. For a daily alert when Still is closed, add it to your device’s calendar.</p><div class="goal-setting"><span id="reviewReminderLabel" style="font-weight:700">Review reminders</span><div class="range-tabs direction-tabs" role="group" aria-labelledby="reviewReminderLabel">${[[true,"On"],[false,"Off"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="review-notifications" data-enabled="${enabled}" aria-pressed="${p.reviewNotifications===enabled}">${label}</button>`).join("")}</div></div><div class="goal-setting"><label for="streakReminderTime">Daily streak reminder</label><input class="number-input reminder-time" id="streakReminderTime" type="time" value="${p.streakReminderTime}"></div><div class="goal-setting"><span id="streakReminderLabel" style="font-weight:700">Daily reminder in Still</span><div class="range-tabs direction-tabs" role="group" aria-labelledby="streakReminderLabel">${[[true,"On"],[false,"Off"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="streak-notifications" data-enabled="${enabled}" aria-pressed="${p.streakNotifications===enabled}">${label}</button>`).join("")}</div></div><div class="calendar-reminder"><a class="button" id="calendarReminderLink" href="${calendarReminderLink(p.streakReminderTime)}">Add daily calendar alert</a><p class="field-help">Confirm the subscription in Calendar and enable Event Alerts. For a new time, remove the previous Still calendar before adding another.</p></div><p class="menu-description" id="notificationPermission" role="status">${esc(notificationPermissionText())}</p><button class="button" type="button" data-action="test-notification">Send test notification</button></section><section class="menu-section panel"><h2>Paper &amp; ink</h2><p class="menu-description">Choose a palette, or tune the background and accent yourself.</p><div class="theme-list" id="themeList"></div><div class="color-controls"><label class="color-field">Background <input type="color" id="backgroundPicker" value="${theme.bg}" aria-label="Custom background color"></label><label class="color-field">Accent <input type="color" id="accentPicker" value="${theme.accent}" aria-label="Custom accent color"></label></div><button class="button button-quiet" type="button" data-action="reset-colors" style="margin-top:10px;padding-left:0">Reset custom colors</button></section><section class="menu-section panel"><h2>Card lettering</h2><p class="menu-description">Choose how the word on your flashcard looks.</p><div class="font-options" id="fontOptions"></div></section><section class="menu-section panel"><h2>Install Still</h2><p class="menu-description">Add Still to your Home Screen or install it on your computer.</p><div class="backup-actions"><button class="button button-primary" type="button" data-action="install">Install app</button><button class="button" type="button" data-action="share">Share Still</button></div></section><section class="menu-section panel"><h2>Your backup</h2><p class="menu-description">Export before clearing browser data or moving to another device.</p><p class="menu-description" id="lastBackupExport" role="status">${esc(lastBackupText())}</p><div class="backup-actions"><button class="button button-primary" type="button" data-action="export-txt">Back up now</button><button class="button" type="button" data-action="export-tsv">Export TSV</button><label class="button" for="importFile">Import TXT / TSV</label></div></section><section class="menu-section panel"><h2>Study progress</h2><p class="menu-description">Start learning your words from scratch while keeping your decks and cards.</p><button class="button button-danger" type="button" data-action="reset-all-progress">Reset all progress</button></section><section class="menu-section panel storage-note"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.9 8.1 7 10 4.1-1.9 7-5.4 7-10V6l-7-3Z"></path></svg><p>This browser stores your decks, progress, and settings.</p></section></div>`;applyPreferences()}
 
       function requireSelection(){if(!selectedIds().length){toast("Choose at least one category first.");openCategoryDialog();return false}return true}
       function nextWaitingReview(){return selectedCards().filter(c=>isReviewCard(c)&&["learning","relearning"].includes(c.srs.status)&&!isDue(c)).sort((a,b)=>new Date(a.dueAt)-new Date(b.dueAt))[0]||null}
@@ -1625,11 +1649,12 @@
       function installApp(){if(deferredInstallPrompt){deferredInstallPrompt.prompt();deferredInstallPrompt.userChoice.then(choice=>{toast(choice.outcome==="accepted"?"Still is being installed.":"Installation cancelled.");deferredInstallPrompt=null})}else toast("Use your browser menu: Install app on desktop or Android, or Share → Add to Home Screen on iPhone.",6500)}
       async function importData(file){try{const next=migrateState(window.stillTransfer.importBackup(await file.text()));askConfirm("Replace your current data?",`This will replace your current ${plural(state.decks.length,"category")} and ${plural(state.cards.length,"word")} with the backup containing ${plural(next.decks.length,"category")} and ${plural(next.cards.length,"word")}. Export current data first if needed.`,"Import backup",()=>{if(commitState(next)){applyPreferences();navigate("learn");toast("Backup imported successfully.")}})}catch(e){console.error(e);toast(e.message||"That TXT or TSV backup could not be imported.",5500)}finally{$("#importFile").value=""}}
       function startReminders(){
-        if(notificationTimer!==null)return;
-        void checkReminders();
-        notificationTimer=setInterval(checkReminders,30000);
-        document.addEventListener("visibilitychange",checkReminders);
-        window.addEventListener("pageshow",checkReminders)
+        if(remindersStarted)return;
+        remindersStarted=true;
+        reviewArmedAt=dailyArmedAt=Date.now();
+        rescheduleReminders();
+        document.addEventListener("visibilitychange",rescheduleReminders);
+        window.addEventListener("pageshow",rescheduleReminders)
       }
       function renderRecovery(){
         route={name:"recovery"};document.body.classList.remove("card-session");$("#bottomDock").classList.add("hidden");$(".site-footer").classList.add("hidden");
@@ -1711,7 +1736,13 @@
           if(e.target.value==="offline")downloadOfflineVoice();
           else{state.preferences.voiceMode="device";saveState()}
         }
-        if(e.target.id==="streakReminderTime"&&e.target.value){state.preferences.streakReminderTime=e.target.value;saveState();checkReminders();toast("Daily reminder time updated.")}
+        if(e.target.id==="streakReminderTime"){
+          if(!reminderTimePattern.test(e.target.value)){e.target.value=state.preferences.streakReminderTime;return}
+          state.preferences.streakReminderTime=e.target.value;
+          dailyArmedAt=Date.now();
+          $("#calendarReminderLink").href=calendarReminderLink(e.target.value);
+          saveState();rescheduleReminders();toast("Daily reminder time updated.")
+        }
       });
       $("#importFile").addEventListener("change",e=>{if(e.target.files[0])(storageLoadError?restoreRecovery(e.target.files[0]):importData(e.target.files[0]))});
       $("#importDeckFile").addEventListener("change",e=>{if(e.target.files[0])importDeckData(e.target.files[0])});

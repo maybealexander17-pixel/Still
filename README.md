@@ -17,6 +17,10 @@ Cards, settings, and review history are stored in the current browser. Decks and
 
 The US and UK Kokoro voices run on-device. The first pronunciation downloads a 92 MB model from Hugging Face and caches it for offline use. No account is required.
 
+## Reminders
+
+Still checks for newly due reviews and the chosen daily practice time while it is running. On phones, use **Menu → Reminders → Add daily calendar alert** for a daily alert when Still is closed. Confirm the subscription in Calendar and enable Event Alerts. Calendar sends the alert every day. To change its time, remove the old Still calendar before subscribing to the new time.
+
 ## Publish a short deck link
 
 1. In Still, open a deck and choose **Share deck → Publish short link**. Choose a link name and check it.

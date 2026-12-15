@@ -4,6 +4,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { decodeDeckLink } from "./src/deck-link.js";
 import { normalizePublishedSlug, publishedDeckPayload } from "./src/published-decks.js";
+import { calendarReminderPath, dailyReminderCalendar } from "./src/reminders.js";
 
 function generateServiceWorker() {
   return {
@@ -72,9 +73,23 @@ function generatePublishedDeckPages() {
   };
 }
 
+function generateReminderCalendars() {
+  return {
+    name: "still-reminder-calendars",
+    apply: "build",
+    writeBundle(options) {
+      mkdirSync(resolve(options.dir, "reminders"), { recursive: true });
+      for (let minute = 0; minute < 24 * 60; minute++) {
+        const time = [Math.floor(minute / 60), minute % 60].map(value => String(value).padStart(2, "0")).join(":");
+        writeFileSync(resolve(options.dir, calendarReminderPath(time)), dailyReminderCalendar(time));
+      }
+    }
+  };
+}
+
 export default defineConfig({
   base: "./",
-  plugins: [generateServiceWorker(), generatePublishedDeckPages()],
+  plugins: [generateServiceWorker(), generatePublishedDeckPages(), generateReminderCalendars()],
   build: {
     rollupOptions: {
       output: {

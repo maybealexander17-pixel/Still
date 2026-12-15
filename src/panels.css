@@ -387,6 +387,18 @@
   grid-column: 1 / -1;
 }
 
+.calendar-reminder {
+  margin-block: 12px;
+}
+
+.calendar-reminder a {
+  text-decoration: none;
+}
+
+.calendar-reminder .field-help {
+  margin-top: 6px;
+}
+
 .flash-face {
   background-image: none;
 }

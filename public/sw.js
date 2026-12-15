@@ -60,7 +60,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   const scope = self.registration.scope;
   const isLocalAsset = url.href.startsWith(scope);
-  if (isLocalAsset && /^(?:d|decks)\//.test(url.href.slice(scope.length))) return;
+  if (isLocalAsset && /^(?:d|decks|reminders)\//.test(url.href.slice(scope.length))) return;
 
   if (request.mode === "navigate" && isLocalAsset) {
     event.respondWith(
