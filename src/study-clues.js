@@ -47,18 +47,18 @@ export function concealedCollocations(card) {
     .filter(line => line.includes("~") && /[\p{L}\p{N}]/u.test(line)).join("\n");
 }
 
-function exampleSentences(card) {
-  return cleanStudyText(card.context || "").replace(/(?<!\p{L})~(?!\p{L})/gu, "_____")
-    .split(/(?<=[.!?])\s+/).map(sentence => {
-      // Optional exact form for irregular verbs or a phrase split by a pronoun.
-      const marked = sentence.match(/\[\[([^\[\]]+)\]\]/);
-      const gap = conceal(sentence.replace(/\[\[[^\[\]]+\]\]/g, "_____"), card);
-      return {sentence, gap, marked:marked?.[1].trim()};
-    }).filter(({gap}) => /_{2,}/.test(gap) && /\p{L}/u.test(gap));
+// Keep the setup and follow-up together with the gap, including on reveal.
+function exampleText(card) {
+  return cleanStudyText(card.context || "").replace(/(?<!\p{L})~(?!\p{L})/gu, "_____");
+}
+
+function maskExample(sentence, card) {
+  const gap = conceal(sentence.replace(/\[\[[^\[\]]+\]\]/g, "_____"), card);
+  return /_{2,}/.test(gap) && /\p{L}/u.test(gap) ? gap : "";
 }
 
 export function contextGap(card) {
-  return exampleSentences(card).map(({gap}) => gap).join(" ");
+  return maskExample(exampleText(card), card);
 }
 
 function fillBlank(card, before, after) {
@@ -70,22 +70,20 @@ function fillBlank(card, before, after) {
   if (/\p{L}/u.test(after)) text = text.replace(/\s+(?:sb|sth|someone|somebody|something)$/i, "");
   // Don't put dictionary placeholders or lists of alternatives in a sentence.
   if (/\b(?:sb|sth|smb|smt|one['’]s)\b|[()/]|_{2,}|~/i.test(text)) return "";
-  return before.trim() ? text : text.charAt(0).toUpperCase()+text.slice(1);
+  return before.trim() && !/[.!?]$/.test(before.trim()) ? text : text.charAt(0).toUpperCase()+text.slice(1);
 }
 
 function examplePair(card) {
-  let fallback;
-  for (const {sentence, gap, marked} of exampleSentences(card)) {
-    fallback ??= {gap, answer:null};
-    const parts = gap.split(/_{2,}/);
-    if (parts.length !== 2) continue;
-    const [before, after] = parts;
-    // A complete example already has the author's spelling, case and tense.
-    const word = marked || (/_{2,}/.test(sentence) ? fillBlank(card, before, after)
-      : sentence.slice(before.length, sentence.length - after.length));
-    if (word) return {gap, answer:{before, word, after}};
-  }
-  return fallback || {gap:"", answer:null};
+  const sentence = exampleText(card);
+  const gap = maskExample(sentence, card);
+  const parts = gap.split(/_{2,}/);
+  if (parts.length !== 2) return {gap, answer:null};
+  const [before, after] = parts;
+  const marked = sentence.match(/\[\[([^\[\]]+)\]\]/)?.[1].trim();
+  // Preserve the author's spelling, case and tense in an unblanked example.
+  const word = marked || (/_{2,}/.test(sentence) ? fillBlank(card, before, after)
+    : sentence.slice(before.length, sentence.length - after.length));
+  return {gap, answer:word ? {before, word, after} : null};
 }
 
 export function recallContent(card, alternate = false) {
@@ -95,5 +93,5 @@ export function recallContent(card, alternate = false) {
   const collocation = collocations.split("\n")[0].replaceAll("~", "_____");
   const clues = [...new Set([definition, gap, collocation].filter(Boolean))];
   if (alternate && clues.length > 1) [clues[0], clues[1]] = [clues[1], clues[0]];
-  return {clue:clues[0] || "Recall the word or phrase.", hint:clues[1] || "", answer, collocations};
+  return {clue:clues[0] || "Recall the word or phrase.", hint:clues[1] || "", gap, answer, collocations};
 }

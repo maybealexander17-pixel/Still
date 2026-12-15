@@ -473,7 +473,20 @@
     bottom: auto;
     flex: none;
     width: 100%;
-    padding: 6px 0 0;
+    padding: 0;
+  }
+
+  .bottom-dock .word-fab {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    inset-inline: 0;
+    margin-inline: auto;
+    width: max-content;
+  }
+
+  body:has(.bottom-dock:not(.hidden) .word-fab:not(.hidden)) .page-scroll {
+    padding-bottom: 64px;
+    scroll-padding-bottom: 64px;
   }
 
   .bottom-nav {

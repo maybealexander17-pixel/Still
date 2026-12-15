@@ -73,3 +73,19 @@ test("marked forms stay hidden in prompts and appear verbatim on reveal", () => 
   assert.equal(result.answer.word,"took the plunge");
   assert.doesNotMatch(result.clue + result.hint, /plunge|\[|\]/);
 });
+
+test("review keeps the setup and follow-up around an example", () => {
+  const context = "Nobody hands you an interview. You _____ until someone answers. Keep trying!";
+  const result = recallContent({...card,front:"bang on doors",context});
+  assert.equal(result.hint,context);
+  assert.deepEqual(result.answer,{before:"Nobody hands you an interview. You ",word:"bang on doors",after:" until someone answers. Keep trying!"});
+  assert.equal(recallContent({...card,context:"Think about it. _____ is risky."}).answer.word,"A leap of faith");
+});
+
+test("split phrases keep a readable gapped fallback on reveal", () => {
+  const context = "Can you _____ the kids _____ after school?";
+  const result = recallContent({...card,front:"pick sb up",context});
+  assert.equal(result.answer,null);
+  assert.equal(result.gap,context);
+  assert.equal(result.hint,context);
+});

@@ -904,7 +904,7 @@
         if(recall&&!targetFirst){
           prompt=`<span class="study-definition recall-clue">${esc(recall.clue)}</span>`;
           if(recall.hint)prompt+=`<span id="recallHint" class="recall-detail" ${session.hintOpen?"":"hidden"}>${esc(recall.hint)}</span>`;
-          target+=completed;
+          target+=completed||(recall.gap?`<span class="study-context">${esc(recall.gap)}</span>`:"");
           if(recall.collocations)target+=`<span id="recallPartners" class="recall-detail study-collocations" hidden>${esc(recall.collocations)}</span>`;
         }else{
           const definition=studyDefinition(card),collocations=concealedCollocations(card);
