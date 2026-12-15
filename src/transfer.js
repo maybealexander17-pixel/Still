@@ -288,7 +288,7 @@ function recordsToState(records, singleDeck) {
     learned: review.learned === true || review.learned === "true", mode: review.mode || "mixed"
   }));
   records.filter(record => record.type === "preference").forEach(preference => {
-    if (["selectedDeckIds", "installedBuiltinDeckIds"].includes(preference.name)) preferences[preference.name] = (preference.value || "").split(",").filter(Boolean);
+    if (["selectedDeckIds", "pinnedDeckIds", "installedBuiltinDeckIds"].includes(preference.name)) preferences[preference.name] = (preference.value || "").split(",").filter(Boolean);
     else if (["dailyGoal", "builtinReferenceVersion", "clubSpeakingPromptsVersion"].includes(preference.name)) preferences[preference.name] = Number(preference.value);
     else if (["flipAnimation", "shuffleCards", "reviewNotifications", "streakNotifications"].includes(preference.name)) preferences[preference.name] = preference.value === "true";
     else preferences[preference.name] = preference.value || null;

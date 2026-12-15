@@ -10,6 +10,7 @@ const preferences = {
   shuffleCards: false,
   streakNotifications: true,
   reviewNotifications: true,
+  pinnedDeckIds: [deck.id],
   selectedDeckIds: [deck.id]
 };
 const card = {
