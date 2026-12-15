@@ -67,7 +67,7 @@
     @media(max-width:540px){.today-plan{grid-template-columns:1fr;gap:18px;padding:0 0 14px}.today-reviews{border-left:0;border-top:1px solid var(--line);padding:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}.today-reviews h2,.today-review-details{grid-column:1}.today-reviews .today-inline-action{grid-column:2;grid-row:1/3}.today-review-count{font-size:16px;margin-top:0}.today-main-action{margin-top:16px}.today-modes,.today-stats{margin-top:22px}}
 
     .practice-word-button{display:flex;width:fit-content;padding-inline:0;margin-top:3px;text-align:left}.site-footer{display:flex;justify-content:center;align-items:center;gap:5px;padding-block:0 20px;color:var(--muted);font-size:12px}.site-footer a{min-height:44px;display:inline-flex;align-items:center;color:var(--ink);font-size:13px;font-weight:750;text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent);text-underline-offset:4px}.site-footer a:hover{color:var(--accent)}
-    .card-session main{padding-bottom:32px}.swipe-glow{position:absolute;inset:0;z-index:4;border-radius:var(--radius);opacity:0;pointer-events:none;transition:opacity 100ms ease-out}.swipe-glow-left{background:linear-gradient(90deg,color-mix(in srgb,#a85e58 24%,transparent),transparent 52%);box-shadow:inset 18px 0 32px -25px #a85e58}.swipe-glow-right{background:linear-gradient(270deg,color-mix(in srgb,#668a70 25%,transparent),transparent 52%);box-shadow:inset -18px 0 32px -25px #668a70}
+    .card-session main{padding-bottom:32px}
     .voice-controls{display:flex;gap:10px;max-width:620px}.voice-select{width:100%;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px 12px}.voice-controls .button{flex:none;border-radius:12px}.goal-setting .direction-tabs{width:160px;margin:0;flex:none}.goal-setting .reminder-time{width:140px}.menu-section>.button{margin-bottom:8px}
     .speech-status{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--surface) 72%,transparent)}.speech-status p{color:var(--muted);font-size:13px;line-height:1.5}.speech-status .button{flex:none;min-height:44px}
     @media(max-width:520px){.font-options{grid-template-columns:repeat(2,minmax(0,1fr))}.typing-panel,.voice-controls{flex-direction:column}.typing-panel .button,.voice-controls .button{width:100%}}
@@ -93,7 +93,6 @@
       .review-layout .study-context{padding-top:8px}
       .review-layout .pronounce-button{top:6px;right:6px}
       .review-layout .flash-face:has(.study-word){padding-inline:48px}
-      .review-layout .flashcard-wrap:has(.pronounce-button) .flash-face{padding-top:42px}
       .review-layout .ratings{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
       .review-layout .rating-button{min-height:50px;padding:5px 2px;font-size:13px;overflow-wrap:anywhere}
       .review-layout .rating-interval{margin-top:0;font-size:11px}
@@ -130,6 +129,7 @@
     .shared-deck-preview dd{color:var(--muted);font-size:13px}
   </style>
   <link rel="stylesheet" href="/src/panels.css">
+  <link rel="stylesheet" href="/src/card-motion.css">
 </head>
 <body>
   <div class="page-scroll" id="pageScroll">
@@ -182,7 +182,7 @@
       </details>
       <p class="form-error" id="deckError" role="alert"></p><div class="dialog-actions"><button class="button" type="button" data-close="deckDialog">Cancel</button><button class="button button-primary" type="submit">Save category</button></div></form></dialog>
 
-  <dialog id="cardDialog" aria-labelledby="cardDialogTitle"><form id="cardForm" class="dialog-body" novalidate><div class="dialog-header"><h2 id="cardDialogTitle">Add a word</h2><button class="icon-button" type="button" data-close="cardDialog" aria-label="Close card form"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><input type="hidden" id="cardId"><div class="form-field"><label for="cardDeckId">Category</label><select id="cardDeckId" required></select></div><div class="form-field"><label for="cardFront">Front · word or phrase</label><input id="cardFront" maxlength="300" autocomplete="off" placeholder="to read between the lines" required></div><div class="form-field"><label for="cardBack">Back · definition or translation</label><textarea id="cardBack" maxlength="2000" placeholder="to understand a meaning that is implied rather than stated directly" required></textarea></div><div class="form-field"><label for="cardContext">Context <span style="font-weight:400;color:var(--muted)">· optional</span></label><textarea id="cardContext" maxlength="3000" placeholder="Her message was short, but I could read between the lines."></textarea></div><div class="form-field"><label for="cardCollocations">Collocations <span style="font-weight:400;color:var(--muted)">· optional</span></label><span class="field-help" id="collocationsHelp">One per line. Use ~ where the target word or phrase belongs.</span><textarea id="cardCollocations" maxlength="3000" aria-describedby="collocationsHelp" placeholder="~ an idea&#10;come up with ~"></textarea></div><div class="form-field"><label for="cardAlternatives">Accepted alternatives <span class="field-help">· optional</span></label><span class="field-help" id="alternativesHelp">Add one equivalent word or phrase per line.</span><textarea id="cardAlternatives" maxlength="3000" aria-describedby="alternativesHelp"></textarea></div><p class="form-error" id="cardError" role="alert"></p><div class="dialog-actions"><button class="button button-quiet button-danger delete-card-action hidden" id="deleteCardButton" type="button" data-action="delete-card">Delete word</button><button class="button" type="button" data-close="cardDialog">Cancel</button><button class="button button-primary" type="submit">Save word</button></div></form></dialog>
+  <dialog id="cardDialog" aria-labelledby="cardDialogTitle"><form id="cardForm" class="dialog-body" novalidate><div class="dialog-header"><h2 id="cardDialogTitle">Add a word</h2><button class="icon-button" type="button" data-close="cardDialog" aria-label="Close card form"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><input type="hidden" id="cardId"><div class="form-field"><label for="cardDeckId">Category</label><select id="cardDeckId" required></select></div><div class="form-field"><label for="cardFront">Front · word or phrase</label><input id="cardFront" maxlength="300" autocomplete="off" placeholder="to read between the lines" required></div><div class="form-field"><label for="cardBack">Back · definition or translation</label><textarea id="cardBack" maxlength="2000" placeholder="to understand a meaning that is implied rather than stated directly" required></textarea></div><div class="form-field"><label for="cardContext">Context <span style="font-weight:400;color:var(--muted)">· optional</span></label><textarea id="cardContext" maxlength="3000" aria-describedby="exampleHelp" placeholder="She finally _____ and applied."></textarea><p class="field-help" id="exampleHelp">Use _____ for the word, or mark its exact form in a sentence, like “She finally [[took the plunge]] and applied.”</p></div><div class="form-field"><label for="cardCollocations">Collocations <span style="font-weight:400;color:var(--muted)">· optional</span></label><span class="field-help" id="collocationsHelp">One per line. Use ~ where the target word or phrase belongs.</span><textarea id="cardCollocations" maxlength="3000" aria-describedby="collocationsHelp" placeholder="~ an idea&#10;come up with ~"></textarea></div><div class="form-field"><label for="cardAlternatives">Accepted alternatives <span class="field-help">· optional</span></label><span class="field-help" id="alternativesHelp">Add one equivalent word or phrase per line.</span><textarea id="cardAlternatives" maxlength="3000" aria-describedby="alternativesHelp"></textarea></div><p class="form-error" id="cardError" role="alert"></p><div class="dialog-actions"><button class="button button-quiet button-danger delete-card-action hidden" id="deleteCardButton" type="button" data-action="delete-card">Delete word</button><button class="button" type="button" data-close="cardDialog">Cancel</button><button class="button button-primary" type="submit">Save word</button></div></form></dialog>
 
   <dialog id="categoryDialog" aria-labelledby="categoryDialogTitle"><form id="categoryForm" class="dialog-body"><div class="dialog-header"><div><h2 id="categoryDialogTitle">Choose categories</h2><p class="settings-description">Study and browse only the words you need.</p></div><button class="icon-button" type="button" data-close="categoryDialog" aria-label="Close category selection"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="category-checks" id="categoryChecks"></div><div class="selection-actions"><button class="button button-quiet" type="button" data-action="select-all">Select all</button><button class="button button-quiet" type="button" data-action="select-none">Clear</button></div><div class="dialog-actions"><button class="button" type="button" data-close="categoryDialog">Cancel</button><button class="button button-primary" type="submit">Done</button></div></form></dialog>
 
@@ -232,6 +232,8 @@
   <script type="module" src="/src/speech-engine.js"></script>
   <script type="module" src="/src/transfer.js"></script>
   <script type="module">
+    import { recallContent, studyDefinition, contextGap, concealedCollocations } from "/src/study-clues.js";
+    import { dealCard, installCardSwipes, prepareFlip } from "/src/card-motion.js";
     import { gradeAnswer, isAcceptedAnswer, normalizeAlternatives } from "/src/answer-grading.js";
     import { enableClubAudio, prepareClubAudio, clubClip } from "/src/club-audio.js";
     import { migrateClubSpeakingPrompts, withClubSpeakingPrompts } from "/src/club-speaking-prompts.js";
@@ -256,7 +258,7 @@
         const family=Object.hasOwn(letteringFonts,name)?name:"Caveat";
         return `"${family}", ${letteringFonts[family]}`
       }
-      let state,route={name:"learn"},session=null,handsfree=null,confirmAction=null,pendingFlip=null,toastTimer,pauseTimer,dueTodayTimer,deferredInstallPrompt=null,swipeGesture=null,suppressedCard=null,suppressClickUntil=0,lastUndo=null,undoTimer=null,shareDraft=0;
+      let state,route={name:"learn"},session=null,handsfree=null,confirmAction=null,pendingFlip=null,toastTimer,pauseTimer,dueTodayTimer,deferredInstallPrompt=null,lastUndo=null,undoTimer=null,shareDraft=0;
 
       function uid(){return globalThis.crypto?.randomUUID?.()||`still-${Date.now()}-${Math.random().toString(16).slice(2)}`}
       function nowISO(){return new Date().toISOString()}
@@ -446,7 +448,7 @@
           if(card?.srs.firstLearnedAt===review.reviewedAt)card.srs.firstLearnedAt=null
         }
         const p=data.preferences||{},chosen=Array.isArray(p.selectedDeckIds)?[...new Set(p.selectedDeckIds.filter(id=>deckIds.has(id)))]:[...deckIds],installed=Array.isArray(p.installedBuiltinDeckIds)?[...new Set(p.installedBuiltinDeckIds.filter(id=>typeof id==="string"))]:[];
-        return{schemaVersion:1,themeDefaultsVersion:1,reminderDeliveryVersion:1,decks,cards,reviews,preferences:{theme:Object.hasOwn(themes,p.theme)?p.theme:null,customBackground:validHex(p.customBackground)?p.customBackground:null,customAccent:validHex(p.customAccent)?p.customAccent:null,handwriting:Object.hasOwn(letteringFonts,p.handwriting)?p.handwriting:"Caveat",selectedDeckIds:chosen,dailyGoal:Math.min(100,Math.max(1,Math.round(Number(p.dailyGoal)||5))),statsRange:["7","30","90","all"].includes(p.statsRange)?p.statsRange:"7",studyDirection:["target","definition"].includes(p.studyDirection)?p.studyDirection:"target",flipAnimation:p.flipAnimation!==false,shuffleCards:p.shuffleCards!==false,voice:["en-US","en-GB"].includes(p.voice)?p.voice:"en-US",voiceMode:p.voiceMode==="offline"?"offline":"device",reviewNotifications:p.reviewNotifications===true,streakNotifications:p.streakNotifications===true,streakReminderTime:reminderTimePattern.test(p.streakReminderTime||"")?p.streakReminderTime:"18:00",lastReviewNotification:typeof p.lastReviewNotification==="string"?p.lastReviewNotification:null,lastStreakNotification:typeof p.lastStreakNotification==="string"?p.lastStreakNotification:null,builtinReferenceVersion:Math.max(0,Math.floor(Number(p.builtinReferenceVersion)||0)),installedBuiltinDeckIds:installed,clubSpeakingPromptsVersion:Math.max(0,Number(p.clubSpeakingPromptsVersion)||0)}}
+        return{schemaVersion:1,themeDefaultsVersion:1,reminderDeliveryVersion:1,decks,cards,reviews,preferences:{theme:Object.hasOwn(themes,p.theme)?p.theme:null,customBackground:validHex(p.customBackground)?p.customBackground:null,customAccent:validHex(p.customAccent)?p.customAccent:null,handwriting:Object.hasOwn(letteringFonts,p.handwriting)?p.handwriting:"Caveat",selectedDeckIds:chosen,dailyGoal:Math.min(100,Math.max(1,Math.round(Number(p.dailyGoal)||5))),statsRange:["7","30","90","all"].includes(p.statsRange)?p.statsRange:"7",studyDirection:["target","definition"].includes(p.studyDirection)?p.studyDirection:"definition",flipAnimation:p.flipAnimation!==false,shuffleCards:p.shuffleCards!==false,voice:["en-US","en-GB"].includes(p.voice)?p.voice:"en-US",voiceMode:p.voiceMode==="offline"?"offline":"device",reviewNotifications:p.reviewNotifications===true,streakNotifications:p.streakNotifications===true,streakReminderTime:reminderTimePattern.test(p.streakReminderTime||"")?p.streakReminderTime:"18:00",lastReviewNotification:typeof p.lastReviewNotification==="string"?p.lastReviewNotification:null,lastStreakNotification:typeof p.lastStreakNotification==="string"?p.lastStreakNotification:null,builtinReferenceVersion:Math.max(0,Math.floor(Number(p.builtinReferenceVersion)||0)),installedBuiltinDeckIds:installed,clubSpeakingPromptsVersion:Math.max(0,Number(p.clubSpeakingPromptsVersion)||0)}}
       }
       let storageLoadError=null;
       function migrateState(data){
@@ -813,7 +815,7 @@
         if(session.phase==="practice")return session.mode==="word"?"Practice this word":"Practice new words";
         return session.reviewLimit?"Quick review":session.mode==="mixed"?"Mixed · Review":"Review words"
       }
-      function typingToggleHTML(){return`<div class="study-tools"><button class="button button-quiet typing-toggle" type="button" data-action="toggle-typing" aria-pressed="${session.typing===true}">${modeIcon("typing")}${session.typing?"Flip freely":"Type answer"}</button></div>`}
+      function typingToggleHTML(extra=""){return`<div class="study-tools">${extra}<button class="button button-quiet typing-toggle" type="button" data-action="toggle-typing" aria-pressed="${session.typing===true}">${modeIcon("typing")}${session.typing?"Flip freely":"Type answer"}</button></div>`}
       function typingFormHTML(){return`<form class="typing-panel" id="typingForm"><label class="sr-only" for="typedAnswer">Type the target word or phrase</label><input class="typing-input" id="typedAnswer" name="typedAnswer" type="text" maxlength="300" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type the word or phrase…" required><button class="button button-primary" type="submit">Check answer</button></form><p class="flip-hint">Small typos, common word forms, and accepted alternatives count</p>`}
       function answerFeedbackHTML(answer=session.typedAnswer,result=session.typedResult){
         const feedback=result?.kind==="typo"?"Correct · spelling accepted.":result?.kind==="almost"?"Almost.":isAcceptedAnswer(result)?"Correct.":answer?"Not quite.":"Answer shown.";
@@ -846,101 +848,77 @@
         if(session.phase==="review"&&!isDue(card)&&!session.ignoreWait){view.innerHTML=`<div class="study-shell review-layout">${studyHeader(studyTitle(),plural(remaining,"card")+" left")}<div class="progress-track"><div class="progress-value" style="width:${progress}%"></div></div><section class="pause-card"><h1>A short pause.</h1><p>Your Again card will be ready in <strong id="pauseCountdown">${formatInterval(new Date(card.dueAt)-Date.now())}</strong>.<br>You can wait a moment or review it now.</p><div class="completion-actions"><button class="button button-primary" type="button" data-action="review-now">Review now</button>${session.missedIds.length?`<button class="button" type="button" data-action="finish-review">Finish session</button>`:""}</div></section></div>`;pauseTimer=setInterval(()=>{const el=$("#pauseCountdown");if(el)el.textContent=formatInterval(Math.max(0,new Date(card.dueAt)-Date.now()));if(isDue(card)){session.ignoreWait=true;renderStudy()}},1000);return}
         const sorting=session.phase==="sort",practicing=session.phase==="practice",isLearning=sorting||practicing;
         const typing=session.typing===true,direction=sorting?"target":practicing||typing?"definition":state.preferences.studyDirection;
-        const clue=practicing?practiceClue(card,session.alternateClue):null;
+        const recall=sorting?null:recallContent(card,practicing&&session.alternateClue);
+        const definitionFirst=direction==="definition";
         const previews=isLearning?null:previewIntervals(card);
         const reviewRatings=isLearning?"":`<div class="ratings" aria-label="Rate your recall">${["Again","Hard","Good","Easy"].map((r,i)=>`<button class="rating-button" type="button" data-action="rate" data-rating="${r}"><span class="rating-name">${r}</span><span class="rating-interval">${previews[r]}</span><span class="sr-only">Shortcut ${i+1}</span></button>`).join("")}</div>`;
         const learningRatings=`<div class="ratings learning-ratings" aria-label="${sorting?"Sort this word":"Rate your recall"}">
           <button class="rating-button" type="button" data-action="rate" data-rating="Again"><span class="rating-name">${sorting?"I don’t know it yet":"I don’t remember yet"}</span><span class="rating-interval">${sorting?"Add to practice":"Try again this round"}</span><span class="sr-only">Shortcut 1</span></button>
           <button class="rating-button" type="button" data-action="rate" data-rating="Good"><span class="rating-name">${sorting?"I already know it":"I remembered it"}</span><span class="rating-interval">${sorting?"Skip future reviews":"Review in 10 minutes"}</span><span class="sr-only">Shortcut 2</span></button>
         </div>`;
-        const feedback=typing&&session.flipped?answerFeedbackHTML():"";
-        const swipeHint=sorting?"Swipe left to practice, right if you know it.":
-          '<span class="touch-hint">Swipe</span><span class="key-hint">Drag</span> left to try again, right if you remembered it.';
-        const revealHint=`${practicing?"Say the word. ":""}<span class="touch-hint">Tap to reveal.</span><span class="key-hint">Click or press <kbd>Space</kbd> to reveal.</span>`;
-        const controls=session.flipped?feedback+(isLearning?learningRatings:reviewRatings):typing?typingFormHTML():`<p class="flip-hint">${revealHint}</p>`;
-        const hint=isLearning&&!typing?`<p class="flip-hint${sorting?" touch-hint":""}">${swipeHint}</p>`:"";
-        view.innerHTML=`<div class="study-shell${isLearning?"":" review-layout"}">${studyHeader(studyTitle(),plural(remaining,"card")+" left")}<div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${session.total}" aria-valuenow="${session.completed}"><div class="progress-value" style="width:${progress}%"></div></div>${flashcardHTML(card,session.flipped,direction,clue)}${sorting?"":typingToggleHTML()}${controls}${hint}</div>`
+        const ratings=isLearning?learningRatings:reviewRatings;
+        const swipeHint='<span class="touch-hint">Swipe</span><span class="key-hint">Drag</span>'+
+          (sorting?" left to practice, right if you know it.":" left to retry, right to confirm.");
+        const revealHint=`<span class="touch-hint">Tap to reveal.</span><span class="key-hint">Click or press <kbd>Space</kbd> to reveal.</span>`;
+        const swipeTip=isLearning&&!typing?`<p class="flip-hint">${swipeHint}</p>`:"";
+        const hintButton=definitionFirst&&recall.hint?
+          `<button type="button" class="button hint-button" data-action="toggle-clue" aria-controls="recallHint" aria-expanded="${!!session.hintOpen}">${session.hintOpen?"Hide hint":"Show hint"}</button>`:"";
+        const extraTool=definitionFirst&&session.flipped&&recall.collocations?
+          `<button type="button" class="button button-quiet" data-action="toggle-clue" aria-controls="recallPartners" aria-expanded="false">Collocations</button>`:
+          typing&&!session.flipped?hintButton:"";
+        const reveal=definitionFirst?
+          `<div class="recall-actions">${hintButton}<button type="button" class="button button-primary" data-action="flip">Reveal answer</button></div>`:
+          `<p class="flip-hint">${revealHint}</p>`;
+        const prompt=typing?typingFormHTML():reveal+swipeTip;
+        // Let the real buttons size the area before the turn, even with large text.
+        const controls=`<div class="study-controls${typing?" is-typing":""}">
+          <div class="study-ratings" ${session.flipped?"":"inert"}>${typing&&session.flipped?answerFeedbackHTML():""}${ratings}</div>
+          ${session.flipped?"":`<div class="study-prompt">${prompt}</div>`}
+        </div>`;
+        view.innerHTML=`<div class="study-shell review-layout${isLearning?" learning-layout":""}">
+          ${studyHeader(studyTitle(),plural(remaining,"card")+" left")}
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${session.total}" aria-valuenow="${session.completed}"><div class="progress-value" style="width:${progress}%"></div></div>
+          ${flashcardHTML(card,session.flipped,direction,recall)}
+          ${sorting?"":typingToggleHTML(extraTool)}${controls}
+        </div>`
       }
-      function maskTarget(text,target,replacement="_____"){
-        const clean=target.trim().replace(/^to\s+/i,"");if(!clean)return text;
-        const words=clean.split(/\s+/).filter(w=>!["sth","something","sb","somebody"].includes(w.toLowerCase())).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));if(!words.length)return text;
-        const pattern=words.map((word,i)=>{
-          if(i!==0)return word;
-          const forms=[word+"(?:s|es|ed|d|ing)?"];
-          if(/[a-z]e$/i.test(word))forms.push(word.slice(0,-1)+"ing");
-          if(/[^aeiou]y$/i.test(word))forms.push(word.slice(0,-1)+"(?:ies|ied)");
-          if(/[^aeiou][aeiou][bdgmnprt]$/i.test(word))forms.push(word+word.at(-1)+"(?:ed|ing)");
-          return "(?:"+forms.join("|")+")";
-        }).join("\\s+");
-        try{return text.replace(new RegExp(`(?<![\\p{L}\\p{N}_])${pattern}(?![\\p{L}\\p{N}_])`,"giu"),replacement)}catch{return text}
+      function cardMotionEnabled(){
+        return state.preferences.flipAnimation&&!matchMedia("(prefers-reduced-motion: reduce)").matches
       }
-      function cleanStudyText(text){
-        return text
-          .replace(/^The author's first bantam locker room in the Bronx\s+(?=To be full of)/i,"")
-          .replace(/^A slogan of Coach P\., the author's father\s+(?=Said by someone)/i,"")
-          .split(/(?<=[.!?])\s+|\n+/)
-          .map(part=>part.replace(/\s*(?:[—–]|\()\s*(?:from |source:|in |as (?:used|said) (?:in|by) )?(?:(?:the |this )?(?:article|podcast|episode|interview|story|author|speaker|narrator)\b|(?:pronounced|stress(?:ed)?|spelled|rhymes with)\b).*$/i,"").trim())
-          .filter(part=>part&&!/^(?:(?:word |primary )?stress (?:falls|is|on)\b|pronunciation\b|pronounced\b|spelling\b|spelled\b|rhymes with\b|(?:source|context|answer|target word|hint)\s*:|(?:from|in) (?:the|this) (?:article|podcast|episode|interview|story)\b|(?:the )?(?:author|host|narrator|speaker) (?:says|said|uses|used|describes|described|explains|explained|recalls|recalled)\b)/i.test(part))
-          .join(" ");
-      }
-      function studyDefinition(card){
-        const definition=cleanStudyText(card.back);
-        const sentences=definition.split(/(?<=[.!?])\s+/);
-        const safe=sentences.filter(sentence=>maskTarget(sentence,card.front)===sentence);
-        return safe.length?safe.join(" "):maskTarget(definition,card.front);
-      }
-      function concealedCollocations(collocations,target){
-        return collocations.split("\n").map(line=>maskTarget(cleanStudyText(line),target,"~"))
-          .filter(line=>line.includes("~")&&/[\p{L}\p{N}]/u.test(line)).join("\n")
-      }
-      function contextGap(card){
-        const example=maskTarget(cleanStudyText(card.context||"").replace(/(?<!\p{L})~(?!\p{L})/gu,"_____"),card.front);
-        return example.split(/(?<=[.!?])\s+/).filter(sentence=>/_{2,}/.test(sentence)&&/\p{L}/u.test(sentence)).join(" ")
-      }
-      function practiceClue(card,alternate){
-        const definition=studyDefinition(card)||contextGap(card);
-        if(!alternate)return definition;
-        const context=contextGap(card);
-        if(context&&context!==definition)return context;
-        const collocation=card.collocations?concealedCollocations(card.collocations,card.front).split("\n")
-          .find(line=>line.includes("~")):null;
-        return collocation?collocation.replaceAll("~","_____"):definition
-      }
-      function animateCardFlip(cardId,flipped){
-        if(!state.preferences.flipAnimation||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-        const previous=$("#flashcard"),target=flipped?180:0;
-        let start=180-target;
-        // The view is redrawn on a flip, so read the visible angle before replacing the old card.
-        if(previous?.dataset.cardId===cardId&&typeof DOMMatrixReadOnly==="function"){
-          const transform=getComputedStyle(previous.querySelector(".flashcard-inner")).transform;
-          if(transform!=="none"){
-            const matrix=new DOMMatrixReadOnly(transform);
-            start=Math.atan2(Math.abs(matrix.m13),matrix.m11)*180/Math.PI
-          }else start=0;
-        }
-        const distance=Math.abs(target-start);
-        if(distance<0.5)return;
-        queueMicrotask(()=>{
-          const card=$("#flashcard");
-          if(card?.dataset.cardId!==cardId||card.classList.contains("is-flipped")!==flipped)return;
-          card.querySelector(".flashcard-inner").animate?.([
-            {transform:`rotateY(${start}deg)`},{transform:`rotateY(${target}deg)`}
-          ],{duration:Math.max(95,340*distance/180),easing:"cubic-bezier(.4,0,.2,1)"})
-        })
-      }
-      function flashcardHTML(card,flipped,direction="target",clue=null){
+      function flashcardHTML(card,flipped,direction="target",recall=null){
         if(state.preferences.voiceMode==="device")prepareClubAudio(state.preferences.voice,card.front);
-        if(pendingFlip)animateCardFlip(card.id,flipped);
+        const previous=$("#flashcard");
+        if(cardMotionEnabled()){
+          if(pendingFlip)prepareFlip(previous,flipped);
+          else if(route.name!=="study"&&previous&&previous.dataset.cardId!==card.id){
+            const outgoing=previous.closest(".card-paper"),swiped=outgoing.classList.contains("departing");
+            queueMicrotask(()=>dealCard(outgoing,swiped))
+          }
+        }
         pendingFlip=null;
         const targetFirst=direction!=="definition",typingLock=session?.typing===true;
-        const target=`<span class="study-word">${esc(card.front)}</span>`;
-        const definition=clue??studyDefinition(card);
-        const collocations=clue===null?concealedCollocations(card.collocations||"",card.front):"";
-        const example=clue===null?contextGap(card):"";
-        const prompt=`${definition?`<span class="study-definition">${esc(definition)}</span>`:""}${collocations?`<span class="study-collocations">${esc(collocations)}</span>`:""}${example?`<span class="study-context">${esc(example)}</span>`:""}`;
+        let target=`<span class="study-word">${esc(card.front)}</span>`,prompt;
+        const example=recall?.answer;
+        const completed=example?
+          `<span class="completed-example">${esc(example.before)}<mark>${esc(example.word)}</mark>${esc(example.after)}</span>`:"";
+        if(recall&&!targetFirst){
+          prompt=`<span class="study-definition recall-clue">${esc(recall.clue)}</span>`;
+          if(recall.hint)prompt+=`<span id="recallHint" class="recall-detail" ${session.hintOpen?"":"hidden"}>${esc(recall.hint)}</span>`;
+          target+=completed;
+          if(recall.collocations)target+=`<span id="recallPartners" class="recall-detail study-collocations" hidden>${esc(recall.collocations)}</span>`;
+        }else{
+          const definition=studyDefinition(card),collocations=concealedCollocations(card);
+          const gap=completed?"":contextGap(card);
+          prompt=`<span class="study-definition">${esc(definition)}</span>`+
+            (collocations?`<span class="study-collocations">${esc(collocations)}</span>`:"")+
+            (completed||(gap?`<span class="study-context">${esc(gap)}</span>`:""));
+        }
         const front=targetFirst?target:prompt,back=targetFirst?prompt:target;
         const speaker=direction==="target"||flipped?`<button class="pronounce-button" type="button" data-action="pronounce" data-id="${esc(card.id)}" aria-label="Listen to ${esc(card.front)}" title="Listen to the word or phrase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h3l4 4V6L8 10H5Z"></path><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"></path></svg></button>`:"";
-        return`<div class="flashcard-wrap"><button class="flashcard ${flipped?"is-flipped":""}" id="flashcard" data-card-id="${esc(card.id)}" type="button" data-action="flip" aria-pressed="${flipped}" aria-disabled="${typingLock}" aria-label="${typingLock?"Type your answer below":flipped?"Show the front":"Reveal the answer"}"><span class="flashcard-inner"><span class="flash-face flash-front" aria-hidden="${flipped}">${front}</span><span class="flash-face flash-back" aria-hidden="${!flipped}">${back}</span></span></button>${speaker}<span class="swipe-glow swipe-glow-left" aria-hidden="true"></span><span class="swipe-glow swipe-glow-right" aria-hidden="true"></span></div>${speechStatusHTML()}`
+        const count=(route.name==="handsfree"?handsfree:session).queue.length;
+        const swipeLabel=route.name==="study"&&!typingLock&&session.phase!=="review"?
+          `<span aria-hidden="true" class="swipe-label" data-left="${session.phase==="sort"?"Practice":"Try again"}" data-right="${session.phase==="sort"?"Already known":"Remembered"}"></span>`:"";
+        return`<div class="flashcard-wrap" data-depth="${Math.min(3,count)}"><div class="card-paper"><button class="flashcard ${flipped?"is-flipped":""}" id="flashcard" data-card-id="${esc(card.id)}" type="button" data-action="flip" aria-pressed="${flipped}" aria-disabled="${typingLock}" aria-describedby="visibleCardFace" aria-label="${typingLock?"Type your answer below":flipped?"Show the front":"Reveal the answer"}"><span class="flashcard-inner"><span class="flash-face flash-front" ${flipped?"":'id="visibleCardFace"'} aria-hidden="${flipped}">${front}</span><span class="flash-face flash-back" ${flipped?'id="visibleCardFace"':""} aria-hidden="${!flipped}">${back}</span></span></button>${speaker}</div>${swipeLabel}</div>${speechStatusHTML()}`
       }
       function renderCompletion(){
         const today=dateKey(new Date()),singleWord=session.mode==="word",isReview=session.mode==="review";
@@ -1011,6 +989,7 @@
         if(!commitState({...state,cards:state.cards.map(c=>c.id===card.id?updatedCard:c),reviews}))return;
         stopSpeech();
         if(!sorting&&!practicing&&repeat&&!session.missedIds.includes(card.id))session.missedIds.push(card.id);
+        session.hintOpen=false;
         session.alternateClue=practicing&&repeat&&session.queue.length===1&&!session.alternateClue;
         session.queue.shift();
         if(sorting&&!repeat){
@@ -1022,7 +1001,9 @@
           session.completed++;
         }
         session.flipped=false;session.ignoreWait=false;session.typedAnswer="";session.typedResult=null;
-        lastUndo=undo;renderStudy();showUndo()
+        const outgoing=$(".card-paper");
+        lastUndo=undo;renderStudy();showUndo();
+        if(cardMotionEnabled())dealCard(outgoing,fromSwipe)
       }
       function showUndo(){clearTimeout(undoTimer);undoTimer=setTimeout(clearUndo,8000)}
       function undoLastReview(){
@@ -1663,7 +1644,24 @@
       function exportRecoveryData(){if(storageLoadError?.raw==null)return;downloadText(storageLoadError.raw,"still-original-unreadable-data.txt","txt");toast("The original stored value was downloaded without changing it.")}
       async function restoreRecovery(file){try{const next=migrateState(window.stillTransfer.importBackup(await file.text()));if(commitState(next)){storageLoadError=null;applyPreferences();navigate("learn");startReminders();openIncomingLink();toast("Backup restored successfully.")}}catch(e){toast(e.message||"That backup could not be restored. The original data remains untouched.",6500)}finally{$("#importFile").value=""}}
 
-      document.addEventListener("click",event=>{if(suppressedCard&&event.target.closest("#flashcard")===suppressedCard&&Date.now()<suppressClickUntil){event.preventDefault();event.stopImmediatePropagation();return}const close=event.target.closest("[data-close]");if(close){$("#"+close.dataset.close).close();return}const tab=event.target.closest("[data-tab]");if(tab){navigate(tab.dataset.tab);return}const b=event.target.closest("[data-action]");if(!b)return;const action=b.dataset.action,id=b.dataset.id;
+      document.addEventListener("click",event=>{const close=event.target.closest("[data-close]");if(close){$("#"+close.dataset.close).close();return}const tab=event.target.closest("[data-tab]");if(tab){navigate(tab.dataset.tab);return}const b=event.target.closest("[data-action]");if(!b)return;const action=b.dataset.action,id=b.dataset.id;
+        if(action==="toggle-clue"){
+          const detail=document.getElementById(b.getAttribute("aria-controls"));
+          if(!detail)return;
+          detail.hidden=!detail.hidden;
+          b.setAttribute("aria-expanded",String(!detail.hidden));
+          if(detail.id==="recallHint"){
+            session.hintOpen=!detail.hidden;
+            b.textContent=session.hintOpen?"Hide hint":"Show hint";
+          }
+          if(!detail.hidden){
+            if(cardMotionEnabled())detail.animate?.([{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:160,easing:"ease-out"});
+            const face=detail.closest(".flash-face");
+            const overflow=detail.getBoundingClientRect().bottom-face.getBoundingClientRect().bottom;
+            if(overflow>0)face.scrollTop+=Math.min(overflow+12,detail.offsetTop);
+          }
+          return
+        }
         if(action==="check-short-deck"){void checkShortDeck();return}
         if(action==="download-published-deck"){downloadPublishedDeck();return}
         if(action==="copy-short-deck"){void copyShortDeck();return}
@@ -1746,33 +1744,17 @@
       });
       $("#importFile").addEventListener("change",e=>{if(e.target.files[0])(storageLoadError?restoreRecovery(e.target.files[0]):importData(e.target.files[0]))});
       $("#importDeckFile").addEventListener("change",e=>{if(e.target.files[0])importDeckData(e.target.files[0])});
-      function clearSwipeGlow(g){if(g?.left)g.left.style.opacity="0";if(g?.right)g.right.style.opacity="0"}
-      document.addEventListener("pointerdown",e=>{
-        if(e.button!==0||!session||session.typing===true)return;
-        if(route.name==="study"&&session.phase==="review")return;
-        const card=e.target.closest("#flashcard");if(!card)return;
-        const wrap=card.parentElement;
-        swipeGesture={card,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,dx:0,dragging:false,left:route.name==="study"?wrap.querySelector(".swipe-glow-left"):null,right:route.name==="study"?wrap.querySelector(".swipe-glow-right"):null};
-      });
-      document.addEventListener("pointermove",e=>{
-        const g=swipeGesture;if(!g||g.pointerId!==e.pointerId)return;const dx=e.clientX-g.startX,dy=e.clientY-g.startY;
-        if(!g.dragging){if(Math.abs(dx)<7||Math.abs(dx)<Math.abs(dy)*1.15)return;g.dragging=true;g.card.setPointerCapture?.(e.pointerId);g.card.style.transition="none"}
-        g.dx=dx;g.card.style.transform=`translateX(${dx}px) rotate(${dx*.018}deg)`;g.card.style.opacity=String(Math.max(.5,1-Math.abs(dx)/700));
-        const strength=Math.min(.9,Math.abs(dx)/Math.min(90,g.card.clientWidth*.22)*.8);if(g.left)g.left.style.opacity=dx<0?String(strength):"0";if(g.right)g.right.style.opacity=dx>0?String(strength):"0";
-      });
-      document.addEventListener("pointerup",e=>{
-        const g=swipeGesture;if(!g||g.pointerId!==e.pointerId)return;swipeGesture=null;if(!g.dragging)return;suppressedCard=g.card;suppressClickUntil=Date.now()+500;clearSwipeGlow(g);
-        const threshold=Math.min(90,g.card.clientWidth*.22),accepted=Math.abs(g.dx)>=threshold;
-        if(!accepted){g.card.style.transition="transform 180ms ease-out,opacity 180ms ease-out";g.card.style.transform="";g.card.style.opacity="";setTimeout(()=>{if(g.card.isConnected)g.card.style.transition=""},190);return}
-        const direction=g.dx>0?1:-1,finish=()=>{
-          if(!g.card.isConnected)return;
-          g.card.style.transform="";g.card.style.opacity="";g.card.style.transition="";
+      installCardSwipes({
+        motionEnabled:cardMotionEnabled,
+        canSwipe:()=>session&&!session.typing&&(route.name==="browse"||(route.name==="study"&&session.phase!=="review")),
+        onSwipe(direction){
           if(route.name==="study")rateCard(direction>0?"Good":"Again",true);
-          else if(route.name==="browse"){stopSpeech();session.index+=direction>0?-1:1;session.flipped=false;session.typedAnswer="";session.typedResult=null;renderBrowse()}
-        };
-        if(matchMedia("(prefers-reduced-motion: reduce)").matches)finish();else{g.card.style.transition="transform 180ms ease-in,opacity 180ms ease-in";g.card.style.transform=`translateX(${direction*Math.max(window.innerWidth,500)}px) rotate(${direction*9}deg)`;g.card.style.opacity="0";setTimeout(finish,180)}
+          else{
+            stopSpeech();session.index-=direction;session.flipped=false;
+            session.typedAnswer="";session.typedResult=null;renderBrowse()
+          }
+        }
       });
-      document.addEventListener("pointercancel",()=>{if(!swipeGesture)return;const g=swipeGesture;swipeGesture=null;clearSwipeGlow(g);g.card.style.transform="";g.card.style.opacity="";g.card.style.transition=""});
       document.addEventListener("keydown",e=>{
         if(e.key==="Escape"&&!document.querySelector("dialog[open]")&&["study","browse","handsfree","context"].includes(route.name)){navigate("learn");return}
         if(document.querySelector("dialog[open]")||e.target.closest("input,textarea,select,[contenteditable=true]"))return;

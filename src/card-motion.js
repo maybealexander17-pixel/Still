@@ -1,0 +1,129 @@
+// The renderer replaces both faces on every flip. Pick up the visible angle
+// before replacement so a second tap can reverse a turn in progress.
+export function prepareFlip(previous, flipped) {
+  const target = flipped ? 180 : 0;
+  let start = 180 - target;
+  if (previous && typeof DOMMatrixReadOnly === "function") {
+    const transform = getComputedStyle(previous.querySelector(".flashcard-inner")).transform;
+    const matrix = new DOMMatrixReadOnly(transform === "none" ? undefined : transform);
+    start = Math.atan2(Math.abs(matrix.m13), matrix.m11) * 180 / Math.PI;
+  }
+  const distance = Math.abs(target - start);
+  if (distance < 0.5) return;
+  queueMicrotask(() => {
+    const card = document.querySelector("#flashcard");
+    if (!card || card.dataset.cardId !== previous?.dataset.cardId || card.classList.contains("is-flipped") !== flipped) return;
+    // Counter the perspective enlargement of the near edge as it turns.
+    // The correction depends on the angle so it also works when reversing.
+    const duration = Math.max(90, 260 * distance / 180);
+    const frames = [0, .25, .5, .75, 1].map(t => {
+      const angle = start + (target - start) * t;
+      const scale = 1 - .12 * Math.sin(angle * Math.PI / 180);
+      return {transform: `rotateY(${angle}deg) scale(${scale})`};
+    });
+    card.querySelector(".flashcard-inner").animate?.(frames, {
+      duration, easing: "cubic-bezier(.36,.04,.22,1)"
+    });
+    const speaker = card.nextElementSibling;
+    if (speaker) {
+      speaker.animate?.([
+        {opacity:previous.nextElementSibling ? 1 : 0}, {opacity:0, offset:.16},
+        {opacity:0, offset:.72}, {opacity:1}
+      ], {duration});
+    }
+  });
+}
+
+// Commit the rating immediately. Only the discarded sheet stays for the exit,
+// with no live controls, focus or duplicated IDs.
+export function dealCard(outgoing, swiped = false) {
+  const paper = document.querySelector(".card-paper");
+  if (!paper?.animate || !outgoing || outgoing === paper) return;
+  paper.animate([
+    {transform:"translateY(7px) scaleX(.955)", opacity: 0},
+    {transform:"translateY(0) scaleX(1)", opacity: 1}
+  ], {delay:swiped ? 0 : 90, fill:"backwards", duration:155, easing:"cubic-bezier(.22,.75,.22,1)"});
+  if (swiped) return;
+  outgoing.inert = true;
+  outgoing.setAttribute("aria-hidden", "true");
+  outgoing.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
+  outgoing.classList.add("leaving");
+  paper.after(outgoing);
+  const exit = outgoing.animate([
+    {transform:"translateY(0)", opacity:1},
+    {transform:"translateY(-18px) rotate(-1.5deg) scale(.98)", opacity:0}
+  ], {duration:115, easing:"ease-out"});
+  exit.onfinish = exit.oncancel = () => outgoing.remove();
+}
+
+export function installCardSwipes({canSwipe, motionEnabled, onSwipe}) {
+  let drag = null, suppressClick = null;
+  document.addEventListener("click", event => {
+    if (suppressClick && event.detail && event.target.closest("#flashcard") === suppressClick) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      suppressClick = null;
+    }
+  }, true);
+  document.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    suppressClick = null;
+    const card = event.target.closest("#flashcard");
+    if (!card || !canSwipe()) return;
+    const paper = card.closest(".card-paper");
+    if (paper.classList.contains("departing")) return;
+    drag = {
+      card, paper, id:event.pointerId, x:event.clientX, y:event.clientY,
+      threshold:Math.min(90, card.clientWidth * .22),
+      label:paper.parentElement.querySelector(".swipe-label"),
+      motion:motionEnabled(), dx:0, active:false
+    };
+  });
+  document.addEventListener("pointermove", event => {
+    const g = drag;
+    if (!g || g.id !== event.pointerId || !g.card.isConnected) return;
+    const dx = event.clientX - g.x;
+    if (!g.active) {
+      if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(event.clientY - g.y)*1.15) return;
+      g.active = true;
+      g.card.setPointerCapture?.(g.id);
+      g.paper.getAnimations?.().forEach(animation => animation.cancel());
+    }
+    g.dx = dx;
+    if (g.motion) {
+      g.paper.style.transform = `translateX(${dx}px) rotate(${Math.max(-7, Math.min(7, dx*.024))}deg)`;
+    }
+    if (g.label) {
+      const strength = Math.min(1, Math.abs(dx)/g.threshold);
+      g.label.textContent = dx < 0 ? g.label.dataset.left : g.label.dataset.right;
+      g.label.style.opacity = String(strength);
+      g.label.classList.toggle("committed", strength === 1);
+    }
+  });
+  function release(event) {
+    const g = drag;
+    if (!g || g.id !== event.pointerId) return;
+    drag = null;
+    if (!g.active || !g.card.isConnected) return;
+    suppressClick = g.card;
+    const accepted = event.type === "pointerup" && Math.abs(g.dx) >= g.threshold;
+    const direction = Math.sign(g.dx);
+    const start = g.paper.style.transform;
+    g.paper.style.transform = "";
+    if (g.label) g.label.style.opacity = "0";
+    if (accepted) g.paper.classList.add("departing");
+    function finish() {
+      if (accepted && g.card.isConnected && canSwipe()) onSwipe(direction);
+      g.paper.classList.remove("departing");
+    }
+    if (!g.motion || !g.paper.animate) return finish();
+    const exitX = direction * Math.max(window.innerWidth, Math.abs(g.dx));
+    const end = accepted ? `translateX(${exitX}px) rotate(${direction*9}deg)` : "none";
+    const motion = g.paper.animate([
+      {transform:start, opacity:1}, {transform:end, opacity:accepted ? 0 : 1}
+    ], {duration:170, easing:accepted ? "ease-in" : "ease-out"});
+    motion.finished.then(finish, () => g.paper.classList.remove("departing"));
+  }
+  document.addEventListener("pointerup", release);
+  document.addEventListener("pointercancel", release);
+}
