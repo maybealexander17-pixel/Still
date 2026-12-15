@@ -1,0 +1,109 @@
+/* The stroke follows the label width, without changing the tab's hit area. */
+.nav-button span {
+  position: relative;
+}
+
+.nav-button[aria-current="page"] span::after {
+  content: "";
+  position: absolute;
+  inset: auto -3px -4px;
+  height: 6px;
+  background: currentColor;
+  --stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 6' preserveAspectRatio='none'%3E%3Cpath d='M1 4.2Q22 1.3 46 1.4C63 .9 79 1.2 94 2.9Q97 3.6 93 4.2C60 2.8 33 3.4 4 5.7Q-1 6 1 4.2Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--stroke) center / 100% 100% no-repeat;
+  mask: var(--stroke) center / 100% 100% no-repeat;
+  pointer-events: none;
+  animation: draw-underline 240ms cubic-bezier(.27,.1,.25,1);
+}
+
+@keyframes draw-underline {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.season-mark {
+  width: 23px;
+  height: 23px;
+  color: var(--accent);
+  stroke-width: 1.8;
+  pointer-events: none;
+}
+
+.season-mark:not([data-current]),
+.season-mark[data-current=""],
+.season-mark g,
+.card-session .season-mark,
+body:has(dialog[open]) .season-mark {
+  display: none;
+}
+
+.season-mark[data-current="winter"] [data-season="winter"],
+.season-mark[data-current="spring"] [data-season="spring"],
+.season-mark[data-current="summer"] [data-season="summer"],
+.season-mark[data-current="autumn"] [data-season="autumn"] {
+  display: block;
+}
+
+/* Static, tiled grain below the text and controls. */
+.warm-paper :is(.panel, .flash-face, .pause-card, .context-card) {
+  background-image: url("./paper-grain.svg");
+  background-size: 210px 210px;
+}
+
+.revisit-ribbon {
+  display: inline-block;
+  vertical-align: -.15em;
+  width: .9em;
+  height: 1.16em;
+  color: var(--accent);
+  fill: currentColor;
+  stroke: none;
+  margin-right: 3px;
+}
+
+.revisit-tally {
+  display: inline-block;
+  margin-inline-start: 8px;
+  color: var(--accent);
+  font-weight: 750;
+}
+
+.recap-counts dt:has(.revisit-ribbon) {
+  white-space: nowrap;
+}
+
+.recap-check.goal-ink {
+  width: 92px;
+  height: 76px;
+  stroke-width: 5.6;
+}
+
+.ink-ring {
+  stroke-width: 2.7;
+}
+
+.ink-rays {
+  stroke-width: 3;
+}
+
+@media (max-height: 550px) {
+  .recap-check.goal-ink {
+    width: 50px;
+    height: 40px;
+  }
+}
+
+@media (forced-colors: active) {
+  .nav-button[aria-current="page"] span {
+    text-decoration: underline;
+  }
+  .nav-button[aria-current="page"] span::after {
+    display: none;
+  }
+}
