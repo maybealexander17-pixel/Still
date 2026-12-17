@@ -184,15 +184,13 @@
   color: var(--muted);
 }
 
-.summary-label svg,
-.action-menu summary.button svg {
+.summary-label svg {
   transform: rotate(90deg);
   width: 16px;
   height: 16px;
 }
 
-#progressDetails[open] .summary-label svg,
-.action-menu[open] summary.button svg {
+#progressDetails[open] .summary-label svg {
   transform: rotate(-90deg);
 }
 
@@ -417,6 +415,46 @@
 .deck-icon-option input:focus-visible + span {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.vocab-page-heading {
+  flex-wrap: wrap;
+}
+
+.deck-imports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.deck-file-picker {
+  position: relative;
+  overflow: hidden;
+}
+
+.deck-file-picker input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.deck-file-picker:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 540px) {
+  .deck-imports {
+    width: 100%;
+  }
+
+  .deck-imports .button {
+    flex: 1 1 125px;
+    padding-inline: 8px;
+  }
 }
 
 .action-menu {

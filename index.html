@@ -229,7 +229,6 @@
     </form>
   </dialog>
   <input class="sr-only" type="file" id="importFile" accept=".txt,.tsv,text/plain,text/tab-separated-values">
-  <input class="sr-only" type="file" id="importDeckFile" accept=".txt,.tsv,text/plain,text/tab-separated-values">
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="/src/speech-engine.js"></script>
@@ -718,13 +717,12 @@
         if(!state.decks.some(deck=>deck.id===vocabularyFilters.category))vocabularyFilters.category="";
         const heading=`<div class="page-heading vocab-page-heading">
           <h1>Vocabulary</h1>
-          <details class="action-menu">
-            <summary class="button">Import ${icons.next}</summary>
-            <div class="action-menu-items">
-              <button type="button" data-action="import-link">Import from link</button>
-              <button type="button" data-action="import-file">Import deck file</button>
-            </div>
-          </details>
+          <div class="deck-imports">
+            <button type="button" class="button" data-action="import-link">Import from link</button>
+            <label class="button deck-file-picker">Import deck file
+              <input type="file" id="importDeckFile" accept=".txt,.tsv,text/plain,text/tab-separated-values">
+            </label>
+          </div>
         </div>`;
         if(!state.decks.length){
           view.innerHTML=`${heading}<section class="empty-state panel"><h3>Your library is empty.</h3>
@@ -1853,7 +1851,7 @@
         if(deck){
           openDeckPage(deck);toast(`Deck imported: ${plural(imported.cards.length,"word")} and ${plural(imported.reviews.length,"review record")}.`,5000)
         }
-      }catch(e){console.warn("Deck import failed.",e);toast(e.message||"That TXT or TSV deck could not be imported.",5500)}finally{$("#importDeckFile").value=""}}
+      }catch(e){console.warn("Deck import failed.",e);toast(e.message||"That TXT or TSV deck could not be imported.",5500)}}
       let shareFile=null,shortDeckCheck=0,shortDeckResult=null;
 
       function resetShortDeckStatus(message=""){
@@ -2091,7 +2089,6 @@
         if(action==="toggle-filters"){
           b.setAttribute("aria-expanded",String(b.getAttribute("aria-expanded")!=="true"));return
         }
-        if(action==="import-file"){$("#importDeckFile").click();return}
         if(action==="pin-deck"){toggleDeckPin(id);return}
         if(action==="quick-review"){startSession("review",false,{reviewLimit:QUICK_REVIEW_LIMIT});return}
         if(action==="finish-review"){session.finishedEarly=true;renderStudy();return}
@@ -2174,7 +2171,13 @@
         if(e.target.closest(".menu-panels"))updateMenu()
       });
       $("#importFile").addEventListener("change",e=>{if(e.target.files[0])(storageLoadError?restoreRecovery(e.target.files[0]):importData(e.target.files[0]))});
-      $("#importDeckFile").addEventListener("change",e=>{if(e.target.files[0])importDeckData(e.target.files[0])});
+      view.addEventListener("change",event=>{
+        const input=event.target;
+        if(input.id!=="importDeckFile")return;
+        const file=input.files[0];
+        input.value="";
+        if(file)void importDeckData(file)
+      });
       installCardSwipes({
         motionEnabled:cardMotionEnabled,
         canSwipe:()=>session&&!session.typing&&(route.name==="browse"||(route.name==="study"&&session.phase!=="review")),
