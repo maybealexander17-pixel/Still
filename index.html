@@ -161,7 +161,7 @@
     </span></span></a></footer>
   </div>
   <div class="bottom-dock" id="bottomDock">
-    <button class="button button-primary word-fab hidden" id="newWordButton" type="button" data-action="new-word" aria-label="Add new word"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Word</button>
+    <button class="button button-primary word-fab hidden" id="newWordButton" type="button" data-action="new-word" aria-label="Add new word"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Word</span></button>
     <nav class="bottom-nav" aria-label="Main sections">
       <button class="nav-button" type="button" data-tab="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg><span>Learn</span></button>
       <button class="nav-button" type="button" data-tab="vocabulary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="18" x="3" y="3" rx="1"></rect><path d="M7 3v18M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z"></path></svg><span>Vocabulary</span></button>
@@ -170,7 +170,7 @@
   </div>
 
   <dialog id="deckActionsDialog" class="deck-actions-sheet" aria-labelledby="deckActionsTitle"></dialog>
-  <dialog id="deckDialog" aria-labelledby="deckDialogTitle"><form id="deckForm" class="dialog-body" novalidate><div class="dialog-header"><h2 id="deckDialogTitle">New category</h2><button class="icon-button" type="button" data-close="deckDialog" aria-label="Close category form"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><input type="hidden" id="deckId"><div class="form-field"><label for="deckName">Category name</label><input id="deckName" maxlength="100" autocomplete="off" placeholder="e.g. Legal English" required></div><div class="form-field"><label for="deckSourceUrl">Source link <span class="field-help">· optional</span></label><input id="deckSourceUrl" type="url" maxlength="2000" autocomplete="off" placeholder="https://…"></div>
+  <dialog id="deckDialog" aria-labelledby="deckDialogTitle"><form id="deckForm" class="dialog-body" novalidate><div class="dialog-header"><h2 id="deckDialogTitle">New deck</h2><button class="icon-button" type="button" data-close="deckDialog" aria-label="Close deck form"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><input type="hidden" id="deckId"><div class="form-field"><label for="deckName">Deck name</label><input id="deckName" maxlength="100" autocomplete="off" placeholder="e.g. Legal English" required></div><div class="form-field"><label for="deckSourceUrl">Source link <span class="field-help">· optional</span></label><input id="deckSourceUrl" type="url" maxlength="2000" autocomplete="off" placeholder="https://…"></div>
       <details class="deck-form-section" id="deckIconSection">
         <summary>Deck icon <span id="deckIconSelection">No icon</span></summary>
         <div class="deck-icon-options" id="deckIconOptions" role="group" aria-label="Deck icon"></div>
@@ -184,11 +184,11 @@
           <button class="button button-quiet" id="addDeckPrompt" type="button" data-action="add-deck-prompt">Add a prompt</button>
         </div>
       </details>
-      <p class="form-error" id="deckError" role="alert"></p><div class="dialog-actions"><button class="button" type="button" data-close="deckDialog">Cancel</button><button class="button button-primary" type="submit">Save category</button></div></form></dialog>
+      <p class="form-error" id="deckError" role="alert"></p><div class="dialog-actions"><button class="button" type="button" data-close="deckDialog">Cancel</button><button class="button button-primary" type="submit">Save deck</button></div></form></dialog>
 
-  <dialog id="cardDialog" aria-labelledby="cardDialogTitle"><form id="cardForm" class="dialog-body" novalidate><div class="dialog-header"><h2 id="cardDialogTitle">Add a word</h2><button class="icon-button" type="button" data-close="cardDialog" aria-label="Close card form"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><input type="hidden" id="cardId"><div class="form-field"><label for="cardDeckId">Category</label><select id="cardDeckId" required></select></div><div class="form-field"><label for="cardFront">Front · word or phrase</label><input id="cardFront" maxlength="300" autocomplete="off" placeholder="to read between the lines" required></div><div class="form-field"><label for="cardBack">Back · definition or translation</label><textarea id="cardBack" maxlength="2000" placeholder="to understand a meaning that is implied rather than stated directly" required></textarea></div><div class="form-field"><label for="cardContext">Context <span style="font-weight:400;color:var(--muted)">· optional</span></label><textarea id="cardContext" maxlength="3000" aria-describedby="exampleHelp" placeholder="She finally _____ and applied."></textarea><p class="field-help" id="exampleHelp">Use _____ for the word, or mark its exact form in a sentence, like “She finally [[took the plunge]] and applied.”</p></div><div class="form-field"><label for="cardCollocations">Collocations <span style="font-weight:400;color:var(--muted)">· optional</span></label><span class="field-help" id="collocationsHelp">One per line. Use ~ where the target word or phrase belongs.</span><textarea id="cardCollocations" maxlength="3000" aria-describedby="collocationsHelp" placeholder="~ an idea&#10;come up with ~"></textarea></div><div class="form-field"><label for="cardAlternatives">Accepted alternatives <span class="field-help">· optional</span></label><span class="field-help" id="alternativesHelp">Add one equivalent word or phrase per line.</span><textarea id="cardAlternatives" maxlength="3000" aria-describedby="alternativesHelp"></textarea></div><p class="form-error" id="cardError" role="alert"></p><div class="dialog-actions"><button class="button button-quiet button-danger delete-card-action hidden" id="deleteCardButton" type="button" data-action="delete-card">Delete word</button><button class="button" type="button" data-close="cardDialog">Cancel</button><button class="button button-primary" type="submit">Save word</button></div></form></dialog>
+  <dialog id="cardDialog" aria-labelledby="cardDialogTitle"><form id="cardForm" class="dialog-body" novalidate><div class="dialog-header"><h2 id="cardDialogTitle">Add a word</h2><button class="icon-button" type="button" data-close="cardDialog" aria-label="Close card form"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><input type="hidden" id="cardId"><div class="form-field"><label for="cardDeckId">Deck</label><select id="cardDeckId" required></select></div><div class="form-field"><label for="cardFront">Front · word or phrase</label><input id="cardFront" maxlength="300" autocomplete="off" placeholder="to read between the lines" required></div><div class="form-field"><label for="cardBack">Back · definition or translation</label><textarea id="cardBack" maxlength="2000" placeholder="to understand a meaning that is implied rather than stated directly" required></textarea></div><div class="form-field"><label for="cardContext">Context <span style="font-weight:400;color:var(--muted)">· optional</span></label><textarea id="cardContext" maxlength="3000" aria-describedby="exampleHelp" placeholder="She finally _____ and applied."></textarea><p class="field-help" id="exampleHelp">Use _____ for the word, or mark its exact form in a sentence, like “She finally [[took the plunge]] and applied.”</p></div><div class="form-field"><label for="cardCollocations">Collocations <span style="font-weight:400;color:var(--muted)">· optional</span></label><span class="field-help" id="collocationsHelp">One per line. Use ~ where the target word or phrase belongs.</span><textarea id="cardCollocations" maxlength="3000" aria-describedby="collocationsHelp" placeholder="~ an idea&#10;come up with ~"></textarea></div><div class="form-field"><label for="cardAlternatives">Accepted alternatives <span class="field-help">· optional</span></label><span class="field-help" id="alternativesHelp">Add one equivalent word or phrase per line.</span><textarea id="cardAlternatives" maxlength="3000" aria-describedby="alternativesHelp"></textarea></div><p class="form-error" id="cardError" role="alert"></p><div class="dialog-actions"><button class="button button-quiet button-danger delete-card-action hidden" id="deleteCardButton" type="button" data-action="delete-card">Delete word</button><button class="button" type="button" data-close="cardDialog">Cancel</button><button class="button button-primary" type="submit">Save word</button></div></form></dialog>
 
-  <dialog id="categoryDialog" aria-labelledby="categoryDialogTitle"><form id="categoryForm" class="dialog-body"><div class="dialog-header"><div><h2 id="categoryDialogTitle">Choose categories</h2><p class="settings-description">Study and browse only the words you need.</p></div><button class="icon-button" type="button" data-close="categoryDialog" aria-label="Close category selection"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="category-checks" id="categoryChecks"></div><div class="selection-actions"><button class="button button-quiet" type="button" data-action="select-all">Select all</button><button class="button button-quiet" type="button" data-action="select-none">Clear</button></div><div class="dialog-actions"><button class="button" type="button" data-close="categoryDialog">Cancel</button><button class="button button-primary" type="submit">Done</button></div></form></dialog>
+  <dialog id="categoryDialog" aria-labelledby="categoryDialogTitle"><form id="categoryForm" class="dialog-body"><div class="dialog-header"><div><h2 id="categoryDialogTitle">Choose decks</h2><p class="settings-description">Study and browse only the words you need.</p></div><button class="icon-button" type="button" data-close="categoryDialog" aria-label="Close deck selection"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="category-checks" id="categoryChecks"></div><div class="selection-actions"><button class="button button-quiet" type="button" data-action="select-all">Select all</button><button class="button button-quiet" type="button" data-action="select-none">Clear</button></div><div class="dialog-actions"><button class="button" type="button" data-close="categoryDialog">Cancel</button><button class="button button-primary" type="submit">Done</button></div></form></dialog>
 
   <dialog id="goalDialog" aria-labelledby="goalDialogTitle"><form id="goalForm" class="dialog-body" novalidate><div class="dialog-header"><h2 id="goalDialogTitle">Daily new-word goal</h2><button class="icon-button" type="button" data-close="goalDialog" aria-label="Close daily goal"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><p class="dialog-description">Choose a sustainable target. Your streak grows when you meet it.</p><div class="form-field"><label for="goalInput">New words per day</label><input class="number-input" type="number" id="goalInput" min="1" max="100" step="1" required></div><p class="form-error" id="goalError" role="alert"></p><div class="dialog-actions"><button class="button" type="button" data-close="goalDialog">Cancel</button><button class="button button-primary" type="submit">Save goal</button></div></form></dialog>
 
@@ -245,7 +245,9 @@
     import { DECK_ICONS, MAX_PROMPT_LENGTH, MAX_PROMPT_WORDS_LENGTH, MAX_SPEAKING_PROMPTS,
       deckMetadata, mergePublishedDeckMetadata, normalizeDeckIcon, normalizeSpeakingPrompts } from "/src/deck-metadata.js";
     import { calendarReminderPath, dailyReminderAt, isReminderDue, reminderTimePattern } from "/src/reminders.js";
-    import { groupLibraryDecks } from "/src/library.js";
+    import { deckSorts, filterLibraryCards, groupLibraryDecks, matchingDecks } from "/src/library.js";
+    import { sampleDeck } from "/src/sample-deck.js";
+    import { inspectDeckImport, omitCards } from "/src/import-check.js";
     import { fetchPublishedDeckPayload, normalizePublishedSlug, publishedDeckSlugFromUrl, suggestPublishedSlug } from "/src/published-decks.js";
     import { deckBinding, deckContent, decodeDeckLink, deckSharingMetadata, normalizeSourceUrl, planDeckUpdate, publishDeckLink } from "/src/deck-link.js";
     (()=>{
@@ -274,7 +276,11 @@
       function addDays(date,amount){const d=new Date(date);d.setHours(12,0,0,0);d.setDate(d.getDate()+amount);return d}
       function plural(n,s,p){const pluralForm=p||(/[^aeiou]y$/i.test(s)?s.slice(0,-1)+"ies":s+"s");return`${n} ${n===1?s:pluralForm}`}
       function deckCards(id){return state.cards.filter(c=>c.deckId===id)}
-      function selectedIds(){const valid=new Set(state.decks.map(d=>d.id));return(state.preferences.selectedDeckIds||[]).filter(id=>valid.has(id))}
+      function decksInLibrary(archived=false){
+        const ids=new Set(state.preferences.archivedDeckIds);
+        return state.decks.filter(deck=>ids.has(deck.id)===archived)
+      }
+      function selectedIds(){const valid=new Set(decksInLibrary().map(d=>d.id));return(state.preferences.selectedDeckIds||[]).filter(id=>valid.has(id))}
       function selectedCards(){const ids=new Set(selectedIds());return state.cards.filter(c=>ids.has(c.deckId))}
       function isReviewCard(card){return["learning","review","relearning"].includes(card.srs.status)&&Boolean(card.srs.firstLearnedAt)}
       function migrateSRS(srs={}){const first=srs.firstLearnedAt,attempts=Math.max(0,Math.floor(Number(srs.learningAttempts)||0));let status=srs.status==="known"?"review":srs.status;if(!["new","learning","review","relearning","excluded"].includes(status))status=first?"review":attempts>0?"learning":"new";if(status!=="excluded"){if(!first)status=status==="learning"||attempts>0?"learning":"new";else if(status==="new")status="review"}return{easeFactor:Math.max(1.3,Number(srs.easeFactor)||2.5),repetitions:Math.max(0,Math.floor(Number(srs.repetitions)||0)),intervalDays:["new","learning","excluded"].includes(status)?0:Math.max(0,Math.round(Number(srs.intervalDays)||0)),lapses:Math.max(0,Math.floor(Number(srs.lapses)||0)),lastReviewedAt:srs.lastReviewedAt||null,firstLearnedAt:status==="excluded"?null:first,status,learningAttempts:attempts,...(srs.introducedAt?{introducedAt:srs.introducedAt}:{})}}
@@ -291,9 +297,9 @@
       function needsPractice(card){return card.srs.status==="learning"&&!card.srs.firstLearnedAt}
       function goalMet(key){return learnedOn(key)>=dailyGoal()}
       function learningSlotsUsed(key,cards){
-        const used=learnedCardIdsOn(key);
+        const used=learnedCardIdsOn(key),archived=new Set(state.preferences.archivedDeckIds);
         for(const card of state.cards){
-          if(needsPractice(card)&&card.srs.introducedAt&&dateKey(card.srs.introducedAt)===key)used.add(card.id);
+          if(!archived.has(card.deckId)&&needsPractice(card)&&card.srs.introducedAt&&dateKey(card.srs.introducedAt)===key)used.add(card.id);
         }
         // Unfinished practice in the selected decks can also count toward today's goal.
         for(const card of cards)if(needsPractice(card))used.add(card.id);
@@ -436,7 +442,7 @@
         if(!data||data.schemaVersion!==1||!Array.isArray(data.decks)||!Array.isArray(data.cards)||!Array.isArray(data.reviews))throw new Error("This file is not a valid Still backup.");
         const deckIds=new Set(),cardDeckIds=new Map(),reviewIds=new Set();
         const iso=(v,label)=>{if(typeof v!=="string"||!Number.isFinite(Date.parse(v)))throw new Error(`A ${label} timestamp is invalid.`);return new Date(v).toISOString()};
-        const decks=data.decks.map(d=>{if(!d||typeof d.id!=="string"||!d.id||deckIds.has(d.id)||typeof d.name!=="string"||!d.name.trim())throw new Error("The backup contains an invalid category.");deckIds.add(d.id);return{id:d.id,name:d.name.trim(),createdAt:iso(d.createdAt,"category"),updatedAt:iso(d.updatedAt,"category"),...deckSharingMetadata(d),...deckSourceFields(d.sourceUrl),...deckMetadata(d)}});
+        const decks=data.decks.map(d=>{if(!d||typeof d.id!=="string"||!d.id||deckIds.has(d.id)||typeof d.name!=="string"||!d.name.trim())throw new Error("The backup contains an invalid deck.");deckIds.add(d.id);return{id:d.id,name:d.name.trim(),createdAt:iso(d.createdAt,"deck"),updatedAt:iso(d.updatedAt,"deck"),...deckSharingMetadata(d),...deckSourceFields(d.sourceUrl),...deckMetadata(d)}});
         const cards=data.cards.map(c=>{if(!c||typeof c.id!=="string"||!c.id||cardDeckIds.has(c.id)||!deckIds.has(c.deckId)||typeof c.front!=="string"||!c.front.trim()||typeof c.back!=="string"||!c.back.trim())throw new Error("The backup contains an invalid card.");cardDeckIds.set(c.id,c.deckId);const s=c.srs||{};const last=s.lastReviewedAt?iso(s.lastReviewedAt,"review"):null;const first=s.firstLearnedAt===undefined?last:s.firstLearnedAt?iso(s.firstLearnedAt,"learning"):null;return{id:c.id,deckId:c.deckId,front:c.front.trim(),back:c.back.trim(),context:typeof c.context==="string"?c.context:"",collocations:typeof c.collocations==="string"?c.collocations:"",...alternativeFields(c.alternatives),createdAt:iso(c.createdAt,"card"),updatedAt:iso(c.updatedAt,"card"),dueAt:s.status==="excluded"?null:iso(c.dueAt,"due"),srs:migrateSRS({...s,lastReviewedAt:last,firstLearnedAt:first,introducedAt:s.introducedAt?iso(s.introducedAt,"first encounter"):null})}});
         const reviews=data.reviews.map(r=>{if(!r||!cardDeckIds.has(r.cardId)||!["Again","Hard","Good","Easy"].includes(r.rating))throw new Error("The backup contains an invalid review record.");const activity=r.activity==="learn"?"learn":"review",id=typeof r.id==="string"&&r.id&&!reviewIds.has(r.id)?r.id:uid();reviewIds.add(id);return{id,cardId:r.cardId,deckId:cardDeckIds.get(r.cardId),rating:r.rating,reviewedAt:iso(r.reviewedAt,"review"),nextDueAt:iso(r.nextDueAt,"next review"),activity,learned:r.learned===true,mode:typeof r.mode==="string"?r.mode:"mixed"}});
         // Older versions could copy a failed learning attempt into firstLearnedAt on reload.
@@ -450,6 +456,9 @@
         }
         const p=data.preferences||{},chosen=Array.isArray(p.selectedDeckIds)?[...new Set(p.selectedDeckIds.filter(id=>deckIds.has(id)))]:[...deckIds],installed=Array.isArray(p.installedBuiltinDeckIds)?[...new Set(p.installedBuiltinDeckIds.filter(id=>typeof id==="string"))]:[];
         return{schemaVersion:1,themeDefaultsVersion:1,reminderDeliveryVersion:1,decks,cards,reviews,preferences:{theme:Object.hasOwn(themes,p.theme)?p.theme:null,customBackground:validHex(p.customBackground)?p.customBackground:null,customAccent:validHex(p.customAccent)?p.customAccent:null,handwriting:Object.hasOwn(letteringFonts,p.handwriting)?p.handwriting:"Caveat",selectedDeckIds:chosen,
+          archivedDeckIds:Array.isArray(p.archivedDeckIds)?[...new Set(p.archivedDeckIds.filter(id=>deckIds.has(id)))]:[],
+          deckSort:Object.hasOwn(deckSorts,p.deckSort)?p.deckSort:"recent",
+          bookmarkedCardIds:Array.isArray(p.bookmarkedCardIds)?[...new Set(p.bookmarkedCardIds.filter(id=>cardDeckIds.has(id)))]:[],
           pinnedDeckIds:Array.isArray(p.pinnedDeckIds)?[...new Set(p.pinnedDeckIds.filter(id=>deckIds.has(id)))]:[],
           dailyGoal:Math.min(100,Math.max(1,Math.round(Number(p.dailyGoal)||5))),statsRange:["7","30","90","all"].includes(p.statsRange)?p.statsRange:"7",studyDirection:["target","definition"].includes(p.studyDirection)?p.studyDirection:"definition",flipAnimation:p.flipAnimation!==false,shuffleCards:p.shuffleCards!==false,voice:["en-US","en-GB"].includes(p.voice)?p.voice:"en-US",voiceMode:p.voiceMode==="offline"?"offline":"device",reviewNotifications:p.reviewNotifications===true,streakNotifications:p.streakNotifications===true,streakReminderTime:reminderTimePattern.test(p.streakReminderTime||"")?p.streakReminderTime:"18:00",lastReviewNotification:typeof p.lastReviewNotification==="string"?p.lastReviewNotification:null,lastStreakNotification:typeof p.lastStreakNotification==="string"?p.lastStreakNotification:null,builtinReferenceVersion:Math.max(0,Math.floor(Number(p.builtinReferenceVersion)||0)),installedBuiltinDeckIds:installed,clubSpeakingPromptsVersion:Math.max(0,Number(p.clubSpeakingPromptsVersion)||0)}}
       }
@@ -507,13 +516,48 @@
       // Lucide v0.468.0 icons (ISC); see public/LUCIDE-LICENSE.txt.
       function modeIcon(type){const paths={categories:'<rect width="8" height="18" x="3" y="3" rx="1"></rect><path d="M7 3v18M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z"></path>',learn:'<path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8zM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"></path>',review:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5"></path>',mixed:'<path d="m18 14 4 4-4 4m0-20 4 4-4 4M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22M2 6h1.972a4 4 0 0 1 3.6 2.2M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"></path>',typing:'<path d="M10 8h.01M12 12h.01M14 8h.01M16 12h.01M18 8h.01M6 8h.01M7 16h10M8 12h.01"></path><rect width="20" height="16" x="2" y="4" rx="2"></rect>',browse:'<path d="M7 2h10M5 6h14"></path><rect width="18" height="12" x="3" y="10" rx="2"></rect>',handsfree:'<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"></path>',book:'<path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path>',settings:'<path d="M20 7h-9M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle>'};return`<svg viewBox="0 0 24 24" aria-hidden="true">${paths[type]}</svg>`}
       function modeRow(mode,title,subtitle,icon){return`<button class="mode-row" type="button" data-action="start-mode" data-mode="${mode}"><span class="mode-icon">${modeIcon(icon)}</span><span><span class="mode-title">${title}</span><span class="mode-subtitle">${subtitle}</span></span><span class="row-chevron">${icons.next}</span></button>`}
+      function trySampleDeck(){
+        if(state.decks.length)return;
+        const {cards,...details}=sampleDeck,timestamp=nowISO();
+        const deck=installImportedDeck({...details,createdAt:timestamp,updatedAt:timestamp},
+          cards.map(card=>newSharedCard(card,timestamp)));
+        if(deck)openDeckPage(deck)
+      }
       function renderLearn(){
         if(!state.decks.length){
-          clearTimeout(dueTodayTimer);
-          view.innerHTML=`<div class="today-page"><section class="today-plan panel" aria-labelledby="todayTitle"><div>
-            <h1 id="todayTitle">Today</h1><p class="today-progress">Add a deck to start practicing.</p>
-            <button class="button button-primary today-main-action" type="button" data-tab="vocabulary">Open Vocabulary</button>
-          </div></section></div>`;
+          view.innerHTML=`<section class="welcome panel" aria-labelledby="todayTitle">
+            <svg class="welcome-sketch" viewBox="0 0 196 112" aria-hidden="true">
+              <g transform="rotate(-11 92 55)">
+                <path d="M37 23Q87 21 148 24L149 91 37 90Z" fill="var(--bg)"/>
+                <path d="M44 32h94M44 40h73" opacity=".45"/>
+              </g>
+              <g transform="rotate(6 96 60)">
+                <path d="M40 23Q96 24 151 22L152 95 39 94Z" fill="var(--surface)"/>
+                <path d="M41 94l.3 3 109 1 .8-3M47 36h96M47 77h96M47 86h96" opacity=".36"/>
+                <path d="M126 23v25l7-6 7 6V23Z" fill="currentColor"/>
+                <text x="89" y="67" text-anchor="middle" fill="var(--ink)" stroke="none">hello</text>
+                <path d="M64 72q23-3 49-2"/>
+              </g>
+              <path d="M13 57q9 1 9-11 0 11 8 11-8 0-8 10 0-10-9-10ZM167 24q7 0 7-9 0 9 7 9-7 0-7 8 0-8-7-8ZM158 74l13-8m-11 14 17-2m-17 8 10 4"/>
+            </svg>
+            <h1 id="todayTitle">Welcome to Still</h1>
+            <p>A little vocabulary practice, every day.</p>
+            <div class="welcome-actions">
+              <button type="button" class="button button-primary" data-action="import-link">Import from link</button>
+              <button type="button" class="button" data-action="new-deck">${icons.plus}Create your first deck</button>
+              <button type="button" class="button button-quiet" data-action="try-sample">Try a sample deck · 5 words</button>
+            </div>
+          </section>`;
+          return
+        }
+        if(!decksInLibrary().length){
+          view.innerHTML=`<section class="welcome panel"><h1>All decks archived</h1>
+            <p>Restore a deck to pick up where you left off.</p>
+            <div class="welcome-actions">
+              <button type="button" class="button button-primary" data-action="show-archive">View archived decks</button>
+              <button type="button" class="button" data-action="new-deck">Add deck</button>
+            </div>
+          </section>`;
           return
         }
         const statsOpen=$("#progressDetails")?.open;
@@ -598,14 +642,14 @@
         const newCount=Math.min(available,Math.max(0,goal-used));
         const resume=cards.some(needsPractice)||(newCount>0&&used>0);
         const learnLabel=resume?"Resume practice":newCount?`Learn ${plural(newCount,"new word")}`:"";
-        const primaryLabel=categories.length?(ready?`Review ${plural(ready,"word")}`:learnLabel):"Choose categories";
+        const primaryLabel=categories.length?(ready?`Review ${plural(ready,"word")}`:learnLabel):"Choose decks";
         setTodayAction(primary,primaryLabel,ready?"review":learnLabel?"learn":null);
         $("#todayQuickReview").classList.toggle("hidden",ready<=QUICK_REVIEW_LIMIT);
         setTodayAction($("#todayLearnInstead"),ready?learnLabel:"",ready&&learnLabel?"learn":null);
         $("#todayReview").classList.toggle("hidden",ready>0||!categories.length||!nextWaitingReview());
         const complete=$("#todayComplete");
         complete.classList.toggle("hidden",Boolean(primaryLabel));
-        complete.textContent=learned>=goal?"Daily goal complete.":"No new words left in these categories.";
+        complete.textContent=learned>=goal?"Daily goal complete.":"No new words left in these decks.";
         $("#todayProgress").textContent=`${learned} of ${goal} new words learned`;
         const fraction=Math.min(1,learned/goal);
         const fill=$("#todayProgressFill");
@@ -615,7 +659,7 @@
         }
         lastDailyProgress={day:today,goal,fraction};
         $("#todayDecks").classList.toggle("hidden",!categories.length);
-        $("#todayCategories").textContent=plural(categories.length,"category");
+        $("#todayCategories").textContent=plural(categories.length,"deck");
         const timeOptions={hour:"numeric",minute:"2-digit",...(nextDue>=endOfToday?{weekday:"short",day:"numeric",month:"short"}:{})};
         const nextLabel=$("#reviewLaterToday");
         const formattedTime=Number.isFinite(nextDue)?new Intl.DateTimeFormat(undefined,timeOptions).format(nextDue):"";
@@ -709,13 +753,59 @@
         return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Chart of new words learned and reviews completed">${grid}${bars}</svg>`
       }
 
-      const vocabularyFilters={query:"",category:"",status:""};
+      const vocabularyFilters={query:"",category:"",status:"",bookmarked:false};
+      const bookmarkSymbol=`<svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5.5 4.5q0-1.6 1.8-1.6L17 2.7q1.6 0 1.6 1.8l-.2 16.7-6.5-4.9-6.5 4.9Z"/>
+      </svg>`;
+      function bookmarkButton(card,saved,label="Bookmark word"){
+        return `<button class="icon-button bookmark-button" type="button" data-action="bookmark" data-id="${esc(card.id)}"
+          aria-pressed="${saved}" aria-label="${esc(label)}" title="${saved?"Remove bookmark":"Bookmark word"}">${bookmarkSymbol}</button>`
+      }
+      function toggleBookmark(button,id){
+        const ids=new Set(state.preferences.bookmarkedCardIds);
+        const save=!ids.has(id);
+        if(save)ids.add(id);else ids.delete(id);
+        const preferences={...state.preferences,bookmarkedCardIds:[...ids]};
+        if(!commitState({...state,preferences}))return;
+        if(route.name==="vocabulary"&&vocabularyFilters.bookmarked){
+          const index=[...view.querySelectorAll(".bookmark-button")].indexOf(button);
+          renderVocabularyResults();
+          const buttons=view.querySelectorAll(".bookmark-button");
+          (buttons[index]||buttons[index-1]||$("#bookmarkFilter")).focus({preventScroll:true});
+          return
+        }
+        button.setAttribute("aria-pressed",String(save));
+        button.title=save?"Remove bookmark":"Bookmark word";
+        if(save&&cardMotionEnabled())button.querySelector("svg").animate?.([
+          {transform:"scale(.85)"},{transform:"scale(1.16)"},{transform:"scale(1)"}
+        ],{duration:210,easing:"ease-out"})
+      }
+      function wordActions(card,bookmarks){
+        return `<div class="row-actions">
+          ${bookmarkButton(card,bookmarks.has(card.id),"Bookmark "+card.front)}
+          <button class="icon-button" type="button" data-action="edit-card" data-id="${esc(card.id)}" aria-label="Edit ${esc(card.front)}">${icons.edit}</button>
+        </div>`
+      }
       const vocabularyStatuses=[
         ["","All statuses"],["new","New"],["practice","In practice"],["known","Already known"],
         ["due","Ready for review"],["scheduled","Scheduled for review"]
       ];
+      let lastLibraryScroll=0;
+      function updateWordButton(){
+        if(route.name!=="vocabulary")return;
+        const scroll=Math.max(0,$("#pageScroll").scrollTop||window.scrollY);
+        if(scroll>12&&Math.abs(scroll-lastLibraryScroll)<7)return;
+        $("#newWordButton").classList.toggle("compact",scroll>12&&scroll>lastLibraryScroll);
+        lastLibraryScroll=scroll
+      }
+      window.addEventListener("scroll",updateWordButton,{passive:true});
+      $("#pageScroll").addEventListener("scroll",updateWordButton,{passive:true});
       function renderVocabulary(){
-        if(!state.decks.some(deck=>deck.id===vocabularyFilters.category))vocabularyFilters.category="";
+        lastLibraryScroll=0;
+        $("#newWordButton").classList.remove("compact");
+        const active=decksInLibrary(),archived=decksInLibrary(true);
+        $("#newWordButton").classList.toggle("hidden",!active.length);
+        if(!active.some(deck=>deck.id===vocabularyFilters.category))vocabularyFilters.category="";
         const heading=`<div class="page-heading vocab-page-heading">
           <h1>Vocabulary</h1>
           <div class="deck-imports">
@@ -727,30 +817,38 @@
         </div>`;
         if(!state.decks.length){
           view.innerHTML=`${heading}<section class="empty-state panel"><h3>Your library is empty.</h3>
-            <p>Create a category, import a deck file, or open a shared deck link.</p>
-            <button class="button button-primary" type="button" data-action="new-deck">${icons.plus}Add category</button>
+            <p>Create a deck, import a deck file, or open a shared deck link.</p>
+            <button class="button button-primary" type="button" data-action="new-deck">${icons.plus}Add deck</button>
           </section>`;
           return
         }
         view.innerHTML=`${heading}
           <div class="vocab-tools panel">
             <div class="library-search">
-            <div class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><label class="sr-only" for="searchWords">Search for words</label><input id="searchWords" type="search" autocomplete="off" placeholder="Search words…" value="${esc(vocabularyFilters.query)}"></div>
-              <button id="filterToggle" class="icon-button" type="button" data-action="toggle-filters" aria-label="Filter words" title="Filter words" aria-controls="wordFilters" aria-expanded="${Boolean(vocabularyFilters.category||vocabularyFilters.status)}">${modeIcon("settings")}</button>
+            <div class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><label class="sr-only" for="searchWords">Search decks and words</label><input id="searchWords" type="search" autocomplete="off" placeholder="Decks or words…" value="${esc(vocabularyFilters.query)}"></div>
+              <button id="bookmarkFilter" class="icon-button" type="button" data-action="filter-bookmarks" aria-label="Show bookmarks" title="Show bookmarks" aria-controls="vocabularyContent" aria-pressed="${vocabularyFilters.bookmarked}">${bookmarkSymbol}</button>
+              <button id="filterToggle" class="icon-button" type="button" data-action="toggle-filters" aria-label="Sort and filter" title="Sort and filter" aria-controls="wordFilters" aria-expanded="${Boolean(vocabularyFilters.category||vocabularyFilters.status)}">${modeIcon("settings")}</button>
             </div>
             <div class="vocab-filters" id="wordFilters" role="group" aria-label="Vocabulary filters">
-              <label for="vocabCategory">Category<select class="voice-select" id="vocabCategory"><option value="">All categories</option>${state.decks.map(deck=>`<option value="${esc(deck.id)}">${esc(deck.name)}</option>`).join("")}</select></label>
+              <label for="vocabCategory">Deck<select class="voice-select" id="vocabCategory"><option value="">All decks</option>${active.map(deck=>`<option value="${esc(deck.id)}">${esc(deck.name)}</option>`).join("")}</select></label>
               <label for="vocabStatus">Status<select class="voice-select" id="vocabStatus">${vocabularyStatuses.map(([value,label])=>`<option value="${value}">${label}</option>`).join("")}</select></label>
+              <label for="deckSort">Sort decks<select class="voice-select" id="deckSort">${Object.entries(deckSorts).map(([id,label])=>`<option value="${id}">${label}</option>`).join("")}</select></label>
               <button class="button" type="button" data-action="clear-vocab-filters">Clear filters</button>
             </div>
           </div>
           <div class="vocab-library panel">
             <div class="library-toolbar">
               <p class="vocab-count" id="vocabularyCount" role="status"></p>
-              <button class="button button-quiet vocab-add-category" type="button" data-action="new-deck">${icons.plus}Add category</button>
+              <button type="button" class="button hidden" data-action="browse-bookmarks">Browse</button>
+              <button class="button button-quiet vocab-add-category" type="button" data-action="new-deck">${icons.plus}Add deck</button>
             </div>
             <section class="vocabulary-list" id="vocabularyContent"></section>
-          </div>`;
+          </div>
+          ${archived.length?`<details class="panel library-archive" id="archivedDecks" ${active.length?"":"open"}>
+            <summary>Archived decks (${archived.length}) ${icons.next}</summary>
+            <div id="archiveList"></div>
+          </details>`:""}`;
+        $("#deckSort").value=state.preferences.deckSort;
         $("#vocabCategory").value=vocabularyFilters.category;
         $("#vocabStatus").value=vocabularyFilters.status;
         refreshLibraryDue()
@@ -767,7 +865,9 @@
           else next=Math.min(next,time)
         }
         if($("#deckDueCount")){
-          $("#deckDueCount").textContent=plural(cards.length,"word")+" · "+(due?plural(due,"review")+" due":"no reviews due");
+          const archived=state.preferences.archivedDeckIds.includes(route.deckId);
+          $("#deckDueCount").textContent=plural(cards.length,"word")+" · "+(archived?"Archived · Reviews paused":due?plural(due,"review")+" due":"no reviews due");
+          if(archived)return;
           const byId=new Map(cards.map(card=>[card.id,card]));
           for(const label of view.querySelectorAll("[data-due-id]")){
             label.textContent=dueLabel(byId.get(label.dataset.dueId))
@@ -783,35 +883,60 @@
         if(isReviewCard(card))return isDue(card)?"due":"scheduled";
         return "new"
       }
+      function visibleWords(bookmarks){
+        const {bookmarked,category,status,query}=vocabularyFilters;
+        const archived=new Set(state.preferences.archivedDeckIds);
+        const cards=bookmarked?state.cards:state.cards.filter(card=>!archived.has(card.deckId));
+        const titles=bookmarked||category||status?new Set(matchingDecks(state.decks,query).map(d=>d.id)):null;
+        return filterLibraryCards(cards,vocabularyFilters,bookmarks,vocabularyStatus,titles)
+      }
       function renderVocabularyResults(){
-        const {category,status,query}=vocabularyFilters,q=query.trim().toLowerCase(),results=$("#vocabularyContent"),count=$("#vocabularyCount");
-        const filtering=Boolean(q||category||status);
+        const {category,status,query,bookmarked}=vocabularyFilters;
+        const results=$("#vocabularyContent"),count=$("#vocabularyCount");
+        const filtering=Boolean(query.trim()||category||status||bookmarked);
+        $("#bookmarkFilter").setAttribute("aria-pressed",String(bookmarked));
+        const active=decksInLibrary();
+        $("#newWordButton").classList.toggle("hidden",bookmarked||!active.length);
+        const archive=$("#archivedDecks");
+        if(archive){
+          archive.hidden=filtering;
+          if(!filtering)$("#archiveList").innerHTML=vocabularyCategories(decksInLibrary(true),true)
+        }
+        $(".vocab-add-category").classList.toggle("hidden",bookmarked);
+        const browse=$('[data-action="browse-bookmarks"]');
+        browse.classList.add("hidden");
         results.classList.toggle("vocab-result",filtering);
         $("#filterToggle").classList.toggle("has-filters",Boolean(category||status));
         $('[data-action="clear-vocab-filters"]').classList.toggle("hidden",!filtering);
         if(!filtering){
-          count.textContent=plural(state.decks.length,"deck");
-          results.innerHTML=vocabularyCategories();
+          count.textContent=plural(active.length,"deck");
+          results.innerHTML=active.length?vocabularyCategories(active):'<p class="archive-note">Restore an archived deck or add a new one.</p>';
           return
         }
-        const cards=state.cards.filter(card=>(!category||card.deckId===category)&&(!status||vocabularyStatus(card)===status)&&
-          (!q||`${card.front} ${card.back} ${card.context} ${card.collocations||""}`.toLowerCase().includes(q)));
+        const bookmarks=new Set(state.preferences.bookmarkedCardIds);
+        const cards=visibleWords(bookmarks);
+        const matches=query.trim()&&!category&&!status&&!bookmarked?matchingDecks(state.decks,query):[];
+        if(bookmarked&&cards.length)browse.classList.remove("hidden");
         const decks=new Map(state.decks.map(deck=>[deck.id,deck.name]));
         const filters=[decks.get(category),vocabularyStatuses.find(([id])=>status&&id===status)?.[1]];
-        count.textContent=[`${plural(cards.length,"word")} found`,...filters].filter(Boolean).join(" · ");
-        results.innerHTML=cards.length?cards.map(card=>`<article class="card-row">
-          <div><h3 class="card-front-text">${esc(card.front)}</h3><span class="search-result-category">${esc(decks.get(card.deckId)||"Unknown category")}</span>
-            <span class="card-due">${dueLabel(card)}</span>${practiceWordButton(card)}</div><p class="card-back-text">${esc(card.back)}</p>
-          <div class="row-actions"><button class="icon-button" type="button" data-action="edit-card" data-id="${esc(card.id)}" aria-label="Edit ${esc(card.front)}">${icons.edit}</button></div></article>`).join(""):
-          `<div class="empty-state"><h3>No matching words.</h3><p>Change your search or filters to see more words.</p></div>`
+        const totals=[matches.length?plural(matches.length,"deck"):"",cards.length||!matches.length?plural(cards.length,"word"):""];
+        count.textContent=[bookmarked?plural(cards.length,"bookmark"):totals.filter(Boolean).join(" · ")+" found",...filters].filter(Boolean).join(" · ");
+        const titles=matches.length?vocabularyCategories(matches):"";
+        results.innerHTML=titles+(cards.length?cards.map(card=>`<article class="card-row">
+          <div><h3 class="card-front-text">${esc(card.front)}</h3><span class="search-result-category">${esc(decks.get(card.deckId)||"Unknown deck")}</span>
+            <span class="card-due">${state.preferences.archivedDeckIds.includes(card.deckId)?"Archived":dueLabel(card)}</span>${practiceWordButton(card)}</div><p class="card-back-text">${esc(card.back)}</p>
+          ${wordActions(card,bookmarks)}</article>`).join(""):matches.length?"":bookmarked&&!bookmarks.size?
+          `<div class="empty-state"><h3>No bookmarks yet.</h3><p>Tap the ribbon on a flashcard to save it here.</p></div>`:
+          `<div class="empty-state"><h3>No matches.</h3><p>Try another search or change your filters.</p></div>`)
       }
       function clearVocabularyFilters(){
-        Object.assign(vocabularyFilters,{query:"",category:"",status:""});
+        Object.assign(vocabularyFilters,{query:"",category:"",status:"",bookmarked:false});
         $("#searchWords").value=$("#vocabCategory").value=$("#vocabStatus").value="";
         renderVocabularyResults()
       }
-      function vocabularyCategories(){
-        const groups=groupLibraryDecks(state.decks,state.cards,state.preferences.pinnedDeckIds,card=>isReviewCard(card)&&isDue(card));
+      function vocabularyCategories(decks,archived=false){
+        const {pinnedDeckIds,deckSort}=state.preferences;
+        const groups=groupLibraryDecks(decks,state.cards,archived?[]:pinnedDeckIds,card=>isReviewCard(card)&&isDue(card),deckSort);
         return groups.map(({title,items})=>`
           <section class="library-group">
             ${title?`<h2>${title}</h2>`:""}
@@ -820,15 +945,27 @@
       }
       function libraryRow({deck,total,learned,due}){
         const percent=total?Math.round(learned/total*100):0;
+        const archived=state.preferences.archivedDeckIds.includes(deck.id);
         return `<button class="category-open" type="button" data-action="open-deck" data-id="${esc(deck.id)}">
           ${deckIconHTML(deck.icon||"open-book")}
           <span class="deck-info">
             <span class="category-name">${esc(deck.name)}</span>
-            <span class="category-meta">${total?`${learned} of ${total} learned`:"No words yet"}${due?` <strong>· ${due} due</strong>`:""}</span>
+            <span class="category-meta">${total?`${learned} of ${total} learned`:"No words yet"}${archived?" · Archived":due?` <strong>· ${due} due</strong>`:""}</span>
             <span class="progress-track" aria-hidden="true"><span class="progress-value" style="width:${percent}%"></span></span>
           </span>
           <span class="row-chevron">${icons.next}</span>
         </button>`
+      }
+      function toggleArchive(id){
+        const ids=new Set(state.preferences.archivedDeckIds);
+        const restoring=ids.has(id);
+        if(restoring)ids.delete(id);else ids.add(id);
+        const preferences={...state.preferences,archivedDeckIds:[...ids]};
+        if(!commitState({...state,preferences}))return;
+        rescheduleReminders();
+        renderDeck();
+        $("#deckActionsButton").focus({preventScroll:true});
+        toast(restoring?"Deck restored.":"Deck archived. Your progress is saved.")
       }
       function toggleDeckPin(id){
         const pins=state.preferences.pinnedDeckIds;
@@ -844,6 +981,7 @@
         if(!deck)return;
         const sheet=$("#deckActionsDialog");
         const pinned=state.preferences.pinnedDeckIds.includes(id);
+        const archived=state.preferences.archivedDeckIds.includes(id);
         const icon=path=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"></path></svg>`;
         const row=(action,label,symbol)=>`
           <button type="button" class="deck-action" data-action="${action}" data-id="${esc(id)}">${symbol}${label}</button>`;
@@ -856,7 +994,7 @@
             </button>
           </div>
           <div class="deck-action-group">
-            ${row("pin-deck",pinned?"Unpin deck":"Pin deck",icon("M7 3h10M9 3v6l-4 5h14l-4-5V3M12 14v7"))}
+            ${archived?"":row("pin-deck",pinned?"Unpin deck":"Pin deck",icon("M7 3h10M9 3v6l-4 5h14l-4-5V3M12 14v7"))}
             ${row("rename-deck","Edit deck",icons.edit)}
             ${row("share-deck",deck.publication?"Share update":"Share deck",icon("M12 15V3m-4 4 4-4 4 4M6 10H4v11h16V10h-2"))}
             <div class="deck-export">
@@ -864,6 +1002,7 @@
               <button type="button" class="button" data-action="export-deck-txt" data-id="${esc(id)}" aria-label="Export TXT">TXT</button>
               <button type="button" class="button" data-action="export-deck-tsv" data-id="${esc(id)}" aria-label="Export TSV">TSV</button>
             </div>
+            ${row("toggle-archive",archived?"Restore deck":"Archive deck",icon("M3 4h18v5H3zM5 9v11h14V9M10 13h4"))}
           </div>
           <div class="deck-action-group deck-risk-actions">
             ${row("reset-deck-progress","Reset progress",icon("M3 4v6h6M3 10a9 9 0 1 1 2 8"))}
@@ -876,7 +1015,8 @@
         const deck=state.decks.find(d=>d.id===route.deckId);
         if(!deck){navigate("vocabulary");return}
         const cards=deckCards(deck.id).sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
-        const id=esc(deck.id);
+        const id=esc(deck.id),bookmarks=new Set(state.preferences.bookmarkedCardIds);
+        const archived=state.preferences.archivedDeckIds.includes(deck.id);
         view.innerHTML=`
           <div class="deck-toolbar">
             <button class="back-link" type="button" data-tab="vocabulary">${icons.back}Vocabulary</button>
@@ -894,7 +1034,8 @@
               ${sourceLinkHTML(deck.sourceUrl)}
             </div>
             <div class="detail-actions">
-              ${cards.length?`<button class="button button-primary" type="button" data-action="study-deck" data-id="${id}">Practice this deck</button>`:""}
+              ${archived?`<button class="button button-primary" type="button" data-action="toggle-archive" data-id="${id}">Restore deck</button>`:
+                cards.length?`<button class="button button-primary" type="button" data-action="study-deck" data-id="${id}">Practice this deck</button>`:""}
               ${deck.speakingPrompts?.length?speakingButton(deck):
                 `<button class="button" type="button" data-action="edit-deck-prompts" data-id="${id}">Add speaking prompt</button>`}
               <button class="button ${cards.length?"button-quiet":"button-primary"}" type="button" data-action="new-card" data-id="${id}">${icons.plus}Add word</button>
@@ -903,9 +1044,9 @@
           <section class="panel deck-words">
             <div class="card-list-header"><h2>Words</h2></div>
             ${cards.length?cards.map(c=>`<article class="card-row">
-              <div><h3 class="card-front-text">${esc(c.front)}</h3><span class="card-due" data-due-id="${esc(c.id)}">${dueLabel(c)}</span>${practiceWordButton(c)}</div>
+              <div><h3 class="card-front-text">${esc(c.front)}</h3><span class="card-due" data-due-id="${esc(c.id)}">${archived?"":dueLabel(c)}</span>${practiceWordButton(c)}</div>
               <p class="card-back-text">${esc(c.back)}</p>
-              <div class="row-actions"><button class="icon-button" type="button" data-action="edit-card" data-id="${esc(c.id)}" aria-label="Edit ${esc(c.front)}">${icons.edit}</button></div>
+              ${wordActions(c,bookmarks)}
             </article>`).join(""):`<div class="empty-state"><p>Add your first word to start practicing.</p></div>`}
           </section>`;
         refreshLibraryDue()
@@ -954,6 +1095,7 @@
         route.index=index;renderSpeaking();focusSpeakingPrompt()
       }
       function practiceWordButton(card){
+        if(state.preferences.archivedDeckIds.includes(card.deckId))return "";
         if(card.srs.status!=="excluded"&&!needsPractice(card))return "";
         return `<button class="button button-quiet practice-word-button" type="button" data-action="practice-word" data-id="${esc(card.id)}" aria-label="Practice this word: ${esc(card.front)}">Practice this word</button>`
       }
@@ -1007,7 +1149,7 @@
             </section>
             <section class="menu-section">
               <h3>Card order</h3>
-              <p class="menu-description">Mix new words across your selected categories, or keep the category order.</p>
+              <p class="menu-description">Mix new words across your selected decks, or keep the deck order.</p>
               <div class="range-tabs direction-tabs" aria-label="New card order">${[[true,"Shuffled"],[false,"Deck order"]].map(([enabled,label])=>`<button class="range-tab" type="button" data-action="shuffle" data-enabled="${enabled}" aria-pressed="${p.shuffleCards===enabled}">${label}</button>`).join("")}</div>
             </section>
             <section class="menu-section">
@@ -1079,7 +1221,7 @@
         applyPreferences()
       }
 
-      function requireSelection(){if(!selectedIds().length){toast("Choose at least one category first.");openCategoryDialog();return false}return true}
+      function requireSelection(){if(!selectedIds().length){toast("Choose at least one deck first.");openCategoryDialog();return false}return true}
       function nextWaitingReview(){return selectedCards().filter(c=>isReviewCard(c)&&["learning","relearning"].includes(c.srs.status)&&!isDue(c)).sort((a,b)=>new Date(a.dueAt)-new Date(b.dueAt))[0]||null}
       function canStudyEarly(card){
         return card.srs.status==="relearning"||(card.srs.status==="learning"&&!card.srs.introducedAt)
@@ -1128,7 +1270,10 @@
         if(session.phase==="practice")return session.mode==="word"?"Practice this word":"Practice new words";
         return session.reviewLimit?"Quick review":session.mode==="mixed"?"Mixed · Review":"Review words"
       }
-      function typingToggleHTML(extra=""){return`<div class="study-tools">${extra}<button class="button button-quiet typing-toggle" type="button" data-action="toggle-typing" aria-pressed="${session.typing===true}">${modeIcon("typing")}${session.typing?"Flip freely":"Type answer"}</button></div>`}
+      function typingToggleHTML(extra=""){
+        const toggle=session.flipped?"":`<button class="button button-quiet typing-toggle" type="button" data-action="toggle-typing" aria-pressed="${session.typing===true}">${modeIcon("typing")}${session.typing?"Flip freely":"Type answer"}</button>`;
+        return `<div class="study-tools">${extra}${toggle}</div>`
+      }
       function typingFormHTML(){return`<form class="typing-panel" id="typingForm"><label class="sr-only" for="typedAnswer">Type the target word or phrase</label><input class="typing-input" id="typedAnswer" name="typedAnswer" type="text" maxlength="300" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type the word or phrase…" required><button class="button button-primary" type="submit">Check answer</button></form><p class="flip-hint">Small typos, common word forms, and accepted alternatives count</p>`}
       function answerFeedbackHTML(answer=session.typedAnswer,result=session.typedResult){
         const feedback=result?.kind==="typo"?"Correct · spelling accepted.":result?.kind==="almost"?"Almost.":isAcceptedAnswer(result)?"Correct.":answer?"Not quite.":"Answer shown.";
@@ -1140,25 +1285,25 @@
           ?`<button class="button" type="button" data-action="retry-missed">${label}</button>`:""
       }
       function studyLeaveButton(){
+        if(session.bookmarks)return `<button class="back-link" type="button" data-tab="vocabulary">${icons.back}Back</button>`;
         return session.deckId
           ? `<button class="back-link" type="button" data-action="open-deck" data-id="${esc(session.deckId)}">${icons.back}Back to deck</button>`
           : `<button class="back-link" type="button" data-tab="learn">${icons.back}Leave</button>`
       }
-      function bookmarkIcon(){
-        return `<svg class="revisit-ribbon" viewBox="0 0 16 21" aria-hidden="true">
-          <path d="M2 1.8Q7 .6 14 1.3L13.5 20 8 15 1.7 20Z"/>
-          <path d="M5 5.2q3-.8 6-.4" fill="none" stroke="var(--on-accent)" stroke-width="1.2"/>
+      function revisitIcon(){
+        return `<svg class="revisit-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>
         </svg>`
       }
       function studyHeader(title,remaining="",showLeave=true){
         const difficult=session.missedIds.length;
-        const bookmark=remaining&&difficult?`<span class="revisit-tally" title="Words to revisit">
-          ${bookmarkIcon()}${difficult}<span class="sr-only"> to revisit</span></span>`:"";
+        const tally=remaining&&difficult?`<span class="revisit-tally" title="Words to revisit">
+          ${revisitIcon()}${difficult}<span class="sr-only"> to revisit</span></span>`:"";
         return `<div class="study-top">
           ${showLeave?studyLeaveButton():"<span></span>"}
           <div class="study-title">
             <span class="study-deck-name">${title}</span>
-            ${remaining?`<span class="study-remaining">${remaining} ${bookmark}</span>`:""}
+            ${remaining?`<span class="study-remaining">${remaining} ${tally}</span>`:""}
           </div>
           <button class="button button-quiet study-undo" id="studyUndo" type="button" data-action="undo-review" ${lastUndo?"":"hidden"}>Undo</button>
         </div>`
@@ -1226,7 +1371,10 @@
         }
         pendingFlip=null;
         const targetFirst=direction!=="definition",typingLock=session?.typing===true;
-        let target=`<span class="study-word">${esc(card.front)}</span>`,prompt;
+        const ink=targetFirst?"":`<svg class="answer-ink" viewBox="0 0 160 9" preserveAspectRatio="none" aria-hidden="true">
+          <path pathLength="1" d="M2 6.2Q68 .3 158 4.7"/>
+        </svg>`;
+        let target=`<span class="study-word">${esc(card.front)}${ink}</span>`,prompt;
         const example=recall?.answer;
         const completed=example?
           `<span class="completed-example">${esc(example.before)}<mark>${esc(example.word)}</mark>${esc(example.after)}</span>`:"";
@@ -1244,10 +1392,23 @@
         }
         const front=targetFirst?target:prompt,back=targetFirst?prompt:target;
         const speaker=direction==="target"||flipped?`<button class="pronounce-button" type="button" data-action="pronounce" data-id="${esc(card.id)}" aria-label="Listen to ${esc(card.front)}" title="Listen to the word or phrase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h3l4 4V6L8 10H5Z"></path><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"></path></svg></button>`:"";
+        const bookmark=bookmarkButton(card,state.preferences.bookmarkedCardIds.includes(card.id));
         const count=(route.name==="handsfree"?handsfree:session).queue.length;
         const swipeLabel=route.name==="study"&&!typingLock&&session.phase!=="review"?
           `<span aria-hidden="true" class="swipe-label" data-left="${session.phase==="sort"?"Practice":"Try again"}" data-right="${session.phase==="sort"?"Already known":"Remembered"}"></span>`:"";
-        return`<div class="flashcard-wrap" data-depth="${Math.min(3,count)}"><div class="card-paper"><button class="flashcard ${flipped?"is-flipped":""}" id="flashcard" data-card-id="${esc(card.id)}" type="button" data-action="flip" aria-pressed="${flipped}" aria-disabled="${typingLock}" aria-describedby="visibleCardFace" aria-label="${typingLock?"Type your answer below":flipped?"Show the front":"Reveal the answer"}"><span class="flashcard-inner"><span class="flash-face flash-front" ${flipped?"":'id="visibleCardFace"'} aria-hidden="${flipped}">${front}</span><span class="flash-face flash-back" ${flipped?'id="visibleCardFace"':""} aria-hidden="${!flipped}">${back}</span></span></button>${speaker}</div>${swipeLabel}</div>${speechStatusHTML()}`
+        return `<div class="flashcard-wrap" data-depth="${Math.min(3,count)}">
+          <div class="card-paper">
+            <button class="flashcard ${flipped?"is-flipped":""}" id="flashcard" data-card-id="${esc(card.id)}" type="button"
+              data-action="flip" aria-pressed="${flipped}" aria-disabled="${typingLock}" aria-describedby="visibleCardFace"
+              aria-label="${typingLock?"Type your answer below":flipped?"Show the front":"Reveal the answer"}">
+              <span class="flashcard-inner">
+                <span class="flash-face flash-front" ${flipped?"":'id="visibleCardFace"'} aria-hidden="${flipped}"><span class="flash-copy">${front}</span></span>
+                <span class="flash-face flash-back" ${flipped?'id="visibleCardFace"':""} aria-hidden="${!flipped}"><span class="flash-copy">${back}</span></span>
+              </span>
+            </button>
+            <div class="card-tools">${speaker}${bookmark}</div>
+          </div>${swipeLabel}
+        </div>${speechStatusHTML()}`
       }
       function sessionResults(){
         // Undo removes its review event and restores the session snapshot.
@@ -1301,7 +1462,7 @@
         const cards=session.wordId?state.cards.filter(card=>card.id===session.wordId):deck?deckCards(deck.id):selectedCards();
         const counts=[
           [session.knownCount,"Already known"],[learned.size,"Learned"],[reviewed.size,"Reviewed"],
-          [session.missedIds.length,"To revisit",bookmarkIcon()]
+          [session.missedIds.length,"To revisit",revisitIcon()]
         ].filter(([count])=>count);
         const reachedGoal=session.goalReachedOn===dateKey(new Date());
         let heading="Session complete.";
@@ -1419,7 +1580,7 @@
         const outgoing=$(".card-paper");
         lastUndo=undo;renderStudy();showUndo();
         if(markedDifficult&&cardMotionEnabled()){
-          $(".revisit-tally .revisit-ribbon")?.animate?.([
+          $(".revisit-tally .revisit-icon")?.animate?.([
             {opacity:0,transform:"translateY(-5px) rotate(-12deg)"},
             {opacity:1,transform:"translateY(1px) rotate(5deg)",offset:.72},
             {transform:"translateY(0) rotate(0)"}
@@ -1471,7 +1632,7 @@
         if(!total||session.index===total){
           const title=total?"Practice complete.":"No sentence gaps yet.";
           const message=total?`${session.correct} of ${total} correct`:
-            "Choose categories with example sentences. An example can contain the target word or a blank.";
+            "Choose decks with example sentences. An example can contain the target word or a blank.";
           view.innerHTML=`<section class="completion recap">${total?completionMark():""}
             <div class="recap-content"><h1 id="contextTitle" tabindex="-1">${title}</h1><p>${message}</p>
             <div class="completion-actions">${retryMissedButton()}<button class="button button-primary" type="button" data-tab="learn">Back to Learn</button></div></div></section>`;
@@ -1500,10 +1661,42 @@
         session.result=null;
         renderContextPractice();($("#typedAnswer")||$("#contextTitle")).focus()
       }
-      function startBrowse(deckId){if(!deckId&&!requireSelection())return;const cards=(deckId?deckCards(deckId):selectedCards()).sort((a,b)=>a.front.localeCompare(b.front));session={deckId,queue:cards.map(c=>c.id),index:0,flipped:false,typing:false,typedAnswer:"",typedResult:null};route={name:"browse"};render();if(deckId)window.scrollTo({top:0,behavior:"instant"})}
-      function renderBrowse(){if(!session){navigate("learn");return}if(!session.queue.length){view.innerHTML=`<section class="completion"><h1>No words to browse.</h1><p>Add a word to your chosen categories first.</p><div class="completion-actions"><button class="button button-primary" type="button" data-tab="vocabulary">Open Vocabulary</button><button class="button" type="button" data-tab="learn">Back</button></div></section>`;return}session.index=(session.index+session.queue.length)%session.queue.length;const card=state.cards.find(c=>c.id===session.queue[session.index]);if(!card){session.queue.splice(session.index,1);renderBrowse();return}const typing=session.typing===true,hint=`<p class="flip-hint"><span class="touch-hint">Tap to flip. Swipe to browse.</span><span class="key-hint">Click or press <kbd>Space</kbd> to flip.</span></p>`,controls=session.flipped?(typing?answerFeedbackHTML():hint):typing?typingFormHTML():hint;view.innerHTML=`<div class="study-shell"><div class="study-top">${studyLeaveButton()}<span class="study-deck-name">Browse flashcards</span><span class="study-remaining">No stats</span></div><div class="progress-track"><div class="progress-value" style="width:${(session.index+1)/session.queue.length*100}%"></div></div>${flashcardHTML(card,session.flipped,typing?"definition":state.preferences.studyDirection)}${typingToggleHTML()}${controls}<div class="browse-controls"><button class="button" type="button" data-action="browse-prev">${icons.back}Previous</button><span class="browse-position">${session.index+1} / ${session.queue.length}</span><button class="button button-primary" type="button" data-action="browse-next">Next${icons.next}</button></div></div>`}
+      function startBrowse(deckId,bookmarks=null){
+        if(!bookmarks&&!deckId&&!requireSelection())return;
+        const cards=bookmarks||(deckId?deckCards(deckId):selectedCards()).sort((a,b)=>a.front.localeCompare(b.front));
+        session={deckId,bookmarks:Boolean(bookmarks),queue:cards.map(c=>c.id),index:0,flipped:false,typing:false,typedAnswer:"",typedResult:null};
+        route={name:"browse"};render();focusPageStart()
+      }
+      function renderBrowse(){
+        if(!session){navigate("learn");return}
+        if(!session.queue.length){
+          view.innerHTML=`<section class="completion"><h1>No words to browse.</h1><p>Add a word to your chosen decks first.</p>
+            <div class="completion-actions"><button class="button button-primary" type="button" data-tab="vocabulary">Open Vocabulary</button>
+              <button class="button" type="button" data-tab="learn">Back</button></div></section>`;
+          return
+        }
+        session.index=(session.index+session.queue.length)%session.queue.length;
+        const card=state.cards.find(c=>c.id===session.queue[session.index]);
+        if(!card){session.queue.splice(session.index,1);renderBrowse();return}
+        const hint=`<p class="flip-hint"><span class="touch-hint">Tap to flip. Swipe to browse.</span><span class="key-hint">Click or press <kbd>Space</kbd> to flip.</span></p>`;
+        const controls=session.typing?(session.flipped?answerFeedbackHTML():typingFormHTML()):hint;
+        view.innerHTML=`<div class="study-shell review-layout browse-layout">
+          <div class="study-top">${studyLeaveButton()}
+            <span class="study-deck-name">${session.bookmarks?"Bookmarks":"Browse flashcards"}</span>
+            <span class="study-remaining">No stats</span>
+          </div>
+          <div class="progress-track"><div class="progress-value" style="width:${(session.index+1)/session.queue.length*100}%"></div></div>
+          ${flashcardHTML(card,session.flipped,session.typing?"definition":state.preferences.studyDirection)}
+          ${typingToggleHTML()}${controls}
+          <div class="browse-controls">
+            <button class="button" type="button" data-action="browse-prev">${icons.back}Previous</button>
+            <span class="browse-position">${session.index+1} / ${session.queue.length}</span>
+            <button class="button button-primary" type="button" data-action="browse-next">Next${icons.next}</button>
+          </div>
+        </div>`
+      }
       function startHandsfree(){if(!requireSelection())return;const cards=selectedCards().sort((a,b)=>a.front.localeCompare(b.front));handsfree={queue:cards.map(c=>c.id),index:0,flipped:false,playing:true,pace:4000,timer:null,phase:0};pendingFlip=null;route={name:"handsfree"};render();runHandsfreePhase()}
-      function renderHandsfree(){if(!handsfree){navigate("learn");return}if(!handsfree.queue.length){view.innerHTML=`<section class="completion"><h1>No words to play.</h1><p>Add a word to your chosen categories first.</p><button class="button button-primary" type="button" data-tab="learn">Back to Learn</button></section>`;return}handsfree.index=(handsfree.index+handsfree.queue.length)%handsfree.queue.length;const card=state.cards.find(c=>c.id===handsfree.queue[handsfree.index]);if(!card)return;view.innerHTML=`<div class="study-shell"><div class="study-top"><button class="back-link" type="button" data-tab="learn">${icons.back}Leave</button><span class="study-deck-name">Hands-free</span><span class="study-remaining">${handsfree.index+1} / ${handsfree.queue.length}</span></div><div class="progress-track"><div class="progress-value" style="width:${(handsfree.index+1)/handsfree.queue.length*100}%"></div></div>${flashcardHTML(card,handsfree.flipped)}<div class="handsfree-status"><span class="playing-dot"></span>${handsfree.playing?"Playing · no stats recorded":"Paused"}</div><div class="handsfree-controls"><button class="button" type="button" data-action="handsfree-prev">${icons.back}Previous</button><label class="pace-control">Pace <input type="range" id="paceInput" min="2000" max="8000" step="500" value="${handsfree.pace}" aria-label="Hands-free pacing in milliseconds"><span id="paceLabel">${handsfree.pace/1000}s</span></label><button class="button button-primary" type="button" data-action="handsfree-toggle">${handsfree.playing?icons.pause+"Pause":icons.play+"Resume"}</button></div><div class="browse-controls"><span></span><button class="button button-quiet" type="button" data-action="handsfree-next">Skip next${icons.next}</button></div></div>`}
+      function renderHandsfree(){if(!handsfree){navigate("learn");return}if(!handsfree.queue.length){view.innerHTML=`<section class="completion"><h1>No words to play.</h1><p>Add a word to your chosen decks first.</p><button class="button button-primary" type="button" data-tab="learn">Back to Learn</button></section>`;return}handsfree.index=(handsfree.index+handsfree.queue.length)%handsfree.queue.length;const card=state.cards.find(c=>c.id===handsfree.queue[handsfree.index]);if(!card)return;view.innerHTML=`<div class="study-shell"><div class="study-top"><button class="back-link" type="button" data-tab="learn">${icons.back}Leave</button><span class="study-deck-name">Hands-free</span><span class="study-remaining">${handsfree.index+1} / ${handsfree.queue.length}</span></div><div class="progress-track"><div class="progress-value" style="width:${(handsfree.index+1)/handsfree.queue.length*100}%"></div></div>${flashcardHTML(card,handsfree.flipped)}<div class="handsfree-status"><span class="playing-dot"></span>${handsfree.playing?"Playing · no stats recorded":"Paused"}</div><div class="handsfree-controls"><button class="button" type="button" data-action="handsfree-prev">${icons.back}Previous</button><label class="pace-control">Pace <input type="range" id="paceInput" min="2000" max="8000" step="500" value="${handsfree.pace}" aria-label="Hands-free pacing in milliseconds"><span id="paceLabel">${handsfree.pace/1000}s</span></label><button class="button button-primary" type="button" data-action="handsfree-toggle">${handsfree.playing?icons.pause+"Pause":icons.play+"Resume"}</button></div><div class="browse-controls"><span></span><button class="button button-quiet" type="button" data-action="handsfree-next">Skip next${icons.next}</button></div></div>`}
       const ONLINE_VOICES={"en-US":"US English","en-GB":"UK English"};
       let activeSpeechCancel=null,speechGeneration=0,speechStatus=null,audioContext=null,offlineDownload=null;
       function stopSpeech(){
@@ -1706,7 +1899,7 @@
       }
       function openDeckDialog(id=null,editPrompts=false){
         const deck=state.decks.find(d=>d.id===id);
-        $("#deckDialogTitle").textContent=deck?"Edit deck":"New category";
+        $("#deckDialogTitle").textContent=deck?"Edit deck":"New deck";
         $("#deckId").value=deck?.id||"";
         $("#deckName").value=deck?.name||"";
         $("#deckSourceUrl").value=deck?.sourceUrl||"";
@@ -1720,8 +1913,8 @@
         else if(editPrompts)$("#deckPromptEditor textarea")?.focus();
         else $("#deckName").focus()
       }
-      function openCardDialog(deckId=null,cardId=null){if(!state.decks.length){openDeckDialog();toast("Create a category first.");return}const card=state.cards.find(c=>c.id===cardId);$("#cardDialogTitle").textContent=card?"Edit word":"Add a word";$("#cardId").value=card?.id||"";$("#cardDeckId").innerHTML=state.decks.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join("");$("#cardDeckId").value=card?.deckId||deckId||selectedIds()[0]||state.decks[0].id;$("#cardFront").value=card?.front||"";$("#cardBack").value=card?.back||"";$("#cardContext").value=card?.context||"";$("#cardCollocations").value=card?.collocations||"";$("#cardAlternatives").value=card?.alternatives||"";$("#cardError").textContent="";$("#deleteCardButton").classList.toggle("hidden",!card);$("#cardDialog").showModal();setTimeout(()=>$("#cardFront").focus(),30)}
-      function openCategoryDialog(){const selected=new Set(selectedIds());$("#categoryChecks").innerHTML=state.decks.length?state.decks.map(d=>`<label class="category-check"><input type="checkbox" name="selectedDeck" value="${esc(d.id)}" ${selected.has(d.id)?"checked":""}><span>${esc(d.name)}</span><span style="margin-left:auto;color:var(--muted);font-size:12px">${plural(deckCards(d.id).length,"word")}</span></label>`).join(""):`<div class="empty-state"><p>Create a category in Vocabulary first.</p></div>`;$("#categoryDialog").showModal()}
+      function openCardDialog(deckId=null,cardId=null){if(!state.decks.length){openDeckDialog();toast("Create a deck first.");return}const card=state.cards.find(c=>c.id===cardId);$("#cardDialogTitle").textContent=card?"Edit word":"Add a word";$("#cardId").value=card?.id||"";const choices=state.decks.filter(d=>!state.preferences.archivedDeckIds.includes(d.id)||d.id===(card?.deckId||deckId));$("#cardDeckId").innerHTML=choices.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join("");$("#cardDeckId").value=card?.deckId||deckId||selectedIds()[0]||choices[0].id;$("#cardFront").value=card?.front||"";$("#cardBack").value=card?.back||"";$("#cardContext").value=card?.context||"";$("#cardCollocations").value=card?.collocations||"";$("#cardAlternatives").value=card?.alternatives||"";$("#cardError").textContent="";$("#deleteCardButton").classList.toggle("hidden",!card);$("#cardDialog").showModal();setTimeout(()=>$("#cardFront").focus(),30)}
+      function openCategoryDialog(){const selected=new Set(selectedIds());const active=decksInLibrary();$("#categoryChecks").innerHTML=active.length?active.map(d=>`<label class="category-check"><input type="checkbox" name="selectedDeck" value="${esc(d.id)}" ${selected.has(d.id)?"checked":""}><span>${esc(d.name)}</span><span style="margin-left:auto;color:var(--muted);font-size:12px">${plural(deckCards(d.id).length,"word")}</span></label>`).join(""):`<div class="empty-state"><p>Create a deck in Vocabulary first.</p></div>`;$("#categoryDialog").showModal()}
       function openGoalDialog(){$("#goalInput").value=dailyGoal();$("#goalError").textContent="";$("#goalDialog").showModal();setTimeout(()=>$("#goalInput").focus(),30)}
       function resetAllProgress(){
         askConfirm("Reset all study progress?",
@@ -1793,7 +1986,7 @@
         const cards=sourceCards.map(card=>({...card,id:cardIdMap.get(card.id),deckId:newDeckId}));
         const reviews=sourceReviews.map(review=>({...review,id:uid(),deckId:newDeckId,cardId:cardIdMap.get(review.cardId)}));
         const next={...state,decks:[...state.decks,deck],cards:[...state.cards,...cards],reviews:[...state.reviews,...reviews],
-          preferences:{...state.preferences,selectedDeckIds:[...selectedIds(),newDeckId]}};
+          preferences:{...state.preferences,selectedDeckIds:[...state.preferences.selectedDeckIds,newDeckId]}};
         return commitState(next)?deck:null
       }
       function missingClubDecks(archive){
@@ -1816,7 +2009,7 @@
           const cards=pending.flatMap(deck=>deck.cards.map(({id,front,back,context,collocations,alternatives})=>({
             ...newSharedCard({id:cardIds.has(id)?uid():id,front,back,context,collocations,...alternativeFields(alternatives)},timestamp),deckId:deck.id
           })));
-          const selectedDeckIds=state.decks.length?selectedIds():decks.map(deck=>deck.id);
+          const selectedDeckIds=state.decks.length?state.preferences.selectedDeckIds:decks.map(deck=>deck.id);
           if(commitState({...state,decks:[...state.decks,...decks],cards:[...state.cards,...cards],
             preferences:{...state.preferences,selectedDeckIds}})){
             navigate("vocabulary");toast(`Added ${plural(decks.length,"deck")} to your vocabulary.`)
@@ -1860,14 +2053,37 @@
         history.replaceState(history.state,"",location.pathname+location.search+(short?"#d="+short:link.hash));
         openIncomingLink()
       });
+      function importCheckedDeck(imported){
+        const source=imported.decks[0];
+        const {existingName,repeated,skipIds}=inspectDeckImport(state,imported);
+        function install({cards,reviews}){
+          const deck=installImportedDeck(source,cards,reviews);
+          if(deck){
+            openDeckPage(deck);
+            toast(`Deck imported: ${plural(cards.length,"word")} and ${plural(reviews.length,"review record")}.`,5000)
+          }
+        }
+        if(!existingName&&!repeated.length){install(imported);return}
+        const total=imported.cards.length;
+        const messages=[];
+        if(existingName)messages.push(`A deck named “${existingName}” already exists.`);
+        if(skipIds.size&&skipIds.size===total){
+          messages.push(total===1?"This card is already in your library.":`All ${total} cards in this file already appear in your library.`);
+        }else if(repeated.length){
+          const examples=repeated.slice(0,3).join(", ")+(repeated.length>3?"…":"");
+          messages.push(`Found ${plural(repeated.length,"repeated term")} (${examples}). Different meanings and examples will be kept.`);
+        }
+        messages.push("Your existing decks and progress will stay intact.");
+        const choice=skipIds.size&&skipIds.size<total?
+          `<label class="skip-duplicates"><input type="checkbox" id="skipDuplicates">Skip ${plural(skipIds.size,"identical card")} and their review history</label>`:"";
+        askConfirm("Check this import",messages.join(" "),"Import as new deck",()=>{
+          install($("#skipDuplicates")?.checked?omitCards(imported,skipIds):imported)
+        },choice)
+      }
       async function importDeckData(file){try{
         const contents=await file.text();
         if(isClubArchive(contents)){confirmClubArchive(parseClubArchive(contents));return}
-        const imported=normalizeState(window.stillTransfer.importDeck(contents));
-        const deck=installImportedDeck(imported.decks[0],imported.cards,imported.reviews);
-        if(deck){
-          openDeckPage(deck);toast(`Deck imported: ${plural(imported.cards.length,"word")} and ${plural(imported.reviews.length,"review record")}.`,5000)
-        }
+        importCheckedDeck(normalizeState(window.stillTransfer.importDeck(contents)))
       }catch(e){console.warn("Deck import failed.",e);toast(e.message||"That TXT or TSV deck could not be imported.",5500)}}
       let shareFile=null,shortDeckCheck=0,shortDeckResult=null;
 
@@ -1999,6 +2215,7 @@
         const cards=state.cards.filter(card=>!plan.removed.has(card.id)).map(card=>
           plan.matched.has(card.id)?{...card,...plan.matched.get(card.id),updatedAt:timestamp}:card);
         const next={...state,decks:state.decks.map(item=>item.id===deck.id?updated:item),
+          preferences:{...state.preferences,bookmarkedCardIds:state.preferences.bookmarkedCardIds.filter(id=>!plan.removed.has(id))},
           cards:[...cards,...added],reviews:state.reviews.filter(review=>!plan.removed.has(review.cardId))};
         return commitState(next)?updated:null
       }
@@ -2055,7 +2272,7 @@
       }
       async function shareApp(){const url=location.protocol==="https:"?location.href:"https://maybealexander17-pixel.github.io/Still/";if(navigator.share){try{await navigator.share({title:"Still",text:"Vocabulary flashcards for calm, consistent practice.",url});return}catch(error){if(error.name==="AbortError")return}}try{await navigator.clipboard.writeText(url);toast("Still’s public link is copied and ready to share.")}catch{toast("Copy this link to share Still: "+url,7000)}}
       function installApp(){if(deferredInstallPrompt){deferredInstallPrompt.prompt();deferredInstallPrompt.userChoice.then(choice=>{toast(choice.outcome==="accepted"?"Still is being installed.":"Installation cancelled.");deferredInstallPrompt=null})}else toast("Use your browser menu: Install app on desktop or Android, or Share → Add to Home Screen on iPhone.",6500)}
-      async function importData(file){try{const next=migrateState(window.stillTransfer.importBackup(await file.text()));askConfirm("Replace your current data?",`This will replace your current ${plural(state.decks.length,"category")} and ${plural(state.cards.length,"word")} with the backup containing ${plural(next.decks.length,"category")} and ${plural(next.cards.length,"word")}. Export current data first if needed.`,"Import backup",()=>{if(commitState(next)){applyPreferences();navigate("learn");toast("Backup imported successfully.")}})}catch(e){console.error(e);toast(e.message||"That TXT or TSV backup could not be imported.",5500)}finally{$("#importFile").value=""}}
+      async function importData(file){try{const next=migrateState(window.stillTransfer.importBackup(await file.text()));askConfirm("Replace your current data?",`This will replace your current ${plural(state.decks.length,"deck")} and ${plural(state.cards.length,"word")} with the backup containing ${plural(next.decks.length,"deck")} and ${plural(next.cards.length,"word")}. Export current data first if needed.`,"Import backup",()=>{if(commitState(next)){applyPreferences();navigate("learn");toast("Backup imported successfully.")}})}catch(e){console.error(e);toast(e.message||"That TXT or TSV backup could not be imported.",5500)}finally{$("#importFile").value=""}}
       function startReminders(){
         if(remindersStarted)return;
         remindersStarted=true;
@@ -2072,6 +2289,23 @@
       async function restoreRecovery(file){try{const next=migrateState(window.stillTransfer.importBackup(await file.text()));if(commitState(next)){storageLoadError=null;applyPreferences();navigate("learn");startReminders();openIncomingLink();toast("Backup restored successfully.")}}catch(e){toast(e.message||"That backup could not be restored. The original data remains untouched.",6500)}finally{$("#importFile").value=""}}
 
       document.addEventListener("click",event=>{const close=event.target.closest("[data-close]");if(close){$("#"+close.dataset.close).close();return}const tab=event.target.closest("[data-tab]");if(tab){navigate(tab.dataset.tab);return}const b=event.target.closest("[data-action]");if(!b)return;const action=b.dataset.action,id=b.dataset.id;
+        if(action==="show-archive"){
+          Object.assign(vocabularyFilters,{query:"",category:"",status:"",bookmarked:false});
+          navigate("vocabulary");
+          $("#archivedDecks").open=true;
+          $("#archivedDecks").scrollIntoView({block:"nearest"});return
+        }
+        if(action==="try-sample"){trySampleDeck();return}
+        if(action==="bookmark"){toggleBookmark(b,id);return}
+        if(action==="filter-bookmarks"){
+          vocabularyFilters.bookmarked=!vocabularyFilters.bookmarked;
+          renderVocabularyResults();return
+        }
+        if(action==="browse-bookmarks"){
+          const cards=visibleWords(new Set(state.preferences.bookmarkedCardIds));
+          if(cards.length)startBrowse(null,cards);
+          return
+        }
         if(action==="deck-actions"){b.focus({preventScroll:true});openDeckActions(id);return}
         // Let the tap reach its button before closing, even when WebKit moves focus first.
         if(b.closest("#deckActionsDialog"))$("#deckActionsDialog").close();
@@ -2086,7 +2320,7 @@
           }
           if(!detail.hidden){
             if(cardMotionEnabled())detail.animate?.([{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:160,easing:"ease-out"});
-            const face=detail.closest(".flash-face");
+            const face=detail.closest(".flash-copy");
             const overflow=detail.getBoundingClientRect().bottom-face.getBoundingClientRect().bottom;
             if(overflow>0)face.scrollTop+=Math.min(overflow+12,detail.offsetTop);
           }
@@ -2098,6 +2332,7 @@
         if(action==="toggle-filters"){
           b.setAttribute("aria-expanded",String(b.getAttribute("aria-expanded")!=="true"));return
         }
+        if(action==="toggle-archive"){toggleArchive(id);return}
         if(action==="pin-deck"){toggleDeckPin(id);return}
         if(action==="quick-review"){startSession("review",false,{reviewLimit:QUICK_REVIEW_LIMIT});return}
         if(action==="finish-review"){session.finishedEarly=true;renderStudy();return}
@@ -2110,7 +2345,7 @@
         if(action==="edit-deck-prompts"){openDeckDialog(id,true);return}
         if(action==="add-deck-prompt"){addDeckPrompt();return}
         if(action==="remove-deck-prompt"){removeDeckPrompt(b);return}
-        if(action==="import-link")showLinkImport();else if(action==="clear-vocab-filters")clearVocabularyFilters();else if(action==="new-deck")openDeckDialog();else if(action==="rename-deck")openDeckDialog(id);else if(action==="open-deck"){const deck=state.decks.find(item=>item.id===id);if(deck)openDeckPage(deck)}else if(action==="new-card")openCardDialog(id);else if(action==="new-word")openCardDialog();else if(action==="practice-word")practiceWord(id);else if(action==="edit-card"){const c=state.cards.find(c=>c.id===id);if(c)openCardDialog(c.deckId,c.id)}else if(action==="choose-categories")openCategoryDialog();else if(action==="select-all")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=true);else if(action==="select-none")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=false);else if(action==="start-mode"){const mode=b.dataset.mode;if(["learn","review","mixed"].includes(mode))startSession(mode);else if(mode==="context")startContextPractice();else if(mode==="browse")startBrowse();else startHandsfree()}else if(action==="context-reveal")answerContextQuestion();else if(action==="context-next")nextContextQuestion();else if(action==="pronounce")pronounceCard(id);else if(action==="flip"){if(session){if(session.typing===true){$("#typedAnswer")?.focus({preventScroll:true});return}session.flipped=!session.flipped;pendingFlip=session.flipped?"forward":"reverse";route.name==="study"?renderStudy():renderBrowse();$("#flashcard")?.focus({preventScroll:true})}else if(handsfree){handsfree.flipped=!handsfree.flipped;pendingFlip=handsfree.flipped?"forward":"reverse";renderHandsfree();runHandsfreePhase()}}else if(action==="toggle-typing"){session.typing=!session.typing;session.flipped=false;session.typedAnswer="";session.typedResult=null;pendingFlip=null;route.name==="study"?renderStudy():renderBrowse();if(session.typing)setTimeout(()=>$("#typedAnswer")?.focus({preventScroll:true}),0)}else if(action==="rate")rateCard(b.dataset.rating);else if(action==="undo-review")undoLastReview();else if(action==="review-now"){session.ignoreWait=true;renderStudy()}else if(action==="study-early")startSession("review",true);else if(action==="browse-prev"||action==="browse-next"){stopSpeech();session.index+=action==="browse-next"?1:-1;session.flipped=false;session.typedAnswer="";session.typedResult=null;renderBrowse()}else if(action==="handsfree-toggle"){handsfree.playing=!handsfree.playing;renderHandsfree();runHandsfreePhase()}else if(action==="handsfree-prev")moveHandsfree(-1);else if(action==="handsfree-next")moveHandsfree(1);else if(action==="edit-goal")openGoalDialog();else if(action==="stats-range"){state.preferences.statsRange=b.dataset.range;saveState();renderProgressReport();$('.range-tab[aria-pressed="true"]').focus({preventScroll:true})}else if(action==="direction"){state.preferences.studyDirection=b.dataset.direction;saveState();updateMenu()}else if(action==="shuffle"){state.preferences.shuffleCards=b.dataset.enabled==="true";saveState();updateMenu()}else if(action==="flip-animation"){state.preferences.flipAnimation=b.dataset.enabled==="true";saveState();updateMenu()}else if(action==="download-voice")downloadOfflineVoice();else if(action==="test-voice")speakText("This is how Still sounds.",true);else if(action==="cancel-speech")cancelSpeech();else if(action==="review-notifications")setReminderEnabled("review",b.dataset.enabled==="true");else if(action==="streak-notifications")setReminderEnabled("streak",b.dataset.enabled==="true");else if(action==="test-notification")testNotification();else if(action==="theme"){state.preferences.theme=b.dataset.theme;state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences();$("#themeList [aria-pressed='true']")?.focus({preventScroll:true})}else if(action==="font"){state.preferences.handwriting=b.dataset.font;saveState();applyPreferences();$("#fontOptions [aria-pressed='true']")?.focus({preventScroll:true})}else if(action==="reset-colors"){state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences();toast("Custom colors reset.")}else if(action==="install")installApp();else if(action==="share")shareApp();else if(action==="export-recovery")exportRecoveryData();else if(action==="restore-backup")$("#importFile").click();else if(action==="export-txt")exportData("txt");else if(action==="export-tsv")exportData("tsv");else if(action==="share-deck")shareDeck(id);else if(action==="copy-deck-link")copySharedDeck();else if(action==="send-deck-link")sendSharedDeck();else if(action==="export-deck-txt")exportDeck(id,"txt");else if(action==="export-deck-tsv")exportDeck(id,"tsv");else if(action==="confirm"){const callback=confirmAction;confirmAction=null;$("#confirmDialog").close();callback?.()}else if(action==="reset-all-progress")resetAllProgress();else if(action==="reset-deck-progress"){const deck=state.decks.find(d=>d.id===id);if(deck)askConfirm("Reset progress in this deck?",`All ${plural(deckCards(id).length,"word")} in “${deck.name}” will become new again. The cards and their content will stay, but this deck’s review history and schedules will be erased.`,"Reset progress",()=>{const timestamp=nowISO();for(const card of state.cards)if(card.deckId===id){card.dueAt=timestamp;card.updatedAt=timestamp;card.srs={easeFactor:2.5,repetitions:0,intervalDays:0,lapses:0,lastReviewedAt:null,firstLearnedAt:null,status:"new",learningAttempts:0}}state.reviews=state.reviews.filter(r=>r.deckId!==id);saveState();render();toast("Progress reset for this deck only.")})}else if(action==="delete-deck"){const deck=state.decks.find(d=>d.id===id);if(deck)askConfirm("Delete this deck?",`“${deck.name}” and its ${plural(deckCards(id).length,"word")} will be permanently removed. Their review history will also be removed.`,"Delete deck",()=>{const removed=new Set(deckCards(id).map(c=>c.id));state.decks=state.decks.filter(d=>d.id!==id);state.cards=state.cards.filter(c=>c.deckId!==id);state.reviews=state.reviews.filter(r=>!removed.has(r.cardId));state.preferences.selectedDeckIds=selectedIds().filter(x=>x!==id);state.preferences.pinnedDeckIds=state.preferences.pinnedDeckIds.filter(x=>x!==id);saveState();navigate("vocabulary");toast("Deck deleted.")})}else if(action==="delete-card"){const card=state.cards.find(c=>c.id===$("#cardId").value);if(card){$("#cardDialog").close();askConfirm("Delete this word?",`“${card.front}” and its scheduling history will be removed.`,"Delete word",()=>{state.cards=state.cards.filter(c=>c.id!==card.id);state.reviews=state.reviews.filter(r=>r.cardId!==card.id);saveState();render();toast("Word deleted.")})}}});
+        if(action==="import-link")showLinkImport();else if(action==="clear-vocab-filters")clearVocabularyFilters();else if(action==="new-deck")openDeckDialog();else if(action==="rename-deck")openDeckDialog(id);else if(action==="open-deck"){const deck=state.decks.find(item=>item.id===id);if(deck)openDeckPage(deck)}else if(action==="new-card")openCardDialog(id);else if(action==="new-word")openCardDialog();else if(action==="practice-word")practiceWord(id);else if(action==="edit-card"){const c=state.cards.find(c=>c.id===id);if(c)openCardDialog(c.deckId,c.id)}else if(action==="choose-categories")openCategoryDialog();else if(action==="select-all")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=true);else if(action==="select-none")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=false);else if(action==="start-mode"){const mode=b.dataset.mode;if(["learn","review","mixed"].includes(mode))startSession(mode);else if(mode==="context")startContextPractice();else if(mode==="browse")startBrowse();else startHandsfree()}else if(action==="context-reveal")answerContextQuestion();else if(action==="context-next")nextContextQuestion();else if(action==="pronounce")pronounceCard(id);else if(action==="flip"){if(session){if(session.typing===true){$("#typedAnswer")?.focus({preventScroll:true});return}session.flipped=!session.flipped;pendingFlip=session.flipped?"forward":"reverse";route.name==="study"?renderStudy():renderBrowse();$("#flashcard")?.focus({preventScroll:true})}else if(handsfree){handsfree.flipped=!handsfree.flipped;pendingFlip=handsfree.flipped?"forward":"reverse";renderHandsfree();runHandsfreePhase()}}else if(action==="toggle-typing"){session.typing=!session.typing;session.flipped=false;session.typedAnswer="";session.typedResult=null;pendingFlip=null;route.name==="study"?renderStudy():renderBrowse();if(session.typing)setTimeout(()=>$("#typedAnswer")?.focus({preventScroll:true}),0)}else if(action==="rate")rateCard(b.dataset.rating);else if(action==="undo-review")undoLastReview();else if(action==="review-now"){session.ignoreWait=true;renderStudy()}else if(action==="study-early")startSession("review",true);else if(action==="browse-prev"||action==="browse-next"){stopSpeech();session.index+=action==="browse-next"?1:-1;session.flipped=false;session.typedAnswer="";session.typedResult=null;renderBrowse()}else if(action==="handsfree-toggle"){handsfree.playing=!handsfree.playing;renderHandsfree();runHandsfreePhase()}else if(action==="handsfree-prev")moveHandsfree(-1);else if(action==="handsfree-next")moveHandsfree(1);else if(action==="edit-goal")openGoalDialog();else if(action==="stats-range"){state.preferences.statsRange=b.dataset.range;saveState();renderProgressReport();$('.range-tab[aria-pressed="true"]').focus({preventScroll:true})}else if(action==="direction"){state.preferences.studyDirection=b.dataset.direction;saveState();updateMenu()}else if(action==="shuffle"){state.preferences.shuffleCards=b.dataset.enabled==="true";saveState();updateMenu()}else if(action==="flip-animation"){state.preferences.flipAnimation=b.dataset.enabled==="true";saveState();updateMenu()}else if(action==="download-voice")downloadOfflineVoice();else if(action==="test-voice")speakText("This is how Still sounds.",true);else if(action==="cancel-speech")cancelSpeech();else if(action==="review-notifications")setReminderEnabled("review",b.dataset.enabled==="true");else if(action==="streak-notifications")setReminderEnabled("streak",b.dataset.enabled==="true");else if(action==="test-notification")testNotification();else if(action==="theme"){state.preferences.theme=b.dataset.theme;state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences();$("#themeList [aria-pressed='true']")?.focus({preventScroll:true})}else if(action==="font"){state.preferences.handwriting=b.dataset.font;saveState();applyPreferences();$("#fontOptions [aria-pressed='true']")?.focus({preventScroll:true})}else if(action==="reset-colors"){state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences();toast("Custom colors reset.")}else if(action==="install")installApp();else if(action==="share")shareApp();else if(action==="export-recovery")exportRecoveryData();else if(action==="restore-backup")$("#importFile").click();else if(action==="export-txt")exportData("txt");else if(action==="export-tsv")exportData("tsv");else if(action==="share-deck")shareDeck(id);else if(action==="copy-deck-link")copySharedDeck();else if(action==="send-deck-link")sendSharedDeck();else if(action==="export-deck-txt")exportDeck(id,"txt");else if(action==="export-deck-tsv")exportDeck(id,"tsv");else if(action==="confirm"){const callback=confirmAction;confirmAction=null;$("#confirmDialog").close();callback?.()}else if(action==="reset-all-progress")resetAllProgress();else if(action==="reset-deck-progress"){const deck=state.decks.find(d=>d.id===id);if(deck)askConfirm("Reset progress in this deck?",`All ${plural(deckCards(id).length,"word")} in “${deck.name}” will become new again. The cards and their content will stay, but this deck’s review history and schedules will be erased.`,"Reset progress",()=>{const timestamp=nowISO();for(const card of state.cards)if(card.deckId===id){card.dueAt=timestamp;card.updatedAt=timestamp;card.srs={easeFactor:2.5,repetitions:0,intervalDays:0,lapses:0,lastReviewedAt:null,firstLearnedAt:null,status:"new",learningAttempts:0}}state.reviews=state.reviews.filter(r=>r.deckId!==id);saveState();render();toast("Progress reset for this deck only.")})}else if(action==="delete-deck"){const deck=state.decks.find(d=>d.id===id);if(deck)askConfirm("Delete this deck?",`“${deck.name}” and its ${plural(deckCards(id).length,"word")} will be permanently removed. Their review history will also be removed.`,"Delete deck",()=>{const removed=new Set(deckCards(id).map(c=>c.id));state.decks=state.decks.filter(d=>d.id!==id);state.cards=state.cards.filter(c=>c.deckId!==id);state.preferences.bookmarkedCardIds=state.preferences.bookmarkedCardIds.filter(key=>!removed.has(key));state.reviews=state.reviews.filter(r=>!removed.has(r.cardId));state.preferences.selectedDeckIds=state.preferences.selectedDeckIds.filter(x=>x!==id);state.preferences.archivedDeckIds=state.preferences.archivedDeckIds.filter(x=>x!==id);state.preferences.pinnedDeckIds=state.preferences.pinnedDeckIds.filter(x=>x!==id);saveState();navigate("vocabulary");toast("Deck deleted.")})}else if(action==="delete-card"){const card=state.cards.find(c=>c.id===$("#cardId").value);if(card){$("#cardDialog").close();askConfirm("Delete this word?",`“${card.front}” and its scheduling history will be removed.`,"Delete word",()=>{state.cards=state.cards.filter(c=>c.id!==card.id);state.preferences.bookmarkedCardIds=state.preferences.bookmarkedCardIds.filter(key=>key!==card.id);state.reviews=state.reviews.filter(r=>r.cardId!==card.id);saveState();render();toast("Word deleted.")})}}});
 
       $("#deckIconOptions").addEventListener("change",event=>{
         $("#deckIconSelection").textContent=DECK_ICONS[event.target.value]||"No icon"
@@ -2120,7 +2355,7 @@
         e.preventDefault();
         const name=$("#deckName").value.trim(),link=$("#deckSourceUrl").value.trim(),sourceUrl=normalizeSourceUrl(link);
         if(!name||link&&!sourceUrl){
-          $("#deckError").textContent=!name?"Give your category a name.":"Enter a full source link beginning with http:// or https://.";
+          $("#deckError").textContent=!name?"Give your deck a name.":"Enter a full source link beginning with http:// or https://.";
           $(!name?"#deckName":"#deckSourceUrl").focus();return
         }
         const rows=[...$("#deckPromptEditor").querySelectorAll(".prompt-editor-row")];
@@ -2138,9 +2373,14 @@
         const {sourceUrl:oldSource,icon:oldIcon,speakingPrompts:oldPrompts,...rest}=current||{id:uid(),createdAt:timestamp};
         const deck={...rest,name,updatedAt:timestamp,...metadata};
         const decks=current?state.decks.map(item=>item.id===id?deck:item):[...state.decks,deck];
-        const preferences=current?state.preferences:{...state.preferences,selectedDeckIds:[...selectedIds(),deck.id]};
+        const preferences=current?state.preferences:{...state.preferences,selectedDeckIds:[...state.preferences.selectedDeckIds,deck.id]};
         if(!commitState({...state,decks,preferences}))return;
-        $("#deckDialog").close();render();toast(current?"Deck updated.":"Category created.")
+        $("#deckDialog").close();
+        if(current)render();else {
+          Object.assign(vocabularyFilters,{query:"",category:"",status:"",bookmarked:false});
+          openDeckPage(deck)
+        }
+        toast(current?"Deck updated.":"Deck created.")
       });
       $("#cardForm").addEventListener("submit",e=>{
         e.preventDefault();const front=$("#cardFront").value.trim(),back=$("#cardBack").value.trim(),context=$("#cardContext").value.trim(),collocations=$("#cardCollocations").value.split("\n").map(s=>s.trim()).filter(Boolean).join("\n"),deckId=$("#cardDeckId").value;
@@ -2158,10 +2398,17 @@
         const cardIndex=route.name==="browse"?session.index:0,card=state.cards.find(c=>c.id===session.queue[cardIndex]);if(!card)return;
         session.typedAnswer=answer;session.typedResult=gradeAnswer(answer,card);session.flipped=true;pendingFlip="forward";route.name==="study"?renderStudy():renderBrowse();$("#flashcard")?.focus({preventScroll:true})
       });
-      $("#categoryForm").addEventListener("submit",e=>{e.preventDefault();state.preferences.selectedDeckIds=[...document.querySelectorAll('[name="selectedDeck"]:checked')].map(c=>c.value);saveState();$("#categoryDialog").close();renderLearn();toast(plural(selectedIds().length,"category")+" selected.")});
+      $("#categoryForm").addEventListener("submit",e=>{e.preventDefault();const selected=[...document.querySelectorAll('[name="selectedDeck"]:checked')].map(c=>c.value);
+        const archived=state.preferences.selectedDeckIds.filter(id=>state.preferences.archivedDeckIds.includes(id));
+        state.preferences.selectedDeckIds=[...selected,...archived];saveState();$("#categoryDialog").close();renderLearn();toast(plural(selectedIds().length,"deck")+" selected.")});
       $("#goalForm").addEventListener("submit",e=>{e.preventDefault();const value=Number($("#goalInput").value);if(!Number.isInteger(value)||value<1||value>100){$("#goalError").textContent="Choose a whole number between 1 and 100.";return}state.preferences.dailyGoal=value;saveState();$("#goalDialog").close();render();toast("Daily goal updated.")});
       document.addEventListener("input",e=>{if(e.target.id==="searchWords"){vocabularyFilters.query=e.target.value;renderVocabularyResults()}if(e.target.id==="backgroundPicker"){state.preferences.customBackground=e.target.value;saveState();applyPreferences()}if(e.target.id==="accentPicker"){state.preferences.customAccent=e.target.value;saveState();applyPreferences()}if(e.target.id==="paceInput"&&handsfree){handsfree.pace=Number(e.target.value);$("#paceLabel").textContent=handsfree.pace/1000+"s";runHandsfreePhase()}});
       document.addEventListener("change",e=>{
+        if(e.target.id==="deckSort"){
+          const preferences={...state.preferences,deckSort:e.target.value};
+          if(!commitState({...state,preferences}))e.target.value=state.preferences.deckSort;
+          renderVocabularyResults()
+        }
         if(e.target.id==="vocabCategory"){vocabularyFilters.category=e.target.value;renderVocabularyResults()}
         if(e.target.id==="vocabStatus"){vocabularyFilters.status=e.target.value;renderVocabularyResults()}
         if(e.target.id==="menuGoal"){const value=Number(e.target.value);if(!Number.isInteger(value)||value<1||value>100){e.target.value=dailyGoal();toast("Choose a whole number between 1 and 100.");return}state.preferences.dailyGoal=value;saveState();toast("Daily goal updated.")}
@@ -2199,10 +2446,10 @@
         }
       });
       document.addEventListener("keydown",e=>{
-        if(e.key==="Escape"&&!document.querySelector("dialog[open]")&&["study","browse","handsfree","context"].includes(route.name)){navigate("learn");return}
+        if(e.key==="Escape"&&!document.querySelector("dialog[open]")&&["study","browse","handsfree","context"].includes(route.name)){navigate(session?.bookmarks?"vocabulary":"learn");return}
         if(document.querySelector("dialog[open]")||e.target.closest("input,textarea,select,[contenteditable=true]"))return;
         if(route.name==="study"&&!$("#flashcard"))return;
-        if(e.code==="Space"&&["study","browse"].includes(route.name)&&!e.target.closest(".rating-button,.button")){
+        if(e.code==="Space"&&["study","browse"].includes(route.name)&&!e.target.closest("button:not(#flashcard)")){
           e.preventDefault();if(session?.typing===true){if(!session.flipped)$("#typedAnswer")?.focus({preventScroll:true});return}
           if(session){session.flipped=!session.flipped;pendingFlip=session.flipped?"forward":"reverse"}route.name==="study"?renderStudy():renderBrowse();$("#flashcard")?.focus({preventScroll:true})
         }else if(route.name==="study"&&session?.flipped&&["1","2","3","4"].includes(e.key)){const choices=session.phase==="review"?["Again","Hard","Good","Easy"]:["Again","Good"],rating=choices[Number(e.key)-1];if(rating){e.preventDefault();rateCard(rating)}}
@@ -2223,7 +2470,7 @@
       }
       updateHeaderDate();state=loadState();
       if(!state)renderRecovery();else{
-        applyPreferences();saveState();if(state.decks.length&&new URLSearchParams(location.search).get("view")==="review")startSession("review");else render();
+        applyPreferences();saveState();if(selectedIds().length&&new URLSearchParams(location.search).get("view")==="review")startSession("review");else render();
         startReminders()
       }
       openIncomingLink();

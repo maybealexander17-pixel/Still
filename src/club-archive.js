@@ -16,7 +16,7 @@ export function parseClubArchive(text) {
         typeof card.context !== "string" || typeof card.collocations !== "string")) ||
       new Set(decks.map(deck => deck.id)).size !== decks.length ||
       new Set(decks.flatMap(deck => deck.cards.map(card=>card.id))).size !== decks.reduce((total,deck)=>total+deck.cards.length,0)) {
-    throw new Error("The club archive contains an invalid category or card.");
+    throw new Error("The club archive contains an invalid deck or card.");
   }
   return decks;
 }

@@ -109,3 +109,24 @@ test("Full backups keep deck sharing metadata and individual exports omit it", (
     assert.deepEqual(importDeck(exportDeck(shared, [], [], format)).decks, [deck]);
   }
 });
+
+for (const format of ["txt", "tsv"]) {
+  test(`${format.toUpperCase()} keeps personal bookmarks in full backups only`, () => {
+    const saved = { ...card, id: "saved,card" };
+    const library = { ...state, cards: [card, saved],
+      preferences: { ...preferences, bookmarkedCardIds: [saved.id, "removed"] } };
+    const restored = importBackup(exportBackup(library, format));
+    assert.deepEqual(restored.preferences.bookmarkedCardIds, [saved.id]);
+    assert.deepEqual(restored.cards, library.cards);
+    assert.deepEqual(restored.reviews, library.reviews);
+    assert.doesNotMatch(exportDeck(deck, library.cards, library.reviews, format), /bookmarkedCardIds/);
+  });
+}
+
+for (const format of ["txt", "tsv"]) {
+  test(`${format.toUpperCase()} keeps archive membership and deck sorting private to full backups`, () => {
+    const library = { ...state, preferences: { ...preferences, archivedDeckIds: [deck.id], deckSort: "progress" } };
+    assert.deepEqual(importBackup(exportBackup(library, format)), library);
+    assert.doesNotMatch(exportDeck(deck, [card], [review], format), /archivedDeckIds|deckSort/);
+  });
+}

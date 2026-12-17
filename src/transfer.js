@@ -51,7 +51,8 @@ function backupRecords(state) {
     ...state.cards.map(card => ({ type: "card", ...card })),
     ...state.reviews.map(review => ({ type: "review", ...review })),
     ...Object.entries(state.preferences || {}).map(([name, value]) => ({
-      type: "preference", name, value: Array.isArray(value) ? value.join(",") : value
+      type: "preference", name,
+      value: ["bookmarkedCardIds", "archivedDeckIds"].includes(name) ? JSON.stringify(value) : Array.isArray(value) ? value.join(",") : value
     }))
   ];
 }
@@ -236,7 +237,7 @@ function recordsToState(records, singleDeck) {
   const reviews = records.filter(record => record.type === "review");
   const preferences = {};
   if (singleDeck && decks.length !== 1) throw new Error("A deck import must contain exactly one deck.");
-  if (!singleDeck && !decks.length && (cards.length || reviews.length)) throw new Error("The backup is missing its categories.");
+  if (!singleDeck && !decks.length && (cards.length || reviews.length)) throw new Error("The backup is missing its decks.");
   if (cards.some(card => !card.word?.trim() || !card.definition?.trim())) throw new Error("Each card needs both a word and a definition.");
   const timestamp = NOW();
   const deckIdMap = new Map();
@@ -288,7 +289,12 @@ function recordsToState(records, singleDeck) {
     learned: review.learned === true || review.learned === "true", mode: review.mode || "mixed"
   }));
   records.filter(record => record.type === "preference").forEach(preference => {
-    if (["selectedDeckIds", "pinnedDeckIds", "installedBuiltinDeckIds"].includes(preference.name)) preferences[preference.name] = (preference.value || "").split(",").filter(Boolean);
+    if (["bookmarkedCardIds", "archivedDeckIds"].includes(preference.name)) {
+      const ids = JSON.parse(preference.value || "[]");
+      if (!Array.isArray(ids)) throw new Error("Invalid saved list in backup.");
+      const map = preference.name === "archivedDeckIds" ? deckIdMap : cardIdMap;
+      preferences[preference.name] = ids.filter(id => map.has(id)).map(id => map.get(id));
+    } else if (["selectedDeckIds", "pinnedDeckIds", "installedBuiltinDeckIds"].includes(preference.name)) preferences[preference.name] = (preference.value || "").split(",").filter(Boolean);
     else if (["dailyGoal", "builtinReferenceVersion", "clubSpeakingPromptsVersion"].includes(preference.name)) preferences[preference.name] = Number(preference.value);
     else if (["flipAnimation", "shuffleCards", "reviewNotifications", "streakNotifications"].includes(preference.name)) preferences[preference.name] = preference.value === "true";
     else preferences[preference.name] = preference.value || null;
@@ -319,7 +325,7 @@ export function importDeck(text) {
 export function importBackup(text) {
   const firstLine = text.replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0].trim();
   if (!/^(?:# )?Still Backup 1$/.test(firstLine)) {
-    throw new Error("Choose a Still Backup 1 TXT or TSV file. Use Import deck for a single category.");
+    throw new Error("Choose a Still Backup 1 TXT or TSV file. Use Import deck for a single deck.");
   }
   const records = firstLine.startsWith("#") ? parseTSVRecords(text, true) : parseTextRecords(text);
   if (!records.length || records.some(record => !["deck", "card", "review", "preference"].includes(record.type))) {

@@ -21,15 +21,30 @@ export function prepareFlip(previous, flipped) {
       const scale = 1 - .12 * Math.sin(angle * Math.PI / 180);
       return {transform: `rotateY(${angle}deg) scale(${scale})`};
     });
-    card.querySelector(".flashcard-inner").animate?.(frames, {
-      duration, easing: "cubic-bezier(.36,.04,.22,1)"
-    });
-    const speaker = card.nextElementSibling;
-    if (speaker) {
-      speaker.animate?.([
-        {opacity:previous.nextElementSibling ? 1 : 0}, {opacity:0, offset:.16},
-        {opacity:0, offset:.72}, {opacity:1}
-      ], {duration});
+    const timing = {duration, easing:"cubic-bezier(.36,.04,.22,1)"};
+    card.querySelector(".flashcard-inner").animate?.(frames, timing);
+    // WebKit can paint a mirrored back face through a scrollable card.
+    // Switch faces exactly when the sheet passes edge-on, including reversals.
+    const edge = (90 - start) / (target - start);
+    if (edge > 0 && edge < 1) {
+      for (const face of card.querySelectorAll(".flash-face")) {
+        const incoming = face.getAttribute("aria-hidden") === "false";
+        const before = incoming ? "hidden" : "visible";
+        const after = incoming ? "visible" : "hidden";
+        face.animate?.([
+          {visibility:before}, {visibility:before, offset:edge},
+          {visibility:after, offset:edge}, {visibility:after}
+        ], timing);
+      }
+    }
+    const tools = card.parentElement.querySelector(".card-tools");
+    tools.animate?.([
+      {opacity:1}, {opacity:0, offset:.16}, {opacity:0, offset:.72}, {opacity:1}
+    ], {duration});
+    if (flipped) {
+      card.querySelector(".answer-ink path")?.animate?.([
+        {strokeDashoffset:1}, {strokeDashoffset:0}
+      ], {delay:duration * .78, duration:260, fill:"backwards", easing:"ease-out"});
     }
   });
 }
@@ -40,9 +55,10 @@ export function dealCard(outgoing, swiped = false) {
   const paper = document.querySelector(".card-paper");
   if (!paper?.animate || !outgoing || outgoing === paper) return;
   paper.animate([
-    {transform:"translateY(7px) scaleX(.955)", opacity: 0},
-    {transform:"translateY(0) scaleX(1)", opacity: 1}
-  ], {delay:swiped ? 0 : 90, fill:"backwards", duration:155, easing:"cubic-bezier(.22,.75,.22,1)"});
+    {transform:"translateY(8px) scale(.964)", opacity:0},
+    {transform:"translateY(-1.5px) scale(1.002)", opacity:1, offset:.7},
+    {transform:"translateY(0) scale(1)", opacity:1}
+  ], {delay:swiped ? 0 : 75, fill:"backwards", duration:220, easing:"cubic-bezier(.25,.68,.35,1)"});
   if (swiped) return;
   outgoing.inert = true;
   outgoing.setAttribute("aria-hidden", "true");

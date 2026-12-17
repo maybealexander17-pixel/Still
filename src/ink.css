@@ -56,14 +56,13 @@ body:has(dialog[open]) .season-mark {
   background-size: 210px 210px;
 }
 
-.revisit-ribbon {
+.revisit-icon {
   display: inline-block;
   vertical-align: -.15em;
-  width: .9em;
-  height: 1.16em;
+  width: 1em;
+  height: 1em;
   color: var(--accent);
-  fill: currentColor;
-  stroke: none;
+  stroke-width: 2;
   margin-right: 3px;
 }
 
@@ -74,7 +73,7 @@ body:has(dialog[open]) .season-mark {
   font-weight: 750;
 }
 
-.recap-counts dt:has(.revisit-ribbon) {
+.recap-counts dt:has(.revisit-icon) {
   white-space: nowrap;
 }
 
