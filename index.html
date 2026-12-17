@@ -169,6 +169,7 @@
     </nav>
   </div>
 
+  <dialog id="deckActionsDialog" class="deck-actions-sheet" aria-labelledby="deckActionsTitle"></dialog>
   <dialog id="deckDialog" aria-labelledby="deckDialogTitle"><form id="deckForm" class="dialog-body" novalidate><div class="dialog-header"><h2 id="deckDialogTitle">New category</h2><button class="icon-button" type="button" data-close="deckDialog" aria-label="Close category form"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><input type="hidden" id="deckId"><div class="form-field"><label for="deckName">Category name</label><input id="deckName" maxlength="100" autocomplete="off" placeholder="e.g. Legal English" required></div><div class="form-field"><label for="deckSourceUrl">Source link <span class="field-help">· optional</span></label><input id="deckSourceUrl" type="url" maxlength="2000" autocomplete="off" placeholder="https://…"></div>
       <details class="deck-form-section" id="deckIconSection">
         <summary>Deck icon <span id="deckIconSelection">No icon</span></summary>
@@ -835,30 +836,41 @@
         const pinnedDeckIds=pinned?pins.filter(key=>key!==id):[id,...pins];
         if(!commitState({...state,preferences:{...state.preferences,pinnedDeckIds}}))return;
         renderDeck();
-        $(".action-menu summary").focus({preventScroll:true});
+        $("#deckActionsButton").focus({preventScroll:true});
         toast(pinned?"Deck unpinned.":"Pinned to the top of Vocabulary.")
       }
-      function deckActions(deck){
-        const pinned=state.preferences.pinnedDeckIds.includes(deck.id);
-        const actions=[
-          ["pin-deck",pinned?"Unpin deck":"Pin deck"],
-          ["rename-deck","Edit deck"],
-          ["share-deck",deck.publication?"Share update":"Share deck"],
-          ["export-deck-txt","Export TXT"],
-          ["export-deck-tsv","Export TSV"],
-          ["reset-deck-progress","Reset progress"],
-          ["delete-deck","Delete deck"]
-        ];
-        return `<details class="action-menu">
-          <summary class="icon-button" aria-label="More deck actions" title="More deck actions">
-            <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none">
-              <circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>
-            </svg>
-          </summary>
-          <div class="action-menu-items">
-            ${actions.map(([action,label])=>`<button type="button" data-action="${action}" data-id="${esc(deck.id)}"${action==="delete-deck"?' class="button-danger"':""}>${label}</button>`).join("")}
+      function openDeckActions(id){
+        const deck=state.decks.find(item=>item.id===id);
+        if(!deck)return;
+        const sheet=$("#deckActionsDialog");
+        const pinned=state.preferences.pinnedDeckIds.includes(id);
+        const icon=path=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"></path></svg>`;
+        const row=(action,label,symbol)=>`
+          <button type="button" class="deck-action" data-action="${action}" data-id="${esc(id)}">${symbol}${label}</button>`;
+        sheet.innerHTML=`
+          <div class="deck-actions-heading">
+            ${deckIconHTML(deck.icon||"open-book")}
+            <h2 id="deckActionsTitle">${esc(deck.name)}</h2>
+            <button type="button" class="icon-button" autofocus data-close="deckActionsDialog" aria-label="Close deck actions">
+              ${icon("M6 6l12 12M18 6 6 18")}
+            </button>
           </div>
-        </details>`
+          <div class="deck-action-group">
+            ${row("pin-deck",pinned?"Unpin deck":"Pin deck",icon("M7 3h10M9 3v6l-4 5h14l-4-5V3M12 14v7"))}
+            ${row("rename-deck","Edit deck",icons.edit)}
+            ${row("share-deck",deck.publication?"Share update":"Share deck",icon("M12 15V3m-4 4 4-4 4 4M6 10H4v11h16V10h-2"))}
+            <div class="deck-export">
+              <span>${icon("M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5")}Export deck</span>
+              <button type="button" class="button" data-action="export-deck-txt" data-id="${esc(id)}" aria-label="Export TXT">TXT</button>
+              <button type="button" class="button" data-action="export-deck-tsv" data-id="${esc(id)}" aria-label="Export TSV">TSV</button>
+            </div>
+          </div>
+          <div class="deck-action-group deck-risk-actions">
+            ${row("reset-deck-progress","Reset progress",icon("M3 4v6h6M3 10a9 9 0 1 1 2 8"))}
+            ${row("delete-deck","Delete deck",icons.trash)}
+          </div>`;
+        sheet.showModal();
+        sheet.scrollTop=0
       }
       function renderDeck(){
         const deck=state.decks.find(d=>d.id===route.deckId);
@@ -868,7 +880,12 @@
         view.innerHTML=`
           <div class="deck-toolbar">
             <button class="back-link" type="button" data-tab="vocabulary">${icons.back}Vocabulary</button>
-            ${deckActions(deck)}
+            <button type="button" class="icon-button" id="deckActionsButton" data-action="deck-actions" data-id="${id}"
+              aria-haspopup="dialog" aria-controls="deckActionsDialog" aria-label="More deck actions" title="More deck actions">
+              <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none">
+                <circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>
+              </svg>
+            </button>
           </div>
           <section class="detail-header panel">
             <div>
@@ -2054,18 +2071,10 @@
       function exportRecoveryData(){if(storageLoadError?.raw==null)return;downloadText(storageLoadError.raw,"still-original-unreadable-data.txt","txt");toast("The original stored value was downloaded without changing it.")}
       async function restoreRecovery(file){try{const next=migrateState(window.stillTransfer.importBackup(await file.text()));if(commitState(next)){storageLoadError=null;applyPreferences();navigate("learn");startReminders();openIncomingLink();toast("Backup restored successfully.")}}catch(e){toast(e.message||"That backup could not be restored. The original data remains untouched.",6500)}finally{$("#importFile").value=""}}
 
-      document.addEventListener("click",event=>{
-        const menu=$(".action-menu[open]");
-        if(menu&&!event.target.closest(".action-menu summary")){
-          if(menu.contains(event.target))menu.querySelector("summary").focus({preventScroll:true});
-          menu.open=false
-        }
-      });
-      document.addEventListener("focusin",event=>{
-        const menu=$(".action-menu[open]");
-        if(menu&&!menu.contains(event.target))menu.open=false
-      });
       document.addEventListener("click",event=>{const close=event.target.closest("[data-close]");if(close){$("#"+close.dataset.close).close();return}const tab=event.target.closest("[data-tab]");if(tab){navigate(tab.dataset.tab);return}const b=event.target.closest("[data-action]");if(!b)return;const action=b.dataset.action,id=b.dataset.id;
+        if(action==="deck-actions"){b.focus({preventScroll:true});openDeckActions(id);return}
+        // Let the tap reach its button before closing, even when WebKit moves focus first.
+        if(b.closest("#deckActionsDialog"))$("#deckActionsDialog").close();
         if(action==="toggle-clue"){
           const detail=document.getElementById(b.getAttribute("aria-controls"));
           if(!detail)return;
@@ -2101,7 +2110,7 @@
         if(action==="edit-deck-prompts"){openDeckDialog(id,true);return}
         if(action==="add-deck-prompt"){addDeckPrompt();return}
         if(action==="remove-deck-prompt"){removeDeckPrompt(b);return}
-        if(action==="import-link")showLinkImport();else if(action==="clear-vocab-filters")clearVocabularyFilters();else if(action==="new-deck")openDeckDialog();else if(action==="rename-deck")openDeckDialog(id);else if(action==="open-deck"){const deck=state.decks.find(item=>item.id===id);if(deck)openDeckPage(deck)}else if(action==="new-card")openCardDialog(id);else if(action==="new-word")openCardDialog();else if(action==="practice-word")practiceWord(id);else if(action==="edit-card"){const c=state.cards.find(c=>c.id===id);if(c)openCardDialog(c.deckId,c.id)}else if(action==="choose-categories")openCategoryDialog();else if(action==="select-all")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=true);else if(action==="select-none")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=false);else if(action==="start-mode"){const mode=b.dataset.mode;if(["learn","review","mixed"].includes(mode))startSession(mode);else if(mode==="context")startContextPractice();else if(mode==="browse")startBrowse();else startHandsfree()}else if(action==="context-reveal")answerContextQuestion();else if(action==="context-next")nextContextQuestion();else if(action==="pronounce")pronounceCard(id);else if(action==="flip"){if(session){if(session.typing===true){$("#typedAnswer")?.focus({preventScroll:true});return}session.flipped=!session.flipped;pendingFlip=session.flipped?"forward":"reverse";route.name==="study"?renderStudy():renderBrowse();$("#flashcard")?.focus({preventScroll:true})}else if(handsfree){handsfree.flipped=!handsfree.flipped;pendingFlip=handsfree.flipped?"forward":"reverse";renderHandsfree();runHandsfreePhase()}}else if(action==="toggle-typing"){session.typing=!session.typing;session.flipped=false;session.typedAnswer="";session.typedResult=null;pendingFlip=null;route.name==="study"?renderStudy():renderBrowse();if(session.typing)setTimeout(()=>$("#typedAnswer")?.focus({preventScroll:true}),0)}else if(action==="rate")rateCard(b.dataset.rating);else if(action==="undo-review")undoLastReview();else if(action==="review-now"){session.ignoreWait=true;renderStudy()}else if(action==="study-early")startSession("review",true);else if(action==="browse-prev"||action==="browse-next"){stopSpeech();session.index+=action==="browse-next"?1:-1;session.flipped=false;session.typedAnswer="";session.typedResult=null;renderBrowse()}else if(action==="handsfree-toggle"){handsfree.playing=!handsfree.playing;renderHandsfree();runHandsfreePhase()}else if(action==="handsfree-prev")moveHandsfree(-1);else if(action==="handsfree-next")moveHandsfree(1);else if(action==="edit-goal")openGoalDialog();else if(action==="stats-range"){state.preferences.statsRange=b.dataset.range;saveState();renderProgressReport();$('.range-tab[aria-pressed="true"]').focus({preventScroll:true})}else if(action==="direction"){state.preferences.studyDirection=b.dataset.direction;saveState();updateMenu()}else if(action==="shuffle"){state.preferences.shuffleCards=b.dataset.enabled==="true";saveState();updateMenu()}else if(action==="flip-animation"){state.preferences.flipAnimation=b.dataset.enabled==="true";saveState();updateMenu()}else if(action==="download-voice")downloadOfflineVoice();else if(action==="test-voice")speakText("This is how Still sounds.",true);else if(action==="cancel-speech")cancelSpeech();else if(action==="review-notifications")setReminderEnabled("review",b.dataset.enabled==="true");else if(action==="streak-notifications")setReminderEnabled("streak",b.dataset.enabled==="true");else if(action==="test-notification")testNotification();else if(action==="theme"){state.preferences.theme=b.dataset.theme;state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences();$("#themeList [aria-pressed='true']")?.focus({preventScroll:true})}else if(action==="font"){state.preferences.handwriting=b.dataset.font;saveState();applyPreferences();$("#fontOptions [aria-pressed='true']")?.focus({preventScroll:true})}else if(action==="reset-colors"){state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences();toast("Custom colors reset.")}else if(action==="install")installApp();else if(action==="share")shareApp();else if(action==="export-recovery")exportRecoveryData();else if(action==="restore-backup")$("#importFile").click();else if(action==="export-txt")exportData("txt");else if(action==="export-tsv")exportData("tsv");else if(action==="share-deck")shareDeck(id);else if(action==="copy-deck-link")copySharedDeck();else if(action==="send-deck-link")sendSharedDeck();else if(action==="export-deck-txt")exportDeck(id,"txt");else if(action==="export-deck-tsv")exportDeck(id,"tsv");else if(action==="confirm"){const callback=confirmAction;confirmAction=null;$("#confirmDialog").close();callback?.()}else if(action==="reset-all-progress")resetAllProgress();else if(action==="reset-deck-progress"){const deck=state.decks.find(d=>d.id===id);if(deck)askConfirm("Reset progress in this category?",`All ${plural(deckCards(id).length,"word")} in “${deck.name}” will become new again. The cards and their content will stay, but this category’s review history and schedules will be erased.`,"Reset progress",()=>{const timestamp=nowISO();for(const card of state.cards)if(card.deckId===id){card.dueAt=timestamp;card.updatedAt=timestamp;card.srs={easeFactor:2.5,repetitions:0,intervalDays:0,lapses:0,lastReviewedAt:null,firstLearnedAt:null,status:"new",learningAttempts:0}}state.reviews=state.reviews.filter(r=>r.deckId!==id);saveState();render();toast("Progress reset for this category only.")})}else if(action==="delete-deck"){const deck=state.decks.find(d=>d.id===id);if(deck)askConfirm("Delete this category?",`“${deck.name}” and its ${plural(deckCards(id).length,"word")} will be permanently removed. Their review history will also be removed.`,"Delete category",()=>{const removed=new Set(deckCards(id).map(c=>c.id));state.decks=state.decks.filter(d=>d.id!==id);state.cards=state.cards.filter(c=>c.deckId!==id);state.reviews=state.reviews.filter(r=>!removed.has(r.cardId));state.preferences.selectedDeckIds=selectedIds().filter(x=>x!==id);state.preferences.pinnedDeckIds=state.preferences.pinnedDeckIds.filter(x=>x!==id);saveState();navigate("vocabulary");toast("Category deleted.")})}else if(action==="delete-card"){const card=state.cards.find(c=>c.id===$("#cardId").value);if(card){$("#cardDialog").close();askConfirm("Delete this word?",`“${card.front}” and its scheduling history will be removed.`,"Delete word",()=>{state.cards=state.cards.filter(c=>c.id!==card.id);state.reviews=state.reviews.filter(r=>r.cardId!==card.id);saveState();render();toast("Word deleted.")})}}});
+        if(action==="import-link")showLinkImport();else if(action==="clear-vocab-filters")clearVocabularyFilters();else if(action==="new-deck")openDeckDialog();else if(action==="rename-deck")openDeckDialog(id);else if(action==="open-deck"){const deck=state.decks.find(item=>item.id===id);if(deck)openDeckPage(deck)}else if(action==="new-card")openCardDialog(id);else if(action==="new-word")openCardDialog();else if(action==="practice-word")practiceWord(id);else if(action==="edit-card"){const c=state.cards.find(c=>c.id===id);if(c)openCardDialog(c.deckId,c.id)}else if(action==="choose-categories")openCategoryDialog();else if(action==="select-all")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=true);else if(action==="select-none")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=false);else if(action==="start-mode"){const mode=b.dataset.mode;if(["learn","review","mixed"].includes(mode))startSession(mode);else if(mode==="context")startContextPractice();else if(mode==="browse")startBrowse();else startHandsfree()}else if(action==="context-reveal")answerContextQuestion();else if(action==="context-next")nextContextQuestion();else if(action==="pronounce")pronounceCard(id);else if(action==="flip"){if(session){if(session.typing===true){$("#typedAnswer")?.focus({preventScroll:true});return}session.flipped=!session.flipped;pendingFlip=session.flipped?"forward":"reverse";route.name==="study"?renderStudy():renderBrowse();$("#flashcard")?.focus({preventScroll:true})}else if(handsfree){handsfree.flipped=!handsfree.flipped;pendingFlip=handsfree.flipped?"forward":"reverse";renderHandsfree();runHandsfreePhase()}}else if(action==="toggle-typing"){session.typing=!session.typing;session.flipped=false;session.typedAnswer="";session.typedResult=null;pendingFlip=null;route.name==="study"?renderStudy():renderBrowse();if(session.typing)setTimeout(()=>$("#typedAnswer")?.focus({preventScroll:true}),0)}else if(action==="rate")rateCard(b.dataset.rating);else if(action==="undo-review")undoLastReview();else if(action==="review-now"){session.ignoreWait=true;renderStudy()}else if(action==="study-early")startSession("review",true);else if(action==="browse-prev"||action==="browse-next"){stopSpeech();session.index+=action==="browse-next"?1:-1;session.flipped=false;session.typedAnswer="";session.typedResult=null;renderBrowse()}else if(action==="handsfree-toggle"){handsfree.playing=!handsfree.playing;renderHandsfree();runHandsfreePhase()}else if(action==="handsfree-prev")moveHandsfree(-1);else if(action==="handsfree-next")moveHandsfree(1);else if(action==="edit-goal")openGoalDialog();else if(action==="stats-range"){state.preferences.statsRange=b.dataset.range;saveState();renderProgressReport();$('.range-tab[aria-pressed="true"]').focus({preventScroll:true})}else if(action==="direction"){state.preferences.studyDirection=b.dataset.direction;saveState();updateMenu()}else if(action==="shuffle"){state.preferences.shuffleCards=b.dataset.enabled==="true";saveState();updateMenu()}else if(action==="flip-animation"){state.preferences.flipAnimation=b.dataset.enabled==="true";saveState();updateMenu()}else if(action==="download-voice")downloadOfflineVoice();else if(action==="test-voice")speakText("This is how Still sounds.",true);else if(action==="cancel-speech")cancelSpeech();else if(action==="review-notifications")setReminderEnabled("review",b.dataset.enabled==="true");else if(action==="streak-notifications")setReminderEnabled("streak",b.dataset.enabled==="true");else if(action==="test-notification")testNotification();else if(action==="theme"){state.preferences.theme=b.dataset.theme;state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences();$("#themeList [aria-pressed='true']")?.focus({preventScroll:true})}else if(action==="font"){state.preferences.handwriting=b.dataset.font;saveState();applyPreferences();$("#fontOptions [aria-pressed='true']")?.focus({preventScroll:true})}else if(action==="reset-colors"){state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences();toast("Custom colors reset.")}else if(action==="install")installApp();else if(action==="share")shareApp();else if(action==="export-recovery")exportRecoveryData();else if(action==="restore-backup")$("#importFile").click();else if(action==="export-txt")exportData("txt");else if(action==="export-tsv")exportData("tsv");else if(action==="share-deck")shareDeck(id);else if(action==="copy-deck-link")copySharedDeck();else if(action==="send-deck-link")sendSharedDeck();else if(action==="export-deck-txt")exportDeck(id,"txt");else if(action==="export-deck-tsv")exportDeck(id,"tsv");else if(action==="confirm"){const callback=confirmAction;confirmAction=null;$("#confirmDialog").close();callback?.()}else if(action==="reset-all-progress")resetAllProgress();else if(action==="reset-deck-progress"){const deck=state.decks.find(d=>d.id===id);if(deck)askConfirm("Reset progress in this deck?",`All ${plural(deckCards(id).length,"word")} in “${deck.name}” will become new again. The cards and their content will stay, but this deck’s review history and schedules will be erased.`,"Reset progress",()=>{const timestamp=nowISO();for(const card of state.cards)if(card.deckId===id){card.dueAt=timestamp;card.updatedAt=timestamp;card.srs={easeFactor:2.5,repetitions:0,intervalDays:0,lapses:0,lastReviewedAt:null,firstLearnedAt:null,status:"new",learningAttempts:0}}state.reviews=state.reviews.filter(r=>r.deckId!==id);saveState();render();toast("Progress reset for this deck only.")})}else if(action==="delete-deck"){const deck=state.decks.find(d=>d.id===id);if(deck)askConfirm("Delete this deck?",`“${deck.name}” and its ${plural(deckCards(id).length,"word")} will be permanently removed. Their review history will also be removed.`,"Delete deck",()=>{const removed=new Set(deckCards(id).map(c=>c.id));state.decks=state.decks.filter(d=>d.id!==id);state.cards=state.cards.filter(c=>c.deckId!==id);state.reviews=state.reviews.filter(r=>!removed.has(r.cardId));state.preferences.selectedDeckIds=selectedIds().filter(x=>x!==id);state.preferences.pinnedDeckIds=state.preferences.pinnedDeckIds.filter(x=>x!==id);saveState();navigate("vocabulary");toast("Deck deleted.")})}else if(action==="delete-card"){const card=state.cards.find(c=>c.id===$("#cardId").value);if(card){$("#cardDialog").close();askConfirm("Delete this word?",`“${card.front}” and its scheduling history will be removed.`,"Delete word",()=>{state.cards=state.cards.filter(c=>c.id!==card.id);state.reviews=state.reviews.filter(r=>r.cardId!==card.id);saveState();render();toast("Word deleted.")})}}});
 
       $("#deckIconOptions").addEventListener("change",event=>{
         $("#deckIconSelection").textContent=DECK_ICONS[event.target.value]||"No icon"
@@ -2190,10 +2199,6 @@
         }
       });
       document.addEventListener("keydown",e=>{
-        if(e.key==="Escape"&&$(".action-menu[open]")){
-          const menu=$(".action-menu[open]");
-          menu.open=false;menu.querySelector("summary").focus();return
-        }
         if(e.key==="Escape"&&!document.querySelector("dialog[open]")&&["study","browse","handsfree","context"].includes(route.name)){navigate("learn");return}
         if(document.querySelector("dialog[open]")||e.target.closest("input,textarea,select,[contenteditable=true]"))return;
         if(route.name==="study"&&!$("#flashcard"))return;
