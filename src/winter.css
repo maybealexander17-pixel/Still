@@ -1,0 +1,217 @@
+/* Appearance picker. The picture doubles as a preview before switching themes. */
+.theme-choice[data-theme="carol"] {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 76px;
+  padding-inline: 16px;
+  color: #f5f9ff;
+  background:
+    linear-gradient(90deg, #0b182c 2%, rgb(10 23 43 / 94%) 31%, rgb(9 20 38 / 8%) 75%),
+    url("./carol-night.webp") center 48% / cover;
+  font: 500 19px/1.3 var(--display);
+}
+
+.theme-choice[data-theme="carol"] .theme-preview { display: none; }
+.theme-choice[data-theme="carol"][aria-pressed=true] {
+  box-shadow: inset 0 0 0 1px #b0daff;
+}
+.theme-choice[data-theme="carol"] .theme-check:not(:empty) {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font: 800 15px var(--sans);
+  background: #d7ecff;
+  color: #0a1a2e;
+  border-radius: 50%;
+}
+
+.snow-setting {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 12px;
+  gap: 12px;
+  font-weight: 700;
+}
+:is([data-palette="christmas"], [data-palette="carol"]) .snow-setting { display: flex; }
+.snow-setting small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+#snowfall {
+  appearance: none;
+  width: 48px;
+  height: 28px;
+  flex: none;
+  padding: 3px;
+  background: var(--line);
+  border-radius: 18px;
+  cursor: pointer;
+}
+#snowfall::before {
+  content: "";
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+#snowfall:checked { background: var(--accent); }
+#snowfall:checked::before { transform: translateX(20px); background: var(--on-accent); }
+
+/* Keep the street behind the page and entirely out of study layouts. */
+.carol-scene { display: none; }
+[data-palette="carol"] body:not(.card-session) {
+  --art-width: min(100vw, 1720px);
+  --art-top: 0px;
+  --mast-height: clamp(210px, min(24vw, 44vh), 412px);
+  position: relative;
+  isolation: isolate;
+}
+
+[data-palette="carol"] body:not(.card-session) .carol-scene {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+.carol-street {
+  position: absolute;
+  top: var(--art-top);
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--art-width);
+  aspect-ratio: 1942 / 809;
+  background:
+    linear-gradient(to bottom, rgb(5 13 27 / 36%), transparent 25% 63%, var(--bg)),
+    url("./carol-night.webp") center / cover;
+}
+
+/* Blend the middle of the street into the reading surface, leaving the
+   lamplight and tree visible in the margins of wider screens. */
+.carol-scene::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: min(100%, 1160px);
+  margin-inline: auto;
+  background: linear-gradient(transparent calc(var(--mast-height) - 45px), color-mix(in srgb, var(--bg) 88%, transparent) calc(var(--mast-height) + 20px), var(--bg) calc(var(--mast-height) + 150px));
+  mask-image: linear-gradient(to right, transparent, black 14% 86%, transparent);
+}
+
+[data-palette="carol"] body:not(.card-session) .site-header {
+  min-height: var(--mast-height);
+  align-items: flex-start;
+  padding-top: 24px;
+}
+[data-palette="carol"] body:not(.card-session) .brand,
+[data-palette="carol"] body:not(.card-session) .header-date {
+  color: #f5f9ff;
+  text-shadow: 0 1px 5px #071427, 0 0 14px #071427;
+}
+[data-palette="carol"] body:not(.card-session) .header-date { padding-top: 10px; }
+[data-palette="carol"] body:not(.card-session) main { padding-top: 8px; }
+
+[data-palette="carol"] :is(.panel, .flash-face) {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 12%, transparent), 0 5px 20px rgb(3 9 23 / 12%);
+}
+[data-palette="carol"] .bottom-nav {
+  background: color-mix(in srgb, var(--surface) 93%, var(--accent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 6px 24px rgb(3 9 23 / 44%);
+}
+[data-palette="carol"] :is(.today-plan, .welcome) {
+  background-image: linear-gradient(145deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%);
+}
+[data-palette="carol"] .today-plan h1::after {
+  content: "";
+  display: inline-block;
+  vertical-align: top;
+  margin: .05em 0 0 .28em;
+  width: .62em;
+  height: .75em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 42'%3E%3Cpath fill='%23f4ce90' d='M13 4Q14 19 24 20Q14 21 13 37Q12 21 2 20Q12 19 13 4ZM26 0Q27 8 32 9Q27 10 26 18Q25 10 20 9Q25 8 26 0Z'/%3E%3Cpath fill='%23d1eaff' d='M28 22Q29 28 33 29Q29 30 28 36Q27 30 23 29Q27 28 28 22Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Two repeating layers move one tile over a full cycle, behind all controls. */
+[data-snow] .carol-snow {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  mask-image: linear-gradient(rgb(0 0 0 / 30%), black 65px, black calc(var(--mast-height) - 32px), rgb(0 0 0 / 22%) var(--mast-height));
+}
+[data-snow] .snow-far,
+[data-snow] .snow-near {
+  position: absolute;
+  inset: -280px -24px 0;
+  background: url("./snowfall.svg") repeat;
+  background-size: 360px 280px;
+  opacity: .85;
+  --drop: 280px;
+}
+[data-snow] .snow-far {
+  background-size: 237.6px 184.8px;
+  background-position: 76px 41px;
+  opacity: .5;
+  --drop: 184.8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #snowfall::before { transition: transform 160ms ease; }
+  [data-palette="carol"][data-snow] body:not(.card-session) .snow-near { animation: carol-fall 11s linear infinite; }
+  [data-palette="carol"][data-snow] body:not(.card-session) .snow-far { animation: carol-fall 15s -5s linear infinite; }
+  [data-palette="carol"][data-snow] body:not(.card-session) .carol-light {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 11.6% 39%, #ffbd5b77, transparent 6%);
+    animation: lamplight 5s ease-in-out infinite alternate;
+  }
+}
+[data-palette="carol"] body:has(dialog[open]) .carol-scene span { animation-play-state: paused; }
+@keyframes carol-fall {
+  0% { transform: translate(0, 0); }
+  30% { transform: translate(12px, calc(var(--drop) * .3)); }
+  75% { transform: translate(-10px, calc(var(--drop) * .75)); }
+  100% { transform: translate(0, var(--drop)); }
+}
+@keyframes lamplight {
+  0%, 74% { opacity: .18; }
+  41%, 100% { opacity: .72; }
+}
+
+@media (min-width: 1021px), (max-height: 510px) and (orientation: landscape) {
+  [data-palette="carol"] body:not(.card-session) .site-header { width: min(920px, 69vw); }
+}
+@media (min-width: 1721px) {
+  .carol-street { mask-image: linear-gradient(to right, transparent, black 9% 91%, transparent); }
+}
+@media (max-width: 1020px) {
+  [data-palette="carol"] body:not(.card-session) {
+    --art-top: 35px;
+    --mast-height: calc(35px + 33vw);
+  }
+  .carol-street { mask-image: linear-gradient(transparent, black 13%); }
+  .carol-scene::before { mask-image: none; }
+  [data-palette="carol"] body:not(.card-session) .site-header { padding-top: 10px; }
+}
+@media (max-width: 680px) {
+  [data-palette="carol"] body:not(.card-session) {
+    --mast-height: calc(34px + 38vw);
+  }
+  .carol-scene::before {
+    background: linear-gradient(transparent calc(var(--mast-height) - 22px), var(--bg) calc(var(--mast-height) + 15px));
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  [data-palette="carol"] body:not(.card-session) {
+    --mast-height: 102px;
+    --art-top: 0px;
+  }
+  .carol-street { background-position: center 45%; height: 160px; }
+  .carol-scene::before { background: linear-gradient(transparent, var(--bg) 128px); }
+}

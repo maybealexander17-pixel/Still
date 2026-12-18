@@ -306,7 +306,7 @@ function recordsToState(records, singleDeck) {
       preferences[preference.name] = ids.filter(id => map.has(id)).map(id => map.get(id));
     } else if (["selectedDeckIds", "pinnedDeckIds", "installedBuiltinDeckIds"].includes(preference.name)) preferences[preference.name] = (preference.value || "").split(",").filter(Boolean);
     else if (["dailyGoal", "builtinReferenceVersion", "clubSpeakingPromptsVersion"].includes(preference.name)) preferences[preference.name] = Number(preference.value);
-    else if (["flipAnimation", "shuffleCards", "reviewNotifications", "streakNotifications"].includes(preference.name)) preferences[preference.name] = preference.value === "true";
+    else if (["flipAnimation", "shuffleCards", "reviewNotifications", "streakNotifications", "snowfall"].includes(preference.name)) preferences[preference.name] = preference.value === "true";
     else preferences[preference.name] = preference.value || null;
   });
   return { schemaVersion: 1, decks: normalizedDecks, cards: normalizedCards, reviews: normalizedReviews, preferences };

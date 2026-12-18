@@ -119,9 +119,14 @@
   <link rel="stylesheet" href="/src/panels.css">
   <link rel="stylesheet" href="/src/card-motion.css">
   <link rel="stylesheet" href="/src/ink.css">
+  <link rel="stylesheet" href="/src/winter.css">
 </head>
 <body>
   <div class="page-scroll" id="pageScroll">
+    <div class="carol-scene" aria-hidden="true">
+      <div class="carol-street"><span class="carol-light"></span></div>
+      <div class="carol-snow"><span class="snow-far"></span><span class="snow-near"></span></div>
+    </div>
     <header class="site-header shell">
       <button class="brand" type="button" data-tab="learn" aria-label="Still, go to Learn"><span class="brand-name">Still</span>
         <svg class="season-mark" viewBox="0 0 32 32" aria-hidden="true">
@@ -265,7 +270,8 @@
       const $=s=>document.querySelector(s),view=$("#view");
       const icons={plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>',back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>',next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>',edit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"></path><path d="m14 7 3 3"></path></svg>',trash:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 14H7L6 7m4 4v6m4-6v6"></path></svg>',check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>',play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"></path></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"></path></svg>'};
       const themes={warm:{name:"Warm Paper",bg:"#f5f2eb",surface:"#fbfaf6",ink:"#272521",muted:"#615d55",accent:"#95591f",line:"#d8d1c5",onAccent:"#fffaf0"},sage:{name:"Soft Sage",bg:"#b0c6b3",surface:"#e1e8de",ink:"#20251f",muted:"#455247",accent:"#8f3047",line:"#91a995",onAccent:"#fff8f4"},lavender:{name:"Dusty Lavender",bg:"#d9d3dc",surface:"#efebef",ink:"#2c282e",muted:"#5c5360",accent:"#76516f",line:"#bcb2c0",onAccent:"#fff9ff"},midnight:{name:"Midnight Ink",bg:"#0b0c0c",surface:"#191b1a",ink:"#f9fafa",muted:"#b5bab6",accent:"#ee9833",line:"#383c39",onAccent:"#20170d"},espresso:{name:"Espresso Cream",bg:"#302a25",surface:"#443b33",ink:"#f4ecdd",muted:"#c9bca9",accent:"#e7b47e",line:"#62554a",onAccent:"#302218"},
-        christmas:{name:"Christmas Eve",bg:"#172a24",surface:"#253b33",ink:"#fbf2df",muted:"#c4cec4",accent:"#eba1a7",line:"#607569",onAccent:"#272521",danger:"#efb4b1"}};
+        christmas:{name:"Christmas Eve",bg:"#172a24",surface:"#253b33",ink:"#fbf2df",muted:"#c4cec4",accent:"#eba1a7",line:"#607569",onAccent:"#272521",danger:"#efb4b1"},
+        carol:{name:"A Christmas Carol",bg:"#091524",surface:"#14283e",ink:"#f2f7ff",muted:"#b7cce1",accent:"#b0daff",line:"#435e79",onAccent:"#102239",danger:"#ffb6ab"}};
       function defaultTheme(date=new Date()){return date.getMonth()===11?"christmas":"warm"}
       function activeThemeId(){return state.preferences.theme??defaultTheme()}
       const letteringFonts={Caveat:"cursive","Shantell Sans":"cursive","Bad Script":"cursive",Pangolin:"cursive",Lora:"serif",Onest:"sans-serif",Nunito:"sans-serif"};
@@ -462,7 +468,7 @@
           if(card?.srs.firstLearnedAt===review.reviewedAt)card.srs.firstLearnedAt=null
         }
         const p=data.preferences||{},chosen=Array.isArray(p.selectedDeckIds)?[...new Set(p.selectedDeckIds.filter(id=>deckIds.has(id)))]:[...deckIds],installed=Array.isArray(p.installedBuiltinDeckIds)?[...new Set(p.installedBuiltinDeckIds.filter(id=>typeof id==="string"))]:[];
-        return{schemaVersion:1,themeDefaultsVersion:1,reminderDeliveryVersion:1,decks,cards,reviews,preferences:{theme:Object.hasOwn(themes,p.theme)?p.theme:null,customBackground:validHex(p.customBackground)?p.customBackground:null,customAccent:validHex(p.customAccent)?p.customAccent:null,handwriting:Object.hasOwn(letteringFonts,p.handwriting)?p.handwriting:"Caveat",selectedDeckIds:chosen,
+        return{schemaVersion:1,themeDefaultsVersion:1,reminderDeliveryVersion:1,decks,cards,reviews,preferences:{theme:Object.hasOwn(themes,p.theme)?p.theme:null,snowfall:p.snowfall!==false,customBackground:validHex(p.customBackground)?p.customBackground:null,customAccent:validHex(p.customAccent)?p.customAccent:null,handwriting:Object.hasOwn(letteringFonts,p.handwriting)?p.handwriting:"Caveat",selectedDeckIds:chosen,
           archivedDeckIds:Array.isArray(p.archivedDeckIds)?[...new Set(p.archivedDeckIds.filter(id=>deckIds.has(id)))]:[],
           deckSort:Object.hasOwn(deckSorts,p.deckSort)?p.deckSort:"recent",
           spokenWords:normalizeSpokenWords(p.spokenWords,cardDeckIds,deckIds),
@@ -551,8 +557,22 @@
       function contrast(a,b){const x=luminance(a),y=luminance(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
       function readableInk(bg){return contrast(bg,"#272521")>=contrast(bg,"#f9fafa")?"#272521":"#f9fafa"}
       function applyPreferences(){const p=state.preferences,base=themes[activeThemeId()],next={...base};if(validHex(p.customBackground)){next.bg=p.customBackground;next.ink=readableInk(next.bg);const dark=next.ink==="#f9fafa";next.surface=mix(next.bg,dark?"#ffffff":"#fffdf8",dark?.08:.55);next.muted=mix(next.ink,next.bg,dark?.28:.25);next.line=mix(next.ink,next.bg,.78)}if(validHex(p.customAccent))next.accent=p.customAccent;next.onAccent=readableInk(next.accent);const root=document.documentElement;
+        root.dataset.palette=activeThemeId();
+        updateSeason();
         root.classList.toggle("warm-paper",activeThemeId()==="warm"&&!validHex(p.customBackground));
         ["bg","surface","ink","muted","accent","line"].forEach(k=>root.style.setProperty(`--${k}`,next[k]));root.style.setProperty("--on-accent",next.onAccent);root.style.setProperty("--danger",next.danger&&readableInk(next.bg)==="#f9fafa"?next.danger:"");root.style.setProperty("--card-lettering",letteringStack(p.handwriting));$('meta[name="theme-color"]').setAttribute("content",next.bg);if($("#backgroundPicker"))$("#backgroundPicker").value=next.bg;if($("#accentPicker"))$("#accentPicker").value=next.accent;renderThemeControls();renderVoiceOptions()}
+      function chooseTheme(button){
+        const top=button.getBoundingClientRect().top;
+        const preferences={...state.preferences,theme:button.dataset.theme,customBackground:null,customAccent:null};
+        if(!commitState({...state,preferences}))return;
+        applyPreferences();
+        const active=$("#themeList [aria-pressed='true']");
+        // Keep the selected palette in place as the illustrated header expands.
+        const scroll=$("#pageScroll");
+        const scroller=scroll.clientHeight?scroll:window;
+        scroller.scrollBy({top:active.getBoundingClientRect().top-top,behavior:"instant"});
+        active.focus({preventScroll:true})
+      }
       function renderThemeControls(){const selected=activeThemeId(),list=$("#themeList");if(list)list.innerHTML=Object.entries(themes).map(([id,t])=>`<button class="theme-choice" type="button" data-action="theme" data-theme="${id}" aria-pressed="${selected===id}"><span class="theme-preview" style="--swatch:${t.bg};--dot:${t.accent}"></span><span>${t.name}</span><span class="theme-check">${selected===id?"✓":""}</span></button>`).join("");const fonts=$("#fontOptions");if(fonts)fonts.innerHTML=Object.keys(letteringFonts).map(f=>`<button class="font-choice" type="button" data-action="font" data-font="${f}" style='--preview-font:${letteringStack(f)}' aria-pressed="${state.preferences.handwriting===f}"><span class="font-choice-sample" aria-hidden="true">hello · привет</span><span class="font-choice-name">${f}</span></button>`).join("")}
       function toast(message,duration=3200){const el=$("#toast");clearTimeout(toastTimer);el.textContent=message;el.classList.add("is-visible");toastTimer=setTimeout(()=>el.classList.remove("is-visible"),duration)}
 
@@ -1431,6 +1451,10 @@
               <h3>Paper &amp; ink</h3>
               <p class="menu-description">Choose a palette, or tune the background and accent yourself.</p>
               <div class="theme-list" id="themeList"></div>
+              <label class="snow-setting" for="snowfall">
+                <span>Falling snow<small>Pauses while you study.</small></span>
+                <input type="checkbox" role="switch" id="snowfall" aria-label="Falling snow">
+              </label>
               <div class="color-controls"><label class="color-field">Background <input type="color" id="backgroundPicker" value="${theme.bg}" aria-label="Custom background color"></label><label class="color-field">Accent <input type="color" id="accentPicker" value="${theme.accent}" aria-label="Custom accent color"></label></div>
               <button class="button button-quiet" type="button" data-action="reset-colors" style="margin-top:10px;padding-left:0">Reset custom colors</button>
             </section>
@@ -2854,7 +2878,7 @@
         if(action==="edit-deck-prompts"){openDeckDialog(id,true);return}
         if(action==="add-deck-prompt"){addDeckPrompt();return}
         if(action==="remove-deck-prompt"){removeDeckPrompt(b);return}
-        if(action==="import-link")showLinkImport();else if(action==="clear-vocab-filters")clearVocabularyFilters();else if(action==="new-deck")openDeckDialog();else if(action==="rename-deck")openDeckDialog(id);else if(action==="open-deck"){const deck=state.decks.find(item=>item.id===id);if(deck)openDeckPage(deck)}else if(action==="new-card")openCardDialog(id);else if(action==="new-word")openCardDialog();else if(action==="practice-word")practiceWord(id);else if(action==="edit-card"){const c=state.cards.find(c=>c.id===id);if(c)openCardDialog(c.deckId,c.id)}else if(action==="choose-categories")openCategoryDialog();else if(action==="select-all")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=true);else if(action==="select-none")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=false);else if(action==="start-mode"){const mode=b.dataset.mode;if(["learn","review","mixed"].includes(mode))startSession(mode);else if(mode==="tricky")navigate("tricky");else if(mode==="speaking")startSpeaking();else if(mode==="context")startContextPractice();else if(mode==="browse")startBrowse();else startHandsfree()}else if(action==="context-reveal")answerContextQuestion();else if(action==="context-next")nextContextQuestion();else if(action==="pronounce")pronounceCard(id);else if(action==="flip"){if(session){if(session.typing===true){$("#typedAnswer")?.focus({preventScroll:true});return}session.flipped=!session.flipped;pendingFlip=session.flipped?"forward":"reverse";route.name==="study"?renderStudy():renderBrowse();$("#flashcard")?.focus({preventScroll:true})}else if(handsfree){handsfree.flipped=!handsfree.flipped;pendingFlip=handsfree.flipped?"forward":"reverse";renderHandsfree();runHandsfreePhase()}}else if(action==="toggle-typing"){session.typing=!session.typing;session.flipped=false;session.typedAnswer="";session.typedResult=null;pendingFlip=null;route.name==="study"?renderStudy():renderBrowse();if(session.typing)setTimeout(()=>$("#typedAnswer")?.focus({preventScroll:true}),0)}else if(action==="rate")rateCard(b.dataset.rating);else if(action==="undo-review")undoLastReview();else if(action==="review-now"){session.ignoreWait=true;renderStudy()}else if(action==="study-early")startSession("review",true);else if(action==="browse-prev"||action==="browse-next"){stopSpeech();session.index+=action==="browse-next"?1:-1;session.flipped=false;session.typedAnswer="";session.typedResult=null;renderBrowse()}else if(action==="handsfree-toggle"){handsfree.playing=!handsfree.playing;renderHandsfree();runHandsfreePhase()}else if(action==="handsfree-prev")moveHandsfree(-1);else if(action==="handsfree-next")moveHandsfree(1);else if(action==="edit-goal")openGoalDialog();else if(action==="direction"){state.preferences.studyDirection=b.dataset.direction;saveState();updateMenu()}else if(action==="shuffle"){state.preferences.shuffleCards=b.dataset.enabled==="true";saveState();updateMenu()}else if(action==="flip-animation"){state.preferences.flipAnimation=b.dataset.enabled==="true";saveState();updateMenu()}else if(action==="download-voice")downloadOfflineVoice();else if(action==="test-voice")speakText("This is how Still sounds.",true);else if(action==="cancel-speech")cancelSpeech();else if(action==="review-notifications")setReminderEnabled("review",b.dataset.enabled==="true");else if(action==="streak-notifications")setReminderEnabled("streak",b.dataset.enabled==="true");else if(action==="test-notification")testNotification();else if(action==="theme"){state.preferences.theme=b.dataset.theme;state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences();$("#themeList [aria-pressed='true']")?.focus({preventScroll:true})}else if(action==="font"){state.preferences.handwriting=b.dataset.font;saveState();applyPreferences();$("#fontOptions [aria-pressed='true']")?.focus({preventScroll:true})}else if(action==="reset-colors"){state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences();toast("Custom colors reset.")}else if(action==="install")installApp();else if(action==="share")shareApp();else if(action==="export-recovery")exportRecoveryData();else if(action==="restore-backup")$("#importFile").click();else if(action==="export-txt")exportData("txt");else if(action==="export-tsv")exportData("tsv");else if(action==="share-deck")shareDeck(id);else if(action==="copy-deck-link")copySharedDeck();else if(action==="send-deck-link")sendSharedDeck();else if(action==="export-deck-txt")exportDeck(id,"txt");else if(action==="export-deck-tsv")exportDeck(id,"tsv");else if(action==="confirm"){const callback=confirmAction;confirmAction=null;$("#confirmDialog").close();callback?.()}
+        if(action==="import-link")showLinkImport();else if(action==="clear-vocab-filters")clearVocabularyFilters();else if(action==="new-deck")openDeckDialog();else if(action==="rename-deck")openDeckDialog(id);else if(action==="open-deck"){const deck=state.decks.find(item=>item.id===id);if(deck)openDeckPage(deck)}else if(action==="new-card")openCardDialog(id);else if(action==="new-word")openCardDialog();else if(action==="practice-word")practiceWord(id);else if(action==="edit-card"){const c=state.cards.find(c=>c.id===id);if(c)openCardDialog(c.deckId,c.id)}else if(action==="choose-categories")openCategoryDialog();else if(action==="select-all")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=true);else if(action==="select-none")document.querySelectorAll('[name="selectedDeck"]').forEach(c=>c.checked=false);else if(action==="start-mode"){const mode=b.dataset.mode;if(["learn","review","mixed"].includes(mode))startSession(mode);else if(mode==="tricky")navigate("tricky");else if(mode==="speaking")startSpeaking();else if(mode==="context")startContextPractice();else if(mode==="browse")startBrowse();else startHandsfree()}else if(action==="context-reveal")answerContextQuestion();else if(action==="context-next")nextContextQuestion();else if(action==="pronounce")pronounceCard(id);else if(action==="flip"){if(session){if(session.typing===true){$("#typedAnswer")?.focus({preventScroll:true});return}session.flipped=!session.flipped;pendingFlip=session.flipped?"forward":"reverse";route.name==="study"?renderStudy():renderBrowse();$("#flashcard")?.focus({preventScroll:true})}else if(handsfree){handsfree.flipped=!handsfree.flipped;pendingFlip=handsfree.flipped?"forward":"reverse";renderHandsfree();runHandsfreePhase()}}else if(action==="toggle-typing"){session.typing=!session.typing;session.flipped=false;session.typedAnswer="";session.typedResult=null;pendingFlip=null;route.name==="study"?renderStudy():renderBrowse();if(session.typing)setTimeout(()=>$("#typedAnswer")?.focus({preventScroll:true}),0)}else if(action==="rate")rateCard(b.dataset.rating);else if(action==="undo-review")undoLastReview();else if(action==="review-now"){session.ignoreWait=true;renderStudy()}else if(action==="study-early")startSession("review",true);else if(action==="browse-prev"||action==="browse-next"){stopSpeech();session.index+=action==="browse-next"?1:-1;session.flipped=false;session.typedAnswer="";session.typedResult=null;renderBrowse()}else if(action==="handsfree-toggle"){handsfree.playing=!handsfree.playing;renderHandsfree();runHandsfreePhase()}else if(action==="handsfree-prev")moveHandsfree(-1);else if(action==="handsfree-next")moveHandsfree(1);else if(action==="edit-goal")openGoalDialog();else if(action==="direction"){state.preferences.studyDirection=b.dataset.direction;saveState();updateMenu()}else if(action==="shuffle"){state.preferences.shuffleCards=b.dataset.enabled==="true";saveState();updateMenu()}else if(action==="flip-animation"){state.preferences.flipAnimation=b.dataset.enabled==="true";saveState();updateMenu()}else if(action==="download-voice")downloadOfflineVoice();else if(action==="test-voice")speakText("This is how Still sounds.",true);else if(action==="cancel-speech")cancelSpeech();else if(action==="review-notifications")setReminderEnabled("review",b.dataset.enabled==="true");else if(action==="streak-notifications")setReminderEnabled("streak",b.dataset.enabled==="true");else if(action==="test-notification")testNotification();else if(action==="theme")chooseTheme(b);else if(action==="font"){state.preferences.handwriting=b.dataset.font;saveState();applyPreferences();$("#fontOptions [aria-pressed='true']")?.focus({preventScroll:true})}else if(action==="reset-colors"){state.preferences.customBackground=null;state.preferences.customAccent=null;saveState();applyPreferences();toast("Custom colors reset.")}else if(action==="install")installApp();else if(action==="share")shareApp();else if(action==="export-recovery")exportRecoveryData();else if(action==="restore-backup")$("#importFile").click();else if(action==="export-txt")exportData("txt");else if(action==="export-tsv")exportData("tsv");else if(action==="share-deck")shareDeck(id);else if(action==="copy-deck-link")copySharedDeck();else if(action==="send-deck-link")sendSharedDeck();else if(action==="export-deck-txt")exportDeck(id,"txt");else if(action==="export-deck-tsv")exportDeck(id,"tsv");else if(action==="confirm"){const callback=confirmAction;confirmAction=null;$("#confirmDialog").close();callback?.()}
         else if(action==="reset-all-progress")resetProgress();
         else if(action==="reset-deck-progress")resetProgress(id);
         else if(action==="delete-deck")deleteFromLibrary(id);
@@ -2921,6 +2945,11 @@
       $("#goalForm").addEventListener("submit",e=>{e.preventDefault();const value=Number($("#goalInput").value);if(!Number.isInteger(value)||value<1||value>100){$("#goalError").textContent="Choose a whole number between 1 and 100.";return}state.preferences.dailyGoal=value;saveState();$("#goalDialog").close();render();toast("Daily goal updated.")});
       document.addEventListener("input",e=>{if(e.target.id==="searchWords"){vocabularyFilters.query=e.target.value;renderVocabularyResults()}if(e.target.id==="backgroundPicker"){state.preferences.customBackground=e.target.value;saveState();applyPreferences()}if(e.target.id==="accentPicker"){state.preferences.customAccent=e.target.value;saveState();applyPreferences()}if(e.target.id==="paceInput"&&handsfree){handsfree.pace=Number(e.target.value);$("#paceLabel").textContent=handsfree.pace/1000+"s";runHandsfreePhase()}});
       document.addEventListener("change",e=>{
+        if(e.target.id==="snowfall"){
+          const preferences={...state.preferences,snowfall:e.target.checked};
+          commitState({...state,preferences});
+          updateSeason()
+        }
         if(e.target.id==="deckSort"){
           const preferences={...state.preferences,deckSort:e.target.value};
           if(!commitState({...state,preferences}))e.target.value=state.preferences.deckSort;
@@ -2977,17 +3006,22 @@
       });
       for(const dialog of document.querySelectorAll("dialog"))dialog.addEventListener("click",e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});
 
+      function updateSeason(today=new Date()){
+        const theme=activeThemeId(),eve=theme==="christmas";
+        const snow=state.preferences.snowfall;
+        document.documentElement.toggleAttribute("data-snow",snow);
+        $("#winterSnow").hidden=!eve||!snow;
+        $("#telegramSantaHat").hidden=!eve;
+        const season=["winter","spring","summer","autumn"][Math.floor((today.getMonth()+1)/3)%4];
+        $(".season-mark").dataset.current=eve||theme==="carol"?"":season;
+        if($("#snowfall"))$("#snowfall").checked=snow
+      }
       function updateHeaderDate(){
         const today=new Date();
         $("#headerDate").textContent=today.toLocaleDateString("en",{weekday:"long",day:"numeric",month:"long"});
-        const snow=$("#winterSnow"), hideSnow=defaultTheme(today)!=="christmas";
-        const season=["winter","spring","summer","autumn"][Math.floor((today.getMonth()+1)/3)%4];
-        $(".season-mark").dataset.current=hideSnow?season:"";
-        if(snow.hidden!==hideSnow){
-          snow.hidden=hideSnow;
-          $("#telegramSantaHat").hidden=hideSnow;
-          if(state&&!state.preferences.theme)applyPreferences()
-        }
+        if(!state)return;
+        if(document.documentElement.dataset.palette!==activeThemeId())applyPreferences();
+        else updateSeason(today)
       }
       updateHeaderDate();state=loadState();
       if(!state)renderRecovery();else{

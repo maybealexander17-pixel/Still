@@ -153,3 +153,13 @@ test("Speaking marks round-trip in personal backups only, dropping stale referen
     assert.doesNotMatch(exportDeck(deck, [card], [review], format), /spokenWords|private/);
   }
 });
+
+test("Personal backups preserve the winter palette and the snow switch, including off", () => {
+  for (const format of ["txt", "tsv"]) {
+    for (const snowfall of [true, false]) {
+      const library = { ...state, preferences: { ...preferences, theme: "carol", snowfall } };
+      assert.deepEqual(importBackup(exportBackup(library, format)).preferences, library.preferences);
+      assert.doesNotMatch(exportDeck(deck, [card], [review], format), /snowfall|carol/);
+    }
+  }
+});
