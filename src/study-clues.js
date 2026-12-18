@@ -1,6 +1,6 @@
 import { clubExampleForm } from "./club-example-forms.js";
 
-function maskTarget(text,target,replacement="_____"){
+export function maskTarget(text,target,replacement="_____"){
   const clean=target.trim().replace(/^to\s+/i,"");if(!clean)return text;
   const words=clean.split(/\s+/).filter(w=>!["sth","something","sb","somebody"].includes(w.toLowerCase())).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));if(!words.length)return text;
   const pattern=words.map((word,i)=>{
