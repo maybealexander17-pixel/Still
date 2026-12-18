@@ -19,6 +19,21 @@ Two difficult attempts add a word automatically. An Again or Hard rating, a part
 
 Still uses existing ratings to build the initial list. Full backups keep your list and partial streaks. Shared links and individual deck exports omit the list. Resetting progress keeps manual marks and clears automatic ones.
 
+## Backup and recovery
+
+Open **Menu → Backup and recovery**. Choose **Back up now** for a TXT file or **Export TSV** for a spreadsheet-friendly file. Store it privately outside Still. A full backup can contain publishing keys. The timestamp shows when a download started. Check that the file reached its destination.
+
+Still shows a reminder on Learn after 25 rated answers since the last export. Exporting a file, restoring a backup or choosing **In a week** pauses reminders for seven days.
+
+Still keeps up to five recent copies in IndexedDB, separate from the active library in localStorage. It refreshes a daily copy after changes and takes a copy before deleting a word or deck, resetting progress, updating a shared deck, merging or replacing a library. If it cannot make a safety copy, it asks before continuing. These copies are local to the browser or installed app. Clearing website data or losing the device can remove all of them.
+
+Use **Restore from file** or **Preview** beside a local copy. Compare the current, backup and resulting counts before confirming.
+
+- **Merge** adds missing decks and words with their progress. It preserves current settings and keeps the local version of matching words, including their review history. Still matches decks by ID, shared identity or a unique name for unlinked decks. It checks word IDs and full content within the matching deck. Two definitions of the same word can coexist.
+- **Replace everything** restores the whole backup, including its settings. Use this to recover an earlier schedule for words already in the library.
+
+If Still cannot read the active library, download the original data from the recovery screen before choosing a copy. If the library is empty, choose **Recover a backup** on Learn.
+
 ## Data and pronunciation
 
 Cards, settings, and review history are stored in the current browser. Decks and complete backups can be transferred as readable TXT or spreadsheet-friendly TSV files. Full backups include settings and learning progress.

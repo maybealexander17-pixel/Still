@@ -3,7 +3,7 @@ const term = text => normalize(text).toLowerCase().replaceAll("’", "'");
 
 // Only offer to skip full matches. A shared spelling can have a different
 // meaning, usage, accepted answer or example, even within the same deck.
-function contentKey(card) {
+export function contentKey(card) {
   return JSON.stringify([card.front, card.back, card.collocations, card.context, card.alternatives].map(normalize));
 }
 
