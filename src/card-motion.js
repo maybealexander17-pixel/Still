@@ -72,7 +72,7 @@ export function dealCard(outgoing, swiped = false) {
   exit.onfinish = exit.oncancel = () => outgoing.remove();
 }
 
-export function installCardSwipes({canSwipe, motionEnabled, onSwipe}) {
+export function installCardSwipes({canSwipe, motionEnabled, ratingForSwipe, onSwipe}) {
   let drag = null, suppressClick = null;
   document.addEventListener("click", event => {
     if (suppressClick && event.detail && event.target.closest("#flashcard") === suppressClick) {
@@ -91,10 +91,25 @@ export function installCardSwipes({canSwipe, motionEnabled, onSwipe}) {
     drag = {
       card, paper, id:event.pointerId, x:event.clientX, y:event.clientY,
       threshold:Math.min(90, card.clientWidth * .22),
-      label:paper.parentElement.querySelector(".swipe-label"),
-      motion:motionEnabled(), dx:0, active:false
+      motion:motionEnabled(), active:false
     };
   });
+  function clearPreview(paper) {
+    delete paper.dataset.swipeRating;
+    paper.style.removeProperty("--swipe-strength");
+  }
+  function preview(g, dx) {
+    const rating = dx === 0 ? null : ratingForSwipe(Math.sign(dx));
+    if (!rating) {
+      if (g.paper.dataset.swipeRating) clearPreview(g.paper);
+      return;
+    }
+    // Make short drags visible early, with full color at the release threshold.
+    const strength = Math.sqrt(Math.min(1, Math.abs(dx) / g.threshold));
+    if (g.paper.dataset.swipeRating !== rating) g.paper.dataset.swipeRating = rating;
+    g.paper.style.setProperty("--swipe-strength", String(strength));
+    return rating;
+  }
   document.addEventListener("pointermove", event => {
     const g = drag;
     if (!g || g.id !== event.pointerId || !g.card.isConnected) return;
@@ -105,40 +120,40 @@ export function installCardSwipes({canSwipe, motionEnabled, onSwipe}) {
       g.card.setPointerCapture?.(g.id);
       g.paper.getAnimations?.().forEach(animation => animation.cancel());
     }
-    g.dx = dx;
     if (g.motion) {
       g.paper.style.transform = `translateX(${dx}px) rotate(${Math.max(-7, Math.min(7, dx*.024))}deg)`;
     }
-    if (g.label) {
-      const strength = Math.min(1, Math.abs(dx)/g.threshold);
-      g.label.textContent = dx < 0 ? g.label.dataset.left : g.label.dataset.right;
-      g.label.style.opacity = String(strength);
-      g.label.classList.toggle("committed", strength === 1);
-    }
+    preview(g, dx);
   });
   function release(event) {
     const g = drag;
     if (!g || g.id !== event.pointerId) return;
     drag = null;
-    if (!g.active || !g.card.isConnected) return;
+    if (!g.card.isConnected) return;
+    // A quick flick may finish beyond the last pointermove, or skip it entirely.
+    const dx = event.clientX - g.x;
+    const accepted = event.type === "pointerup" && Math.abs(dx) >= g.threshold;
+    if (!g.active && (!accepted || Math.abs(dx) < Math.abs(event.clientY - g.y)*1.15)) return;
     suppressClick = g.card;
-    const accepted = event.type === "pointerup" && Math.abs(g.dx) >= g.threshold;
-    const direction = Math.sign(g.dx);
-    const start = g.paper.style.transform;
+    const direction = Math.sign(dx);
+    const start = g.paper.style.transform || "none";
     g.paper.style.transform = "";
-    if (g.label) g.label.style.opacity = "0";
+    const rating = accepted ? preview(g, dx) : null;
     if (accepted) g.paper.classList.add("departing");
-    function finish() {
-      if (accepted && g.card.isConnected && canSwipe()) onSwipe(direction);
+    else clearPreview(g.paper);
+    function finish(cancelled = false) {
+      if (!accepted) return;
+      if (!cancelled && g.card.isConnected && canSwipe()) onSwipe(direction, rating);
+      clearPreview(g.paper);
       g.paper.classList.remove("departing");
     }
     if (!g.motion || !g.paper.animate) return finish();
-    const exitX = direction * Math.max(window.innerWidth, Math.abs(g.dx));
+    const exitX = direction * Math.max(window.innerWidth, Math.abs(dx));
     const end = accepted ? `translateX(${exitX}px) rotate(${direction*9}deg)` : "none";
     const motion = g.paper.animate([
       {transform:start, opacity:1}, {transform:end, opacity:accepted ? 0 : 1}
     ], {duration:170, easing:accepted ? "ease-in" : "ease-out"});
-    motion.finished.then(finish, () => g.paper.classList.remove("departing"));
+    motion.finished.then(() => finish(), () => finish(true));
   }
   document.addEventListener("pointerup", release);
   document.addEventListener("pointercancel", release);

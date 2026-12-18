@@ -1371,6 +1371,8 @@
         </div>`
       }
       function renderReviewWaiting(card){view.innerHTML=`<div class="study-shell review-layout">${studyHeader("Review words")}<section class="pause-card"><h1>Let the words settle.</h1><p>Next review in <strong id="pauseCountdown">${formatInterval(new Date(card.dueAt)-Date.now())}</strong>.</p>${selectedCards().some(c=>isReviewCard(c)&&!isDue(c)&&canStudyEarly(c))?`<button class="button button-primary" type="button" data-action="study-early">Study early</button>`:""}</section></div>`;pauseTimer=setInterval(()=>{const el=$("#pauseCountdown");if(el)el.textContent=formatInterval(Math.max(0,new Date(card.dueAt)-Date.now()));if(isDue(card))startSession("review")},1000)}
+      // Left to right, shared by swipe previews, ratings and the 1/2 shortcuts.
+      const learningChoices=["Good","Again"];
       function renderStudy(){
         clearInterval(pauseTimer);if(!session){navigate("learn");return}
         if(session.finishedEarly){renderCompletion();return}
@@ -1388,13 +1390,21 @@
         const definitionFirst=direction==="definition";
         const previews=isLearning?null:previewIntervals(card);
         const reviewRatings=isLearning?"":`<div class="ratings" aria-label="Rate your recall">${["Again","Hard","Good","Easy"].map((r,i)=>`<button class="rating-button" type="button" data-action="rate" data-rating="${r}"><span class="rating-name">${r}</span><span class="rating-interval">${previews[r]}</span><span class="sr-only">Shortcut ${i+1}</span></button>`).join("")}</div>`;
-        const learningRatings=`<div class="ratings learning-ratings" aria-label="${sorting?"Sort this word":"Rate your recall"}">
-          <button class="rating-button" type="button" data-action="rate" data-rating="Again"><span class="rating-name">${sorting?"I don’t know it yet":"I don’t remember yet"}</span><span class="rating-interval">${sorting?"Add to practice":"Try again this round"}</span><span class="sr-only">Shortcut 1</span></button>
-          <button class="rating-button" type="button" data-action="rate" data-rating="Good"><span class="rating-name">${sorting?"I already know it":"I remembered it"}</span><span class="rating-interval">${sorting?"Skip future reviews":session.mode==="tricky"?"Done this round":"Review in 10 minutes"}</span><span class="sr-only">Shortcut 2</span></button>
-        </div>`;
-        const ratings=isLearning?learningRatings:reviewRatings;
+        const learningLabels=sorting?{
+          Good:["I already know it","Skip future reviews"],
+          Again:["I don’t know it yet","Add to practice"]
+        }:{
+          Good:["I remembered it",session.mode==="tricky"?"Done this round":"Review in 10 minutes"],
+          Again:["I don’t remember yet","Try again this round"]
+        };
+        const ratings=isLearning?`<div class="ratings learning-ratings" aria-label="${sorting?"Sort this word":"Rate your recall"}">
+          ${learningChoices.map((rating,i)=>{
+            const [name,detail]=learningLabels[rating];
+            return `<button class="rating-button" type="button" data-action="rate" data-rating="${rating}"><span class="rating-name">${name}</span><span class="rating-interval">${detail}</span><span class="sr-only">Shortcut ${i+1}</span></button>`
+          }).join("")}
+        </div>`:reviewRatings;
         const swipeHint='<span class="touch-hint">Swipe</span><span class="key-hint">Drag</span>'+
-          (sorting?" left to practice, right if you know it.":" left to retry, right to confirm.");
+          (sorting?" left if you know it, right to practice.":" left if you remembered it, right to retry.");
         const revealHint=`<span class="touch-hint">Tap to reveal.</span><span class="key-hint">Click or press <kbd>Space</kbd> to reveal.</span>`;
         const swipeTip=isLearning&&!typing?`<p class="flip-hint">${swipeHint}</p>`:"";
         const hintButton=definitionFirst&&recall.hint?
@@ -1459,8 +1469,6 @@
         const speaker=direction==="target"||flipped?`<button class="pronounce-button" type="button" data-action="pronounce" data-id="${esc(card.id)}" aria-label="Listen to ${esc(card.front)}" title="Listen to the word or phrase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h3l4 4V6L8 10H5Z"></path><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"></path></svg></button>`:"";
         const bookmark=bookmarkButton(card,state.preferences.bookmarkedCardIds.includes(card.id));
         const count=(route.name==="handsfree"?handsfree:session).queue.length;
-        const swipeLabel=route.name==="study"&&!typingLock&&session.phase!=="review"?
-          `<span aria-hidden="true" class="swipe-label" data-left="${session.phase==="sort"?"Practice":"Try again"}" data-right="${session.phase==="sort"?"Already known":"Remembered"}"></span>`:"";
         return `<div class="flashcard-wrap" data-depth="${Math.min(3,count)}">
           <div class="card-paper">
             <button class="flashcard ${flipped?"is-flipped":""}" id="flashcard" data-card-id="${esc(card.id)}" type="button"
@@ -1472,7 +1480,7 @@
               </span>
             </button>
             <div class="card-tools">${speaker}${bookmark}</div>
-          </div>${swipeLabel}
+          </div>
         </div>${speechStatusHTML()}`
       }
       function sessionResults(){
@@ -1643,7 +1651,7 @@
         if(fromSwipe&&session.phase==="review")return;
         const card=state.cards.find(c=>c.id===session.queue[0]);if(!card)return;
         const sorting=session.phase==="sort",practicing=session.phase==="practice",repeat=rating==="Again";
-        if((sorting||practicing)&&!["Again","Good"].includes(rating))return;
+        if((sorting||practicing)&&!learningChoices.includes(rating))return;
         const extraPractice=session.mode==="tricky";
         const undo={card,session:structuredClone(session),reviewId:sorting||extraPractice?null:uid(),
           tricky:Object.hasOwn(state.preferences.trickyWords,card.id)?state.preferences.trickyWords[card.id]:undefined};
@@ -2561,8 +2569,9 @@
       installCardSwipes({
         motionEnabled:cardMotionEnabled,
         canSwipe:()=>session&&!session.typing&&(route.name==="browse"||(route.name==="study"&&session.phase!=="review")),
-        onSwipe(direction){
-          if(route.name==="study")rateCard(direction>0?"Good":"Again",true);
+        ratingForSwipe:direction=>route.name==="study"?learningChoices[direction<0?0:1]:null,
+        onSwipe(direction,rating){
+          if(route.name==="study")rateCard(rating,true);
           else{
             stopSpeech();session.index-=direction;session.flipped=false;
             session.typedAnswer="";session.typedResult=null;renderBrowse()
@@ -2576,7 +2585,7 @@
         if(e.code==="Space"&&["study","browse"].includes(route.name)&&!e.target.closest("button:not(#flashcard)")){
           e.preventDefault();if(session?.typing===true){if(!session.flipped)$("#typedAnswer")?.focus({preventScroll:true});return}
           if(session){session.flipped=!session.flipped;pendingFlip=session.flipped?"forward":"reverse"}route.name==="study"?renderStudy():renderBrowse();$("#flashcard")?.focus({preventScroll:true})
-        }else if(route.name==="study"&&session?.flipped&&["1","2","3","4"].includes(e.key)){const choices=session.phase==="review"?["Again","Hard","Good","Easy"]:["Again","Good"],rating=choices[Number(e.key)-1];if(rating){e.preventDefault();rateCard(rating)}}
+        }else if(route.name==="study"&&session?.flipped&&["1","2","3","4"].includes(e.key)){const choices=session.phase==="review"?["Again","Hard","Good","Easy"]:learningChoices,rating=choices[Number(e.key)-1];if(rating){e.preventDefault();rateCard(rating)}}
       });
       for(const dialog of document.querySelectorAll("dialog"))dialog.addEventListener("click",e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});
 
