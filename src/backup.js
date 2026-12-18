@@ -101,6 +101,13 @@ export function mergeBackup(current, incoming, newId) {
     Object.entries(incoming.preferences.trickyWords).filter(([id]) => addedCards.has(id))
       .map(([id, entry]) => [addedCards.get(id), entry])
   ) };
+  // Like reviews, restore speaking history only for newly recovered words or decks.
+  if (incoming.preferences.spokenWords?.length) {
+    const restored = incoming.preferences.spokenWords
+      .filter(row => row.cardId ? addedCards.has(row.cardId) : addedDecks.has(row.deckId))
+      .map(row => row.cardId ? { ...row, cardId: addedCards.get(row.cardId) } : row);
+    preferences.spokenWords = [...(preferences.spokenWords || []), ...restored];
+  }
   return { ...current, decks, cards, reviews, preferences };
 }
 

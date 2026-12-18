@@ -143,3 +143,13 @@ for (const format of ["txt", "tsv"]) {
     assert.doesNotMatch(exportDeck(deck, library.cards, library.reviews, format), /trickyWords|manual|pending/);
   });
 }
+
+test("Speaking marks round-trip in personal backups only, dropping stale references", () => {
+  const day = "2026-12-01";
+  const spokenWords = [{ day, cardId: card.id }, { day, deckId: deck.id, word: 'a "private" phrase' }];
+  const library = { ...state, preferences: { ...preferences, spokenWords: [...spokenWords, { day, cardId: "lost" }] } };
+  for (const format of ["txt", "tsv"]) {
+    assert.deepEqual(importBackup(exportBackup(library, format)).preferences.spokenWords, spokenWords);
+    assert.doesNotMatch(exportDeck(deck, [card], [review], format), /spokenWords|private/);
+  }
+});

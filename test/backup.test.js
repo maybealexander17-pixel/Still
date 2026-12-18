@@ -82,3 +82,17 @@ test("Shared decks keep publisher bindings and edited words when local IDs diffe
   assert.equal(merged.decks[0].subscription.revision, 1);
   assert.deepEqual(mergeBackup(merged, incoming, uid), merged);
 });
+
+test("Speaking history follows recovered words across ID collisions without replacing local progress", () => {
+  const current = library(), incoming = library(), day = "2026-10-10";
+  current.preferences.spokenWords = [{ cardId: "a", day }];
+  incoming.decks = [{ id: "book", name: "Two" }];
+  incoming.cards = [{ ...word, deckId: "book" }];
+  incoming.reviews = [];
+  incoming.preferences.spokenWords = [{ cardId: "a", day }, { deckId: "book", word: "take a walk", day }];
+  const merged = mergeBackup(current, incoming, uid);
+  assert.deepEqual(merged.preferences.spokenWords, [
+    { cardId: "a", day }, { cardId: "unique", day }, { deckId: "book", word: "take a walk", day }
+  ]);
+  assert.deepEqual(mergeBackup(merged, incoming, uid), merged);
+});

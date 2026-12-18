@@ -1,6 +1,7 @@
 import { normalizeAlternatives } from "./answer-grading.js";
 import { normalizeSourceUrl } from "./deck-link.js";
 import { deckMetadata } from "./deck-metadata.js";
+import { normalizeSpokenWords } from "./learning-stats.js";
 
 const NOW = () => new Date().toISOString();
 const uid = () => globalThis.crypto?.randomUUID?.() || `still-${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -52,7 +53,7 @@ function backupRecords(state) {
     ...state.reviews.map(review => ({ type: "review", ...review })),
     ...Object.entries(state.preferences || {}).map(([name, value]) => ({
       type: "preference", name,
-      value: ["bookmarkedCardIds", "archivedDeckIds", "trickyWords"].includes(name) ? JSON.stringify(value) : Array.isArray(value) ? value.join(",") : value
+      value: ["bookmarkedCardIds", "archivedDeckIds", "trickyWords", "spokenWords"].includes(name) ? JSON.stringify(value) : Array.isArray(value) ? value.join(",") : value
     }))
   ];
 }
@@ -289,7 +290,11 @@ function recordsToState(records, singleDeck) {
     learned: review.learned === true || review.learned === "true", mode: review.mode || "mixed"
   }));
   records.filter(record => record.type === "preference").forEach(preference => {
-    if (preference.name === "trickyWords") {
+    if (preference.name === "spokenWords") {
+      const saved = JSON.parse(preference.value || "[]");
+      if (!Array.isArray(saved)) throw new Error("Invalid speaking activity in backup.");
+      preferences.spokenWords = normalizeSpokenWords(saved, cardIdMap, deckIdMap);
+    } else if (preference.name === "trickyWords") {
       const words = JSON.parse(preference.value || "{}");
       if (!words || typeof words !== "object" || Array.isArray(words)) throw new Error("Invalid tricky words in backup.");
       preferences.trickyWords = Object.fromEntries(Object.entries(words)
