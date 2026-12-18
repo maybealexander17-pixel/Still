@@ -130,3 +130,16 @@ for (const format of ["txt", "tsv"]) {
     assert.doesNotMatch(exportDeck(deck, [card], [review], format), /archivedDeckIds|deckSort/);
   });
 }
+
+for (const format of ["txt", "tsv"]) {
+  test(`${format.toUpperCase()} keeps Tricky words and partial streaks in full backups only`, () => {
+    const saved = { ...card, id: "saved,card" };
+    const trickyWords = { [saved.id]: { source: "manual", streak: 1 }, [card.id]: { source: "pending", streak: 0 } };
+    const library = { ...state, cards: [card, saved],
+      preferences: { ...preferences, trickyWords: { ...trickyWords, removed: { source: "repeated", streak: 0 } } } };
+    const restored = importBackup(exportBackup(library, format));
+    assert.deepEqual(restored.preferences.trickyWords, trickyWords);
+    assert.deepEqual(restored.reviews, library.reviews);
+    assert.doesNotMatch(exportDeck(deck, library.cards, library.reviews, format), /trickyWords|manual|pending/);
+  });
+}

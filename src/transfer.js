@@ -52,7 +52,7 @@ function backupRecords(state) {
     ...state.reviews.map(review => ({ type: "review", ...review })),
     ...Object.entries(state.preferences || {}).map(([name, value]) => ({
       type: "preference", name,
-      value: ["bookmarkedCardIds", "archivedDeckIds"].includes(name) ? JSON.stringify(value) : Array.isArray(value) ? value.join(",") : value
+      value: ["bookmarkedCardIds", "archivedDeckIds", "trickyWords"].includes(name) ? JSON.stringify(value) : Array.isArray(value) ? value.join(",") : value
     }))
   ];
 }
@@ -289,7 +289,12 @@ function recordsToState(records, singleDeck) {
     learned: review.learned === true || review.learned === "true", mode: review.mode || "mixed"
   }));
   records.filter(record => record.type === "preference").forEach(preference => {
-    if (["bookmarkedCardIds", "archivedDeckIds"].includes(preference.name)) {
+    if (preference.name === "trickyWords") {
+      const words = JSON.parse(preference.value || "{}");
+      if (!words || typeof words !== "object" || Array.isArray(words)) throw new Error("Invalid tricky words in backup.");
+      preferences.trickyWords = Object.fromEntries(Object.entries(words)
+        .filter(([id]) => cardIdMap.has(id)).map(([id, entry]) => [cardIdMap.get(id), entry]));
+    } else if (["bookmarkedCardIds", "archivedDeckIds"].includes(preference.name)) {
       const ids = JSON.parse(preference.value || "[]");
       if (!Array.isArray(ids)) throw new Error("Invalid saved list in backup.");
       const map = preference.name === "archivedDeckIds" ? deckIdMap : cardIdMap;

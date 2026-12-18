@@ -292,3 +292,11 @@
     padding: 0;
   }
 }
+
+.study-tools [data-action="toggle-tricky"][aria-pressed="true"] { color: var(--accent); }
+.study-tools [data-action="toggle-tricky"][aria-pressed="true"] svg { fill: currentColor; }
+@media (min-width: 600px) and (max-height: 550px) and (pointer: coarse) {
+  .review-layout .study-tools:has([data-action="toggle-tricky"]) { gap: 0; }
+  .review-layout .study-tools [data-action="toggle-tricky"] { width: 44px; padding: 0; }
+  .study-tools [data-action="toggle-tricky"] span { display: none; }
+}

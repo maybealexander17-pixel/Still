@@ -1147,3 +1147,28 @@ body:has(.bottom-dock:not(.hidden) .word-fab:not(.hidden)) .toast {
   padding-left: 0;
 }
 .word-fab svg { width: 16px; height: 16px; }
+
+.tricky-header {
+  gap: 12px;
+}
+.tricky-help {
+  max-width: 62ch;
+  line-height: 1.5;
+}
+.tricky-help summary {
+  padding: 12px 0;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tricky-help p {
+  margin-bottom: 10px;
+  font-size: 15px;
+}
+.tricky-progress {
+  display: block;
+  font-size: 13px;
+  color: var(--accent);
+  margin-top: 4px;
+}

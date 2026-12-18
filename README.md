@@ -11,6 +11,14 @@ npm run dev
 
 Use Node.js 22, as in the deployment workflow. Create a production build with `npm run build`. The output is written to `dist/`. Use `npm run preview` to test installation and offline behavior locally.
 
+## Tricky words
+
+Open **Learn → Other ways to study → Tricky words** for extra practice across unarchived decks. Mark a word after revealing the answer or when editing it in Vocabulary. You can remove a word from the list without deleting its card.
+
+Two difficult attempts add a word automatically. An Again or Hard rating, a partial or incorrect typed answer, or an accepted spelling slip counts once per attempt. First encounter decisions are excluded. Two clean, scheduled Good or Easy reviews in a row clear the word. Extra practice has its own retry queue and leaves review dates, daily goals, and review history unchanged.
+
+Still uses existing ratings to build the initial list. Full backups keep your list and partial streaks. Shared links and individual deck exports omit the list. Resetting progress keeps manual marks and clears automatic ones.
+
 ## Data and pronunciation
 
 Cards, settings, and review history are stored in the current browser. Decks and complete backups can be transferred as readable TXT or spreadsheet-friendly TSV files. Full backups include settings and learning progress.
